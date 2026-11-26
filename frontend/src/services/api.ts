@@ -64,7 +64,7 @@ class ApiService {
       sessionStorage.setItem('lms_token', token);
     } else {
       sessionStorage.removeItem('lms_token');
-      clientCache.invalidate(); // XÃ³a sáº¡ch cache khi Ä‘Äƒng xuáº¥t
+      clientCache.invalidate(); // Xóa sạch cache khi đăng xuất
     }
   }
 
@@ -102,7 +102,7 @@ class ApiService {
     const json = await response.json();
 
     if (!response.ok || json.success === false) {
-      const errorMsg = json.message || 'YÃªu cáº§u khÃ´ng thÃ nh cÃ´ng.';
+      const errorMsg = json.message || 'Yêu cầu không thành công.';
       throw new Error(errorMsg);
     }
 
@@ -213,7 +213,7 @@ class ApiService {
       if (cached) return cached;
     }
     const data = await this.request<CourseItem[]>('/courses');
-    clientCache.set(cacheKey, data, 300); // LÆ°u cache 5 phÃºt
+    clientCache.set(cacheKey, data, 300); // Lưu cache 5 phút
     return data;
   }
 
@@ -233,7 +233,7 @@ class ApiService {
       if (cached) return cached;
     }
     const data = await this.request<LessonItem[]>(`/courses/${courseId}/lessons`);
-    clientCache.set(cacheKey, data, 300); // LÆ°u cache 5 phÃºt
+    clientCache.set(cacheKey, data, 300); // Lưu cache 5 phút
     return data;
   }
 
@@ -272,7 +272,7 @@ class ApiService {
     return res;
   }
 
-  // --- QUáº¢N TRá»Š BÃ€I GIáº¢NG & CHÆ¯Æ NG THEO KHÃ“A (THEO YÃŠU Cáº¦U Má»šI) ---
+  // --- QUẢN TRỊ BÀI GIẢNG & CHƯƠNG THEO KHÓA ---
   async getCurriculumSummary(forceRefresh: boolean = false): Promise<CurriculumSummaryItem[]> {
     const cacheKey = 'cache:curriculum:summary';
     if (!forceRefresh) {
@@ -361,7 +361,7 @@ class ApiService {
       if (cached) return cached;
     }
     const data = await this.request<ClassItem[]>('/classes');
-    clientCache.set(cacheKey, data, 180); // LÆ°u cache 3 phÃºt
+    clientCache.set(cacheKey, data, 180); // Lưu cache 3 phút
     return data;
   }
 
