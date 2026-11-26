@@ -49,11 +49,13 @@ export interface CourseItem {
 export interface LessonItem {
   MaBaiGiang: number;
   MaKhoaHoc: number;
+  MaChuong?: number;
   TenBaiGiang: string;
   MonHoc: string;
   SoThuTu: number;
   DuongDanVideo?: string;
   ThoiLuongPhut: number;
+  ThoiLuongGiay?: number;
   TaiLieuDinhKem?: string;
   TrangThai: boolean;
 }
@@ -75,10 +77,13 @@ export interface ClassItem {
 
 export interface StudentProgressItem {
   MaBaiGiang: number;
+  MaChuong?: number;
   TenBaiGiang: string;
   MonHoc: string;
   SoThuTu: number;
   ThoiLuongPhut: number;
+  ThoiLuongGiay?: number;
+  PhanTramYeuCau?: number;
   DuongDanVideo?: string;
   TaiLieuDinhKem?: string;
   ThoiGianHocGiay: number;
@@ -90,9 +95,45 @@ export interface StudentProgressItem {
 export interface StudentProgressSummary {
   TongSoBaiHoc: number;
   SoBaiDaHoanThanh: number;
+  TongThoiGianHocGiay?: number;
+  TongThoiLuongChuanGiay?: number;
   TongGioHocLyThuyetTichLuy: number;
+  TongGioBaiGiangThucTe?: number;
   TongGioYeuCau: number;
   PhanTramHoanThanhChung: number;
+}
+
+export interface DashboardStatsResponse {
+  kpis: {
+    totalStudents: number;
+    activeStudents: number;
+    totalTeachers: number;
+    activeTeachers: number;
+    totalClasses: number;
+    totalEnrolled: number;
+    completedStudents: number;
+    incompleteStudents: number;
+    completionRate: number;
+    totalStudySecAll: number;
+    totalStudyHoursAll: number;
+    courseRanks: string[];
+  };
+  monthlyTrend: Array<{
+    year: number;
+    month: number;
+    label: string;
+    totalSeconds: number;
+    totalHours: number;
+    completedLessons: number;
+  }>;
+  recentActivities: Array<{
+    MaNhatKy: number;
+    HanhDong: string;
+    DoiTuong: string;
+    ChiTiet: string;
+    NgayTao: string;
+    NguoiThucHien: string;
+  }>;
 }
 
 export interface ReportOverviewItem {
@@ -174,6 +215,8 @@ export interface StudentLessonItem {
   soThuTu: number;
   duongDanVideo: string;
   thoiLuongPhut: number;
+  thoiLuongGiay?: number;
+  phanTramYeuCau?: number;
   taiLieuDinhKem: string;
   thoiGianHocGiay: number;
   thoiGianHocPhut: number;
@@ -197,10 +240,13 @@ export interface StudentChapterItem {
   tenChuong: string;
   soThuTu: number;
   soGioChuan: number;
+  tongThoiLuongChuanGiay?: number;
+  tongThoiGianHocGiay?: number;
   phanTramYeuCau: number;
   soBaiGiang: number;
   soBaiDaHoanThanh: number;
   tiLeHoanThanhChuong: number;
+  daDatChuong?: boolean;
   danhSachBaiHoc: StudentLessonItem[];
   kiemTraLyThuyet: StudentTheoryExam;
 }

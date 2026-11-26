@@ -93,10 +93,16 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
     );
   });
 
-  const tongGioThucTe = tongQuan?.TongGioHocThucTe || 0;
-  const tongPhutThucTe = Math.round(tongGioThucTe * 60);
-  const tongGioQuyDinh = tongQuan?.GioQuyDinh || 0;
-  const tiLeHoanThanh = tongGioQuyDinh > 0 ? Math.min(100, (tongGioThucTe / tongGioQuyDinh) * 100) : 0;
+  const tongGiayThucTe = tongQuan?.TongThoiGianHocGiay ?? Math.round((tongQuan?.TongGioHocThucTe || 0) * 3600);
+  const tongGiayChuanBaiGiang =
+    tongQuan?.TongThoiLuongChuanGiay ??
+    chiTiet.reduce((acc, item) => acc + (item.ThoiLuongChuanGiay || (item.ThoiLuongChuanPhut || 45) * 60), 0);
+  const tongGioThucTe = Math.round((tongGiayThucTe / 3600) * 100) / 100;
+  const tongPhutThucTe = Math.floor(tongGiayThucTe / 60);
+  const tongGiayLe = tongGiayThucTe % 60;
+  const tongGioChuanBaiGiang = Math.round((tongGiayChuanBaiGiang / 3600) * 100) / 100;
+  const tiLeHoanThanh =
+    tongGiayChuanBaiGiang > 0 ? Math.min(100, (tongGiayThucTe / tongGiayChuanBaiGiang) * 100) : 0;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-200">
@@ -193,11 +199,15 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
                   <span className="text-[10px] font-bold text-amber-700 uppercase tracking-wider block">
                     Thời gian đã học
                   </span>
-                  <div className="text-xl font-black text-amber-900 mt-1">
-                    {tongGioThucTe > 0 ? `${tongGioThucTe} giờ` : `${tongPhutThucTe} phút`}
+                  <div className="text-xl font-black text-amber-900 mt-1 font-mono">
+                    {tongGiayThucTe >= 3600
+                      ? `${tongGioThucTe} giờ`
+                      : `${tongPhutThucTe}p ${String(tongGiayLe).padStart(2, '0')}s`}
                   </div>
                   <span className="text-[11px] text-amber-700 font-medium">
-                    {tongGioQuyDinh > 0 ? `Quy chuẩn: ${tongGioQuyDinh} giờ lý thuyết` : 'Chỉ tiêu đào tạo'}
+                    {tongGioChuanBaiGiang > 0
+                      ? `Chuẩn bài giảng: ${tongGioChuanBaiGiang} giờ (${tongQuan?.GioQuyDinh || 0}h khung)`
+                      : 'Chỉ tiêu đào tạo'}
                   </span>
                 </div>
 
@@ -275,8 +285,16 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
                                 <td className="py-2.5 px-3 text-slate-500 text-[11px]">
                                   {item.MonHoc || '—'}
                                 </td>
-                                <td className="py-2.5 px-3 text-center text-slate-600 font-medium">
-                                  {item.ThoiLuongChuanPhut || item.ThoiLuongYeuCauPhut || 45} phút
+                                <td className="py-2.5 px-3 text-center text-slate-600 font-medium font-mono">
+                                  {(() => {
+                                    const stdSec =
+                                      item.ThoiLuongChuanGiay && item.ThoiLuongChuanGiay > 0
+                                        ? item.ThoiLuongChuanGiay
+                                        : (item.ThoiLuongChuanPhut || item.ThoiLuongYeuCauPhut || 45) * 60;
+                                    const m = Math.floor(stdSec / 60);
+                                    const s = stdSec % 60;
+                                    return s === 0 ? `${m} phút` : `${m}p ${String(s).padStart(2, '0')}s`;
+                                  })()}
                                 </td>
                                 <td className="py-2.5 px-3 text-center font-mono font-bold text-amber-700">
                                   {hocGiay > 0 ? `${hocPhut}p ${hocDuGiay}s` : '0p 0s'}

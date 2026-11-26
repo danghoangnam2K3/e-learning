@@ -234,7 +234,7 @@ export const StudentCourseDetailPage: React.FC = () => {
       <div className="space-y-4">
         {danhSachChuong.map((chapter) => {
           const isExpanded = !!expandedChapters[chapter.maChuong];
-          const isChapterComplete = chapter.tiLeHoanThanhChuong >= 100;
+          const isChapterComplete = chapter.daDatChuong ?? chapter.tiLeHoanThanhChuong >= (chapter.phanTramYeuCau || 80);
 
           return (
             <div
@@ -364,14 +364,19 @@ export const StudentCourseDetailPage: React.FC = () => {
 
                           {/* Lesson Stats & Action */}
                           <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100">
-                            <div className="flex items-center gap-3 text-xs">
+                            <div className="flex items-center gap-3 text-xs font-mono">
                               <span className="flex items-center gap-1 text-slate-500 font-medium">
                                 <Clock className="w-3.5 h-3.5 text-slate-400" />
-                                {lesson.thoiLuongPhut} phút
+                                {(() => {
+                                  const stdSec = lesson.thoiLuongGiay && lesson.thoiLuongGiay > 0 ? lesson.thoiLuongGiay : lesson.thoiLuongPhut * 60;
+                                  const m = Math.floor(stdSec / 60);
+                                  const s = stdSec % 60;
+                                  return s === 0 ? `${m} phút` : `${m}p ${String(s).padStart(2, '0')}s`;
+                                })()}
                               </span>
                               <span className="text-slate-300">|</span>
                               <span className="text-slate-500 font-medium">
-                                Đã học: <strong>{lesson.thoiGianHocPhut}p</strong>
+                                Đã học: <strong>{Math.floor((lesson.thoiGianHocGiay || 0) / 60)}p {String((lesson.thoiGianHocGiay || 0) % 60).padStart(2, '0')}s</strong>
                               </span>
                             </div>
 

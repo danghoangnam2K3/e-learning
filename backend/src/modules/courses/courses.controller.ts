@@ -208,11 +208,11 @@ export class CoursesController {
 
   @Post(':id/chapters/:chapterId/lessons')
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Thêm bài giảng vào một chương cụ thể' })
+  @ApiOperation({ summary: 'Thêm bài giảng vào một chương cụ thể (hỗ trợ thời lượng chuẩn từng giây)' })
   async createLessonInChapter(
     @Param('id', ParseIntPipe) courseId: number,
     @Param('chapterId', ParseIntPipe) chapterId: number,
-    @Body() body: { tenBaiGiang: string; soThuTu?: number; thoiLuongPhut?: number; duongDanVideo?: string; taiLieuDinhKem?: string },
+    @Body() body: { tenBaiGiang: string; soThuTu?: number; thoiLuongPhut?: number; thoiLuongGiay?: number; duongDanVideo?: string; taiLieuDinhKem?: string },
     @CurrentUser('userId') executorId: number,
   ) {
     const data = await this.coursesService.createLessonInChapter(chapterId, courseId, body, executorId);

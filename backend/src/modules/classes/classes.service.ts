@@ -21,9 +21,9 @@ export class ClassesService {
   async createClass(dto: CreateClassDto) {
     const code = dto.maLopHocCode.trim().toUpperCase();
     
-    // Kiểm tra trùng mã trong toàn bộ cơ sở dữ liệu
+    // Kiểm tra trùng mã trong các lớp đang hoạt động (tương thích Filtered Unique Index UX_LopHoc_MaCode_Active)
     const existing = await this.dataSource.query(
-      `SELECT MaLopHoc FROM dbo.LopHoc WHERE MaLopHocCode = @0`,
+      `SELECT MaLopHoc FROM dbo.LopHoc WHERE MaLopHocCode = @0 AND DaXoa = 0`,
       [code],
     );
     if (existing && existing.length > 0) {
@@ -95,26 +95,19 @@ export class ClassesService {
     };
   }
 
-  // Xóa lớp học / khóa học (Hard delete trực tiếp CSDL theo yêu cầu người dùng)
-  async deleteClass(id: number) {
+  // Xóa mềm lớp học / khóa học (Soft Delete thông qua SP sp_XoaLopHoc - bảo toàn lịch sử & cho phép tái sử dụng MaLopHocCode)
+  async deleteClass(id: number, executorId?: number) {
     const existing = await this.dataSource.query(
-      `SELECT MaLopHoc, TenLopHoc FROM dbo.LopHoc WHERE MaLopHoc = @0`,
+      `SELECT MaLopHoc, TenLopHoc FROM dbo.LopHoc WHERE MaLopHoc = @0 AND DaXoa = 0`,
       [id],
     );
     if (!existing || existing.length === 0) {
-      throw new NotFoundException(`Khóa học với mã ID #${id} không tồn tại.`);
+      throw new NotFoundException(`Khóa học với mã ID #${id} không tồn tại hoặc đã bị xóa.`);
     }
 
-    // 1. Xóa các bản ghi liên kết học viên trong lớp
     await this.dataSource.query(
-      `DELETE FROM dbo.HocVienLopHoc WHERE MaLopHoc = @0`,
-      [id],
-    );
-
-    // 2. Xóa hẳn lớp học khỏi bảng dbo.LopHoc trong CSDL
-    await this.dataSource.query(
-      `DELETE FROM dbo.LopHoc WHERE MaLopHoc = @0`,
-      [id],
+      `EXEC dbo.sp_XoaLopHoc @MaLopHoc = @0, @NguoiThucHien = @1`,
+      [id, executorId ?? null],
     );
 
     return {

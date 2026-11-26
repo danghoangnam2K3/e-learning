@@ -73,10 +73,13 @@ export class ClassesController {
 
   @Delete(':id')
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Xóa khóa học (Chỉ Admin)' })
+  @ApiOperation({ summary: 'Xóa mềm khóa học (Chỉ Admin - bảo toàn lịch sử & audit log)' })
   @ApiParam({ name: 'id', description: 'Mã lớp / khóa học (MaLopHoc)' })
-  async deleteClass(@Param('id', ParseIntPipe) id: number) {
-    const data = await this.classesService.deleteClass(id);
+  async deleteClass(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('userId') executorId: number,
+  ) {
+    const data = await this.classesService.deleteClass(id, executorId);
     return {
       message: 'Xóa khóa học thành công.',
       data,

@@ -1,4 +1,4 @@
-﻿import {
+import {
   AuthUser,
   UserItem,
   PaginationMeta,
@@ -15,6 +15,7 @@
   StudentCurriculumResponse,
   StudentProfileResponse,
   TeacherAssignmentsData,
+  DashboardStatsResponse,
 } from '../types';
 import { clientCache } from './cache';
 
@@ -243,6 +244,7 @@ class ApiService {
     soThuTu?: number;
     duongDanVideo?: string;
     thoiLuongPhut?: number;
+    thoiLuongGiay?: number;
     taiLieuDinhKem?: string;
   }) {
     const res = await this.request('/courses/lessons', {
@@ -322,7 +324,7 @@ class ApiService {
   async createLessonInChapter(
     courseId: number,
     chapterId: number,
-    data: { tenBaiGiang: string; soThuTu?: number; thoiLuongPhut?: number; duongDanVideo?: string; taiLieuDinhKem?: string }
+    data: { tenBaiGiang: string; soThuTu?: number; thoiLuongPhut?: number; thoiLuongGiay?: number; duongDanVideo?: string; taiLieuDinhKem?: string }
   ) {
     const res = await this.request(`/courses/${courseId}/chapters/${chapterId}/lessons`, {
       method: 'POST',
@@ -511,6 +513,10 @@ class ApiService {
   }
 
   // --- 7. REPORTS (REPORT_MOD) ---
+  async getDashboardStats(): Promise<DashboardStatsResponse> {
+    return this.request<DashboardStatsResponse>('/reports/dashboard-stats');
+  }
+
   async getCoursesOverview(courseId?: number, classId?: number): Promise<ReportOverviewItem[]> {
     const query = new URLSearchParams();
     if (courseId) query.append('courseId', String(courseId));

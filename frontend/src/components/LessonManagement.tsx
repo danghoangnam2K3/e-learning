@@ -77,7 +77,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
     phanTramYeuCau: 80,
   });
 
-  // Modal Thêm / Sửa Bài giảng
+  // Modal Thêm / Sửa Bài giảng (hỗ trợ thời lượng chuẩn từng giây: phút + giây)
   const [lessonModalState, setLessonModalState] = useState<{
     isOpen: boolean;
     mode: 'add' | 'edit';
@@ -87,6 +87,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
     monHoc: string;
     soThuTu: number;
     thoiLuongPhut: number;
+    thoiLuongGiayLe: number;
     duongDanVideo: string;
     taiLieuDinhKem: string;
   }>({
@@ -97,9 +98,18 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
     monHoc: 'Lý thuyết chuyên đề',
     soThuTu: 1,
     thoiLuongPhut: 45,
+    thoiLuongGiayLe: 0,
     duongDanVideo: '',
     taiLieuDinhKem: '',
   });
+
+  const formatLessonDuration = (thoiLuongGiay?: number, thoiLuongPhut?: number) => {
+    const totalSec = thoiLuongGiay && thoiLuongGiay > 0 ? thoiLuongGiay : (thoiLuongPhut || 45) * 60;
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    if (secs === 0) return `${mins} phút`;
+    return `${mins}p ${secs.toString().padStart(2, '0')}s`;
+  };
 
   // Modal Thêm Khung Bài Giảng Mẫu Mới (Khóa học mẫu mới)
   const [courseModalState, setCourseModalState] = useState<{
@@ -343,6 +353,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
       monHoc: chapter.TenChuong,
       soThuTu: nextOrder,
       thoiLuongPhut: 45,
+      thoiLuongGiayLe: 0,
       duongDanVideo: '',
       taiLieuDinhKem: '',
     });
@@ -350,6 +361,10 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
 
   // Mở modal Sửa Bài Giảng
   const handleOpenEditLesson = (lesson: LessonItem, chapterId: number) => {
+    const totalSec =
+      lesson.ThoiLuongGiay && lesson.ThoiLuongGiay > 0
+        ? lesson.ThoiLuongGiay
+        : (lesson.ThoiLuongPhut || 45) * 60;
     setLessonModalState({
       isOpen: true,
       mode: 'edit',
@@ -358,33 +373,44 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
       tenBaiGiang: lesson.TenBaiGiang,
       monHoc: lesson.MonHoc || '',
       soThuTu: lesson.SoThuTu,
-      thoiLuongPhut: lesson.ThoiLuongPhut || 45,
+      thoiLuongPhut: Math.floor(totalSec / 60),
+      thoiLuongGiayLe: totalSec % 60,
       duongDanVideo: lesson.DuongDanVideo || '',
       taiLieuDinhKem: lesson.TaiLieuDinhKem || '',
     });
   };
 
-  // Lưu Bài Giảng (Thêm vào chương hoặc Sửa)
+  // Lưu Bài Giảng (Thêm vào chương hoặc Sửa - hỗ trợ chuẩn từng giây)
   const handleSaveLesson = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCourseId) return;
+
+    const totalSec = Math.max(
+      1,
+      Math.max(0, Number(lessonModalState.thoiLuongPhut) || 0) * 60 +
+        Math.min(59, Math.max(0, Number(lessonModalState.thoiLuongGiayLe) || 0))
+    );
+    const totalMin = Math.max(1, Math.ceil(totalSec / 60));
 
     try {
       if (lessonModalState.mode === 'add') {
         await api.createLessonInChapter(selectedCourseId, lessonModalState.chapterId, {
           tenBaiGiang: lessonModalState.tenBaiGiang,
           soThuTu: Number(lessonModalState.soThuTu),
-          thoiLuongPhut: Number(lessonModalState.thoiLuongPhut),
+          thoiLuongPhut: totalMin,
+          thoiLuongGiay: totalSec,
           duongDanVideo: formatVideoEmbedUrl(lessonModalState.duongDanVideo),
           taiLieuDinhKem: lessonModalState.taiLieuDinhKem,
         });
         showToast('Đã thêm bài giảng vào chương thành công!');
       } else if (lessonModalState.lessonId) {
         await api.updateLesson(lessonModalState.lessonId, {
+          maKhoaHoc: selectedCourseId,
           tenBaiGiang: lessonModalState.tenBaiGiang,
           monHoc: lessonModalState.monHoc,
           soThuTu: Number(lessonModalState.soThuTu),
-          thoiLuongPhut: Number(lessonModalState.thoiLuongPhut),
+          thoiLuongPhut: totalMin,
+          thoiLuongGiay: totalSec,
           duongDanVideo: formatVideoEmbedUrl(lessonModalState.duongDanVideo),
           taiLieuDinhKem: lessonModalState.taiLieuDinhKem,
         });
@@ -872,9 +898,9 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                                       {lesson.TenBaiGiang}
                                     </td>
                                     <td className="py-2.5 px-3">
-                                      <span className="inline-flex items-center gap-1 text-slate-600 font-medium">
+                                      <span className="inline-flex items-center gap-1 text-slate-600 font-medium font-mono">
                                         <Clock className="w-3.5 h-3.5 text-slate-400" />
-                                        {lesson.ThoiLuongPhut} phút
+                                        {formatLessonDuration(lesson.ThoiLuongGiay, lesson.ThoiLuongPhut)}
                                       </span>
                                     </td>
                                     <td className="py-2.5 px-3">
@@ -1084,7 +1110,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1">
                   <label className="block font-bold text-slate-700">Số thứ tự:</label>
                   <input
@@ -1103,19 +1129,44 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                   <label className="block font-bold text-slate-700">Thời lượng (Phút):</label>
                   <input
                     type="number"
-                    min="1"
+                    min="0"
                     max="300"
                     value={lessonModalState.thoiLuongPhut}
                     onChange={(e) =>
                       setLessonModalState((prev) => ({
                         ...prev,
-                        thoiLuongPhut: Number(e.target.value),
+                        thoiLuongPhut: Math.max(0, Number(e.target.value)),
                       }))
                     }
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-amber-400"
                     required
                   />
                 </div>
+
+                <div className="space-y-1">
+                  <label className="block font-bold text-slate-700">Giây lẻ (0–59s):</label>
+                  <input
+                    type="number"
+                    min="0"
+                    max="59"
+                    value={lessonModalState.thoiLuongGiayLe}
+                    onChange={(e) =>
+                      setLessonModalState((prev) => ({
+                        ...prev,
+                        thoiLuongGiayLe: Math.min(59, Math.max(0, Number(e.target.value))),
+                      }))
+                    }
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-amber-400"
+                    required
+                  />
+                </div>
+              </div>
+              <div className="text-[11px] text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/70 flex items-center justify-between">
+                <span>Tổng thời lượng chuẩn bài giảng:</span>
+                <strong className="font-mono text-amber-700">
+                  {lessonModalState.thoiLuongPhut}p {String(lessonModalState.thoiLuongGiayLe).padStart(2, '0')}s (
+                  {(lessonModalState.thoiLuongPhut * 60 + lessonModalState.thoiLuongGiayLe).toLocaleString('vi-VN')} giây)
+                </strong>
               </div>
 
               <div className="space-y-1">

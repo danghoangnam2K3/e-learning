@@ -1,4 +1,4 @@
-﻿import { PaginationFooter } from './common/PaginationFooter';
+import { PaginationFooter } from './common/PaginationFooter';
 import { SortableHeader } from './common/SortableHeader';
 import { useClientPagination } from '../hooks/useClientPagination';
 import React, { useState, useEffect } from 'react';
@@ -262,21 +262,21 @@ export const StudentProgressReportView: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-slate-500 font-semibold w-28 shrink-0">3. Ngày sinh:</span>
-                  <span className="font-medium text-slate-800">{tongQuan?.NgaySinh || '01-01-2000'}</span>
+                  <span className="font-medium text-slate-800">{tongQuan?.NgaySinh || 'Chưa cập nhật'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-slate-500 font-semibold w-28 shrink-0">4. Mã khóa học:</span>
-                  <span className="font-bold text-slate-800">{tongQuan?.MaLopHocCode || tongQuan?.TenKhoaHoc || '79172K262024'}</span>
+                  <span className="font-bold text-slate-800">{tongQuan?.MaLopHocCode || tongQuan?.TenKhoaHoc || 'Chưa ghi danh'}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-slate-500 font-semibold w-28 shrink-0">5. Hạng đào tạo:</span>
                   <span className="px-2 py-0.5 rounded-md font-black bg-amber-100 text-amber-800 text-[11px] uppercase">
-                    {tongQuan?.MaHangGPLX || 'B2'}
+                    {tongQuan?.MaHangGPLX || '—'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-slate-500 font-semibold w-28 shrink-0">6. Cơ sở đào tạo:</span>
-                  <span className="font-bold text-slate-800">Trung tâm GDNN - Lái Xe An Cư</span>
+                  <span className="font-bold text-slate-800">{tongQuan?.coSoDaoTao || 'Trung tâm GDNN - Lái Xe An Cư'}</span>
                 </div>
               </div>
             </div>
@@ -333,8 +333,11 @@ export const StudentProgressReportView: React.FC = () => {
                           <tr key={sub.stt} className="hover:bg-slate-50/70 transition-colors">
                             <td className="py-3 px-3 text-center font-bold text-slate-500">{idx + 1}</td>
                             <td className="py-3 px-4 font-semibold text-slate-800">{sub.tenMon}</td>
-                            <td className="py-3 px-4 text-center font-mono font-bold text-blue-700">
+                            <td className="py-3 px-4 text-center font-mono font-bold text-blue-700 whitespace-nowrap">
                               {sub.thoiGianFormat}
+                              {sub.thoiLuongChuanFormat ? (
+                                <span className="text-[10px] font-normal text-slate-400"> / {sub.thoiLuongChuanFormat}</span>
+                              ) : null}
                             </td>
                             <td className="py-3 px-4 text-center font-medium text-slate-600">
                               {sub.soBaiDaHoc} / {sub.tongSoBai} bài
@@ -478,8 +481,16 @@ export const StudentProgressReportView: React.FC = () => {
 
                                 <td className="py-3 px-4 text-slate-600">{item.MonHoc}</td>
 
-                                <td className="py-3 px-4 text-center font-semibold text-slate-700">
-                                  {item.ThoiLuongYeuCauPhut || item.ThoiLuongPhut || 45} phút
+                                <td className="py-3 px-4 text-center font-semibold font-mono text-slate-700">
+                                  {(() => {
+                                    const stdSec =
+                                      item.ThoiLuongChuanGiay && item.ThoiLuongChuanGiay > 0
+                                        ? item.ThoiLuongChuanGiay
+                                        : (item.ThoiLuongChuanPhut || item.ThoiLuongYeuCauPhut || item.ThoiLuongPhut || 45) * 60;
+                                    const m = Math.floor(stdSec / 60);
+                                    const s = stdSec % 60;
+                                    return s === 0 ? `${m} phút` : `${m}p ${String(s).padStart(2, '0')}s`;
+                                  })()}
                                 </td>
 
                                 <td className="py-3 px-4 text-center font-mono font-bold text-amber-700">

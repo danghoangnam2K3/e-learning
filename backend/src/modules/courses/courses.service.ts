@@ -125,6 +125,12 @@ export class CoursesService {
 
   // Thêm bài giảng
   async createLesson(dto: CreateLessonDto, executorId: number) {
+    const thoiLuongGiay =
+      dto.thoiLuongGiay && dto.thoiLuongGiay > 0
+        ? Math.round(dto.thoiLuongGiay)
+        : (dto.thoiLuongPhut ?? 45) * 60;
+    const thoiLuongPhut = Math.max(1, Math.ceil(thoiLuongGiay / 60));
+
     const result = await this.dataSource.query(
       `EXEC dbo.sp_QuanLyDanhMucKhoaHocVaBaiGiang 
         @ThaoTac = N'THEM_BAI_GIANG', 
@@ -134,15 +140,17 @@ export class CoursesService {
         @SoThuTu = @3, 
         @DuongDanVideo = @4, 
         @ThoiLuongPhut = @5, 
-        @TaiLieuDinhKem = @6, 
-        @NguoiThucHien = @7`,
+        @ThoiLuongGiay = @6,
+        @TaiLieuDinhKem = @7, 
+        @NguoiThucHien = @8`,
       [
         dto.maKhoaHoc,
         dto.tenBaiGiang.trim(),
         dto.monHoc.trim(),
         dto.soThuTu ?? 1,
         dto.duongDanVideo || null,
-        dto.thoiLuongPhut ?? 45,
+        thoiLuongPhut,
+        thoiLuongGiay,
         dto.taiLieuDinhKem || null,
         executorId,
       ],
@@ -150,16 +158,25 @@ export class CoursesService {
 
     // Invalidate cache bài giảng của khóa học
     await this.cacheManager.del(`lessons:course:${dto.maKhoaHoc}`);
+    await this.cacheManager.del('courses:curriculum_summary');
 
     return {
       maBaiGiang: result?.[0]?.MaBaiGiang,
       maKhoaHoc: dto.maKhoaHoc,
       tenBaiGiang: dto.tenBaiGiang,
+      thoiLuongPhut,
+      thoiLuongGiay,
     };
   }
 
   // Sửa bài giảng
   async updateLesson(lessonId: number, dto: UpdateLessonDto, executorId: number) {
+    const thoiLuongGiay =
+      dto.thoiLuongGiay && dto.thoiLuongGiay > 0
+        ? Math.round(dto.thoiLuongGiay)
+        : (dto.thoiLuongPhut ?? 45) * 60;
+    const thoiLuongPhut = Math.max(1, Math.ceil(thoiLuongGiay / 60));
+
     await this.dataSource.query(
       `EXEC dbo.sp_QuanLyDanhMucKhoaHocVaBaiGiang 
         @ThaoTac = N'SUA_BAI_GIANG', 
@@ -169,28 +186,33 @@ export class CoursesService {
         @SoThuTu = @3, 
         @DuongDanVideo = @4, 
         @ThoiLuongPhut = @5, 
-        @TaiLieuDinhKem = @6, 
-        @NguoiThucHien = @7`,
+        @ThoiLuongGiay = @6,
+        @TaiLieuDinhKem = @7, 
+        @NguoiThucHien = @8`,
       [
         lessonId,
         dto.tenBaiGiang.trim(),
         dto.monHoc.trim(),
         dto.soThuTu ?? 1,
         dto.duongDanVideo || null,
-        dto.thoiLuongPhut ?? 45,
+        thoiLuongPhut,
+        thoiLuongGiay,
         dto.taiLieuDinhKem || null,
         executorId,
       ],
     );
 
-    // Invalidate toàn bộ cache bài giảng nếu sửa bài giảng
+    // Invalidate cache bài giảng
     if (dto.maKhoaHoc) {
       await this.cacheManager.del(`lessons:course:${dto.maKhoaHoc}`);
     }
+    await this.cacheManager.del('courses:curriculum_summary');
 
     return {
       maBaiGiang: lessonId,
       tenBaiGiang: dto.tenBaiGiang,
+      thoiLuongPhut,
+      thoiLuongGiay,
     };
   }
 
@@ -238,15 +260,19 @@ export class CoursesService {
         [courseId],
       ),
       this.dataSource.query(
-        `SELECT c.MaChuong, c.MaKhoaHoc, c.SoThuTu, c.TenChuong, c.SoGioChuan, c.PhanTramYeuCau,
-                (SELECT COUNT(1) FROM dbo.BaiGiang b WHERE b.MaChuong = c.MaChuong AND b.DaXoa = 0) AS SoBaiGiang
+        `SELECT c.MaChuong, c.MaKhoaHoc, c.SoThuTu, c.TenChuong, c.SoGioChuan, c.PhanTramYeuCau, c.MaMonHocChuan,
+                (SELECT COUNT(1) FROM dbo.BaiGiang b WHERE b.MaChuong = c.MaChuong AND b.DaXoa = 0) AS SoBaiGiang,
+                (SELECT ISNULL(SUM(ISNULL(NULLIF(b.ThoiLuongGiay, 0), ISNULL(b.ThoiLuongPhut, 45) * 60)), 0)
+                 FROM dbo.BaiGiang b WHERE b.MaChuong = c.MaChuong AND b.DaXoa = 0) AS TongThoiLuongGiay
          FROM dbo.Chuong c 
          WHERE c.MaKhoaHoc = @0 AND c.DaXoa = 0 
          ORDER BY c.SoThuTu ASC`,
         [courseId],
       ),
       this.dataSource.query(
-        `SELECT MaBaiGiang, MaKhoaHoc, MaChuong, TenBaiGiang, MonHoc, SoThuTu, DuongDanVideo, ThoiLuongPhut, TaiLieuDinhKem, TrangThai 
+        `SELECT MaBaiGiang, MaKhoaHoc, MaChuong, TenBaiGiang, MonHoc, SoThuTu, DuongDanVideo, ThoiLuongPhut,
+                ISNULL(NULLIF(ThoiLuongGiay, 0), ISNULL(ThoiLuongPhut, 45) * 60) AS ThoiLuongGiay,
+                TaiLieuDinhKem, TrangThai 
          FROM dbo.BaiGiang 
          WHERE MaKhoaHoc = @0 AND DaXoa = 0 
          ORDER BY SoThuTu ASC`,
@@ -345,13 +371,19 @@ export class CoursesService {
     return { maChuong: chapterId, daXoa: true };
   }
 
-  // 6. Thêm Bài giảng vào Chương
+  // 6. Thêm Bài giảng vào Chương (hỗ trợ thời lượng chuẩn từng giây)
   async createLessonInChapter(
     chapterId: number,
     courseId: number,
-    dto: { tenBaiGiang: string; soThuTu?: number; thoiLuongPhut?: number; duongDanVideo?: string; taiLieuDinhKem?: string },
+    dto: { tenBaiGiang: string; soThuTu?: number; thoiLuongPhut?: number; thoiLuongGiay?: number; duongDanVideo?: string; taiLieuDinhKem?: string },
     executorId: number,
   ) {
+    const thoiLuongGiay =
+      dto.thoiLuongGiay && dto.thoiLuongGiay > 0
+        ? Math.round(dto.thoiLuongGiay)
+        : (dto.thoiLuongPhut ?? 45) * 60;
+    const thoiLuongPhut = Math.max(1, Math.ceil(thoiLuongGiay / 60));
+
     const result = await this.dataSource.query(
       `EXEC dbo.sp_QuanLyChuongTrinhVaChuong 
         @ThaoTac = N'THEM_BAI_GIANG_CHUONG',
@@ -360,15 +392,17 @@ export class CoursesService {
         @TenBaiGiang = @2,
         @SoThuTuChuong = @3,
         @ThoiLuongPhut = @4,
-        @DuongDanVideo = @5,
-        @TaiLieuDinhKem = @6,
-        @NguoiThucHien = @7`,
+        @ThoiLuongGiay = @5,
+        @DuongDanVideo = @6,
+        @TaiLieuDinhKem = @7,
+        @NguoiThucHien = @8`,
       [
         courseId,
         chapterId,
         dto.tenBaiGiang.trim(),
         dto.soThuTu ?? 1,
-        dto.thoiLuongPhut ?? 45,
+        thoiLuongPhut,
+        thoiLuongGiay,
         dto.duongDanVideo || null,
         dto.taiLieuDinhKem || null,
         executorId,
@@ -376,11 +410,14 @@ export class CoursesService {
     );
 
     await this.cacheManager.del('courses:curriculum_summary');
+    await this.cacheManager.del(`lessons:course:${courseId}`);
     return {
       maBaiGiang: result?.[0]?.MaBaiGiang,
       maKhoaHoc: courseId,
       maChuong: chapterId,
       tenBaiGiang: dto.tenBaiGiang,
+      thoiLuongPhut,
+      thoiLuongGiay,
     };
   }
 

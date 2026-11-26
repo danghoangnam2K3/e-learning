@@ -140,7 +140,9 @@ export const LmsPlayer: React.FC<LmsPlayerProps> = ({ user }) => {
             <div className="text-2xl font-bold text-white font-heading">
               {summary.SoBaiDaHoanThanh} <span className="text-sm font-normal text-slate-400">/ {summary.TongSoBaiHoc} bài</span>
             </div>
-            <p className="text-[11px] text-emerald-400 mt-1">Đạt yêu cầu &ge; 90% thời lượng</p>
+            <p className="text-[11px] text-emerald-400 mt-1">
+              Đạt yêu cầu &ge; {currentLesson?.PhanTramYeuCau || 80}% thời lượng chương
+            </p>
           </div>
 
           <div className="glass-panel p-4 rounded-2xl border border-slate-800 space-y-1">
@@ -203,7 +205,9 @@ export const LmsPlayer: React.FC<LmsPlayerProps> = ({ user }) => {
                     </div>
                     <div>
                       <h4 className="text-sm font-semibold text-white">{currentLesson.TenBaiGiang}</h4>
-                      <p className="text-xs text-slate-400 mt-0.5">Thời lượng bài học: {currentLesson.ThoiLuongPhut} phút</p>
+                      <p className="text-xs text-slate-400 mt-0.5 font-mono">
+                        Thời lượng chuẩn: {formatSeconds(currentLesson.ThoiLuongGiay || currentLesson.ThoiLuongPhut * 60)}
+                      </p>
                     </div>
 
                     {/* Timer Status */}
@@ -232,8 +236,8 @@ export const LmsPlayer: React.FC<LmsPlayerProps> = ({ user }) => {
 
                 {/* Progress Details */}
                 <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-400 border-t border-slate-800/80">
-                  <div>
-                    Đã tích lũy bài này: <strong className="text-white">{currentLesson.ThoiGianHocPhut} phút</strong> / {currentLesson.ThoiLuongPhut} phút
+                  <div className="font-mono">
+                    Đã tích lũy bài này: <strong className="text-white">{formatSeconds(currentLesson.ThoiGianHocGiay || 0)}</strong> / {formatSeconds(currentLesson.ThoiLuongGiay || currentLesson.ThoiLuongPhut * 60)}
                   </div>
                   <div>
                     Lần học gần nhất: {currentLesson.LanHocCuoi ? new Date(currentLesson.LanHocCuoi).toLocaleString('vi-VN') : 'Mới bắt đầu'}

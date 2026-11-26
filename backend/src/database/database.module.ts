@@ -1,6 +1,8 @@
-import { Module } from '@nestjs/common';
+import { Module, Logger } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+
+const dbLogger = new Logger('DatabaseModule');
 
 @Module({
   imports: [
@@ -12,6 +14,20 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
         const port = portStr ? parseInt(portStr, 10) : undefined;
         // Nếu đã chỉ định port thì kết nối thẳng theo TCP port, tránh phụ thuộc SQL Browser UDP 1434
         const instanceName = port ? undefined : configService.get<string>('DB_INSTANCE');
+
+        // Tự động mở rộng Connection Pool cho cổng TCP chuẩn (1433);
+        // chỉ giữ max: 1 nếu đang kết nối tạm qua cổng DAC 58222 mà chưa cấu hình DB_POOL_MAX
+        const isDacPort = port === 58222;
+        const poolMaxStr = configService.get<string>('DB_POOL_MAX');
+        const poolMinStr = configService.get<string>('DB_POOL_MIN');
+        const poolMax = poolMaxStr ? parseInt(poolMaxStr, 10) : isDacPort ? 1 : 15;
+        const poolMin = poolMinStr ? parseInt(poolMinStr, 10) : isDacPort ? 1 : 2;
+
+        if (isDacPort) {
+          dbLogger.warn(
+            'Đang kết nối SQL Server qua cổng DAC 58222 (giới hạn 1 kết nối). Hãy bật TCP/IP cổng 1433 cho SQL2019 và đặt DB_PORT=1433 trong .env để kích hoạt Connection Pool (max=15).',
+          );
+        }
 
         return {
           type: 'mssql',
@@ -27,22 +43,19 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
             connectTimeout: parseInt(configService.get<string>('DB_CONNECTION_TIMEOUT', '30000'), 10),
             requestTimeout: parseInt(configService.get<string>('DB_REQUEST_TIMEOUT', '30000'), 10),
           },
-          // Cấu hình Connection Pool: Với cổng DAC 58222 (Dedicated Administrator Connection), 
-          // SQL Server giới hạn duy nhất 1 kết nối vật lý đồng thời (Single Connection).
-          // Đặt max: 1, min: 1 để TypeORM xếp hàng query an toàn, loại bỏ hoàn toàn lỗi ECONNRESET.
           extra: {
             pool: {
-              max: 1,
-              min: 1,
+              max: poolMax,
+              min: poolMin,
               idleTimeoutMillis: 300000,
             },
           },
           pool: {
-            max: 1,
-            min: 1,
+            max: poolMax,
+            min: poolMin,
             idleTimeoutMillis: 300000,
           },
-          synchronize: false, // Quản lý schema bằng các file SQL migration / schema
+          synchronize: false, // Quản lý schema bằng các file SQL migration / schema chuẩn
           autoLoadEntities: false,
           logging: configService.get<string>('NODE_ENV') === 'development' ? ['error', 'warn'] : false,
         };

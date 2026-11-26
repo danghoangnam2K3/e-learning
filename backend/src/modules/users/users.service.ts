@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleInit, BadRequestException } from '@nestjs/common';
+import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import * as bcrypt from 'bcryptjs';
 import * as path from 'path';
@@ -10,59 +10,10 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { QueryUserDto } from './dto/query-user.dto';
 
 @Injectable()
-export class UsersService implements OnModuleInit {
+export class UsersService {
   private readonly logger = new Logger(UsersService.name);
 
   constructor(private readonly dataSource: DataSource) {}
-
-  async onModuleInit() {
-    await this.ensureAvatarUrlColumn();
-  }
-
-  // Đảm bảo cột AvatarUrl đã tồn tại và hỗ trợ Base64 (NVARCHAR(MAX))
-  private async ensureAvatarUrlColumn() {
-    try {
-      await this.dataSource.query(`
-        IF NOT EXISTS (
-          SELECT 1 FROM sys.columns 
-          WHERE object_id = OBJECT_ID(N'dbo.NguoiDung') AND name = N'AvatarUrl'
-        )
-        BEGIN
-          ALTER TABLE dbo.NguoiDung ADD AvatarUrl NVARCHAR(MAX) NULL;
-        END
-        ELSE
-        BEGIN
-          ALTER TABLE dbo.NguoiDung ALTER COLUMN AvatarUrl NVARCHAR(MAX) NULL;
-        END
-      `);
-
-      // Tự động chuyển đổi các avatar dạng file path (/uploads/avatars/...) sang Base64 Data URL
-      const usersWithFilePath = await this.dataSource.query(`
-        SELECT MaNguoiDung, AvatarUrl FROM dbo.NguoiDung 
-        WHERE AvatarUrl LIKE '/uploads/avatars/%' AND DaXoa = 0
-      `);
-      if (Array.isArray(usersWithFilePath) && usersWithFilePath.length > 0) {
-        for (const u of usersWithFilePath) {
-          const localPath = path.join(process.cwd(), u.AvatarUrl);
-          if (fs.existsSync(localPath)) {
-            try {
-              const fileBuf = fs.readFileSync(localPath);
-              const b64 = `data:image/jpeg;base64,${fileBuf.toString('base64')}`;
-              await this.dataSource.query(
-                `UPDATE dbo.NguoiDung SET AvatarUrl = @0 WHERE MaNguoiDung = @1`,
-                [b64, u.MaNguoiDung],
-              );
-              this.logger.log(`Đã tự động chuyển Avatar của tài khoản #${u.MaNguoiDung} sang định dạng Base64 Data URL`);
-            } catch (convErr: any) {
-              this.logger.warn(`Không thể đọc file avatar cho #${u.MaNguoiDung}: ${convErr.message}`);
-            }
-          }
-        }
-      }
-    } catch (err: any) {
-      this.logger.warn(`ensureAvatarUrlColumn: ${err.message}`);
-    }
-  }
 
   async getUsersPaged(query: QueryUserDto) {
     const {

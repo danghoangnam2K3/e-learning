@@ -1,4 +1,4 @@
-﻿import {
+import {
   Controller,
   Get,
   Query,
@@ -22,6 +22,19 @@ import { Role } from '../../common/constants/roles.constant';
 @Controller('reports')
 export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
+
+  @Get('dashboard-stats')
+  @ApiOperation({
+    summary: 'Thống kê tổng quan thời gian thực cho Admin Dashboard (KPIs thật, biểu đồ 6 tháng & hoạt động gần đây)',
+  })
+  @ApiResponse({ status: 200, description: 'Dữ liệu thống kê Dashboard thời gian thực từ CSDL.' })
+  async getDashboardStats() {
+    const data = await this.reportsService.getDashboardStats();
+    return {
+      message: 'Lấy thống kê tổng quan Dashboard thành công.',
+      data,
+    };
+  }
 
   @Get('courses-overview')
   @ApiOperation({

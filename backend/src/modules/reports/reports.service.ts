@@ -1,5 +1,6 @@
-﻿import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
+import { ConfigService } from '@nestjs/config';
 import type { Cache } from 'cache-manager';
 import { DataSource } from 'typeorm';
 import * as XLSX from 'xlsx';
@@ -14,7 +15,6 @@ import {
   WidthType,
   AlignmentType,
   BorderStyle,
-  HeadingLevel,
 } from 'docx';
 
 export const CANONICAL_SUBJECTS = [
@@ -22,66 +22,214 @@ export const CANONICAL_SUBJECTS = [
     stt: 1,
     tenMon: 'Môn Pháp luật giao thông đường bộ - Phần 1. Luật trật tự, an toàn giao thông đường bộ',
     shortName: 'Pháp luật GTĐB (Phần 1)',
-    thoiLuongChuanPhut: 1440,
-    soBaiChuan: 15,
   },
   {
     stt: 2,
     tenMon: 'Môn Pháp luật giao thông đường bộ - Phần 2. Hệ thống báo hiệu đường bộ',
     shortName: 'Hệ thống báo hiệu ĐB (Phần 2)',
-    thoiLuongChuanPhut: 3240,
-    soBaiChuan: 20,
   },
   {
     stt: 3,
     tenMon: 'Môn Pháp luật giao thông đường bộ - Phần 3. Xử lý các tình huống giao thông',
     shortName: 'Xử lý tình huống GT (Phần 3)',
-    thoiLuongChuanPhut: 720,
-    soBaiChuan: 20,
   },
   {
     stt: 4,
     tenMon: 'Môn Cấu tạo và sửa chữa thông thường',
     shortName: 'Cấu tạo & sửa chữa thông thường',
-    thoiLuongChuanPhut: 1080,
-    soBaiChuan: 15,
   },
   {
     stt: 5,
     tenMon: 'Môn Đạo đức, văn hoá giao thông và phòng chống tác hại của rượu bia khi tham gia giao thông',
     shortName: 'Đạo đức & văn hoá giao thông',
-    thoiLuongChuanPhut: 960,
-    soBaiChuan: 15,
   },
   {
     stt: 6,
     tenMon: 'Môn Kỹ năng Phòng cháy, chữa cháy và cứu hộ cứu nạn',
     shortName: 'PCCC & Cứu nạn cứu hộ',
-    thoiLuongChuanPhut: 240,
-    soBaiChuan: 10,
   },
   {
     stt: 7,
     tenMon: 'Môn Kỹ thuật lái xe',
     shortName: 'Kỹ thuật lái xe',
-    thoiLuongChuanPhut: 1200,
-    soBaiChuan: 20,
   },
   {
     stt: 8,
     tenMon: 'Môn Phần mềm mô phỏng và các tình huống giao thông',
     shortName: 'Phần mềm mô phỏng tình huống',
-    thoiLuongChuanPhut: 240,
-    soBaiChuan: 3,
   },
 ];
 
 @Injectable()
 export class ReportsService {
+  private readonly centerName: string;
+
   constructor(
     private readonly dataSource: DataSource,
+    private readonly configService: ConfigService,
     @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
-  ) {}
+  ) {
+    this.centerName = this.configService.get<string>(
+      'CENTER_NAME',
+      'Trung tâm GDNN - Lái Xe An Cư',
+    );
+  }
+
+  // 0. Thống kê thật 100% cho Admin Dashboard (không dùng số giả / SVG tĩnh)
+  async getDashboardStats() {
+    const cacheKey = 'reports:dashboard-stats';
+    const cached = await this.cacheManager.get(cacheKey);
+    if (cached) {
+      return cached;
+    }
+
+    const [userCounts, classStats, courseRanks, sessionMonthly, progressMonthly, recentActivities] =
+      await Promise.all([
+        this.dataSource.query(`
+          SELECT
+            SUM(CASE WHEN MaVaiTro = N'STUDENT' THEN 1 ELSE 0 END) AS totalStudents,
+            SUM(CASE WHEN MaVaiTro = N'STUDENT' AND TrangThai = 1 THEN 1 ELSE 0 END) AS activeStudents,
+            SUM(CASE WHEN MaVaiTro = N'TEACHER' THEN 1 ELSE 0 END) AS totalTeachers,
+            SUM(CASE WHEN MaVaiTro = N'TEACHER' AND TrangThai = 1 THEN 1 ELSE 0 END) AS activeTeachers
+          FROM dbo.NguoiDung
+          WHERE DaXoa = 0
+        `),
+        this.dataSource.query(`
+          SELECT
+            (SELECT COUNT(1) FROM dbo.LopHoc WHERE DaXoa = 0) AS totalClasses,
+            COUNT(DISTINCT hl.MaHocVien) AS totalEnrolled,
+            ISNULL(SUM(CASE WHEN hl.TrangThaiHocTap = N'Đủ điều kiện thi' THEN 1 ELSE 0 END), 0) AS completedStudents,
+            ISNULL((SELECT SUM(CAST(t.ThoiGianHocGiay AS BIGINT))
+                    FROM dbo.TienDoHocTap t
+                    INNER JOIN dbo.NguoiDung u2 ON t.MaHocVien = u2.MaNguoiDung AND u2.DaXoa = 0
+                    INNER JOIN dbo.BaiGiang b2 ON t.MaBaiGiang = b2.MaBaiGiang AND b2.DaXoa = 0), 0) AS totalStudySecAll
+          FROM dbo.HocVienLopHoc hl
+          INNER JOIN dbo.LopHoc l ON hl.MaLopHoc = l.MaLopHoc AND l.DaXoa = 0
+          INNER JOIN dbo.NguoiDung u ON hl.MaHocVien = u.MaNguoiDung AND u.DaXoa = 0
+          WHERE hl.DaXoa = 0
+        `),
+        this.dataSource.query(`
+          SELECT DISTINCT k.MaHangGPLX
+          FROM dbo.KhoaHoc k
+          WHERE k.DaXoa = 0
+          ORDER BY k.MaHangGPLX ASC
+        `),
+        this.dataSource.query(`
+          SELECT
+            YEAR(ThoiGianBatDau) AS Nam,
+            MONTH(ThoiGianBatDau) AS Thang,
+            SUM(CAST(TongGiayGhiNhan AS BIGINT)) AS TongGiay
+          FROM dbo.NhatKyPhienHoc
+          WHERE ThoiGianBatDau >= DATEADD(MONTH, -5, DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1))
+          GROUP BY YEAR(ThoiGianBatDau), MONTH(ThoiGianBatDau)
+        `),
+        this.dataSource.query(`
+          SELECT
+            YEAR(t.LanHocCuoi) AS Nam,
+            MONTH(t.LanHocCuoi) AS Thang,
+            SUM(CAST(t.ThoiGianHocGiay AS BIGINT)) AS TongGiay,
+            SUM(CASE WHEN t.DaHoanThanh = 1 THEN 1 ELSE 0 END) AS LuotHoanThanh
+          FROM dbo.TienDoHocTap t
+          INNER JOIN dbo.NguoiDung u ON t.MaHocVien = u.MaNguoiDung AND u.DaXoa = 0
+          INNER JOIN dbo.BaiGiang b ON t.MaBaiGiang = b.MaBaiGiang AND b.DaXoa = 0
+          WHERE t.ThoiGianHocGiay > 0
+            AND t.LanHocCuoi >= DATEADD(MONTH, -5, DATEFROMPARTS(YEAR(GETDATE()), MONTH(GETDATE()), 1))
+          GROUP BY YEAR(t.LanHocCuoi), MONTH(t.LanHocCuoi)
+        `),
+        this.dataSource.query(`
+          SELECT TOP 6
+            n.MaNhatKy,
+            n.HanhDong,
+            n.DoiTuong,
+            n.ChiTiet,
+            n.NgayTao,
+            ISNULL(u.HoVaTen, N'Hệ thống') AS NguoiThucHien
+          FROM dbo.NhatKyHeThong n
+          LEFT JOIN dbo.NguoiDung u ON n.MaNguoiDung = u.MaNguoiDung
+          ORDER BY n.NgayTao DESC, n.MaNhatKy DESC
+        `),
+      ]);
+
+    const uRow = userCounts?.[0] || {};
+    const cRow = classStats?.[0] || {};
+
+    const totalStudents = Number(uRow.totalStudents) || 0;
+    const activeStudents = Number(uRow.activeStudents) || 0;
+    const totalTeachers = Number(uRow.totalTeachers) || 0;
+    const activeTeachers = Number(uRow.activeTeachers) || 0;
+    const totalClasses = Number(cRow.totalClasses) || 0;
+    const totalEnrolled = Number(cRow.totalEnrolled) || 0;
+    const completedStudents = Number(cRow.completedStudents) || 0;
+    const denominator = totalEnrolled > 0 ? totalEnrolled : totalStudents;
+    const completionRate =
+      denominator > 0 ? Math.round((completedStudents / denominator) * 100) : 0;
+    const incompleteStudents = Math.max(0, denominator - completedStudents);
+    const totalStudySecAll = Number(cRow.totalStudySecAll) || 0;
+
+    // Xây dựng chuỗi 6 tháng gần nhất (kể cả tháng = 0 để vẽ biểu đồ thật liên tục)
+    const now = new Date();
+    const sessionMap = new Map<string, number>();
+    for (const s of sessionMonthly || []) {
+      sessionMap.set(`${s.Nam}-${s.Thang}`, Number(s.TongGiay) || 0);
+    }
+    const progressMap = new Map<string, { tongGiay: number; luotHoanThanh: number }>();
+    for (const p of progressMonthly || []) {
+      progressMap.set(`${p.Nam}-${p.Thang}`, {
+        tongGiay: Number(p.TongGiay) || 0,
+        luotHoanThanh: Number(p.LuotHoanThanh) || 0,
+      });
+    }
+
+    const monthlyTrend: Array<{
+      year: number;
+      month: number;
+      label: string;
+      totalHours: number;
+      totalSeconds: number;
+      completedLessons: number;
+    }> = [];
+
+    for (let offset = 5; offset >= 0; offset--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+      const y = d.getFullYear();
+      const m = d.getMonth() + 1;
+      const key = `${y}-${m}`;
+      const secSession = sessionMap.get(key) || 0;
+      const prog = progressMap.get(key);
+      // Ưu tiên NhatKyPhienHoc nếu có, nếu chưa có thì lấy từ TienDoHocTap (dữ liệu trước khi có bảng phiên)
+      const totalSeconds = secSession > 0 ? secSession : prog?.tongGiay || 0;
+      monthlyTrend.push({
+        year: y,
+        month: m,
+        label: `Tháng ${m}`,
+        totalSeconds,
+        totalHours: Math.round((totalSeconds / 3600) * 100) / 100,
+        completedLessons: prog?.luotHoanThanh || 0,
+      });
+    }
+
+    const payload = {
+      kpis: {
+        totalStudents,
+        activeStudents,
+        totalTeachers,
+        activeTeachers,
+        totalClasses,
+        totalEnrolled,
+        completedStudents,
+        incompleteStudents,
+        completionRate,
+        totalStudySecAll,
+        totalStudyHoursAll: Math.round((totalStudySecAll / 3600) * 100) / 100,
+        courseRanks: (courseRanks || []).map((r: any) => r.MaHangGPLX),
+      },
+      monthlyTrend,
+      recentActivities: recentActivities || [],
+    };
+
+    await this.cacheManager.set(cacheKey, payload, 30000);
+    return payload;
+  }
 
   // 1. Báo cáo tổng quan khóa học & lớp học
   async getCourseOverviewReport(courseId?: number, classId?: number) {
@@ -102,15 +250,15 @@ export class ReportsService {
     return data;
   }
 
-  // 2. Báo cáo chi tiết tiến trình học viên (Phục vụ xuất Word .docx)
+  // 2. Báo cáo chi tiết tiến trình học viên (Phục vụ xem trực tiếp & xuất Word .docx)
   async getStudentDetailedReport(studentId: number) {
     const rawResult = await this.dataSource.query(
       `EXEC dbo.sp_BaoCaoChiTietHocVien @MaHocVien = @0`,
       [studentId],
     );
 
-    let tongQuanHocVien = null;
-    let chiTietBaiGiang = [];
+    let tongQuanHocVien: any = null;
+    let chiTietBaiGiang: any[] = [];
 
     if (Array.isArray(rawResult)) {
       if (rawResult.length > 0 && Array.isArray(rawResult[0])) {
@@ -123,82 +271,100 @@ export class ReportsService {
       }
     }
 
-    if (tongQuanHocVien && tongQuanHocVien.AvatarUrl === undefined) {
-      try {
-        const u = await this.dataSource.query(
-          `SELECT AvatarUrl, NgaySinh, DiaChiThuongTru FROM dbo.NguoiDung WHERE MaNguoiDung = @0`,
-          [studentId],
-        );
-        if (u?.[0]) {
-          tongQuanHocVien.AvatarUrl = u[0].AvatarUrl || null;
-          tongQuanHocVien.NgaySinh = u[0].NgaySinh ? new Date(u[0].NgaySinh).toLocaleDateString('vi-VN') : null;
-          tongQuanHocVien.DiaChiThuongTru = u[0].DiaChiThuongTru || 'Việt Nam';
-        }
-      } catch {
-        tongQuanHocVien.AvatarUrl = null;
-      }
+    // Nếu học viên chưa ghi danh lớp nào, vẫn tải thông tin cơ bản từ NguoiDung
+    if (!tongQuanHocVien) {
+      const uRows = await this.dataSource.query(
+        `SELECT MaNguoiDung AS MaHocVien, HoVaTen, SoCCCD, SoDienThoai, Email,
+                NgaySinh, DiaChiThuongTru, GioiTinh, MaDangKy, SoHoSo, AvatarUrl
+         FROM dbo.NguoiDung
+         WHERE MaNguoiDung = @0 AND DaXoa = 0`,
+        [studentId],
+      );
+      tongQuanHocVien = uRows?.[0] || null;
     }
 
+    if (tongQuanHocVien) {
+      tongQuanHocVien.NgaySinhFormatted = tongQuanHocVien.NgaySinh
+        ? new Date(tongQuanHocVien.NgaySinh).toLocaleDateString('vi-VN')
+        : 'Chưa cập nhật';
+      tongQuanHocVien.DiaChiThuongTru =
+        tongQuanHocVien.DiaChiThuongTru || 'Chưa cập nhật';
+    }
+
+    // Fallback truy vấn chi tiết bài giảng chuẩn từng giây nếu driver MSSQL chỉ trả về resultset đầu
     if (!chiTietBaiGiang || chiTietBaiGiang.length === 0) {
       chiTietBaiGiang = await this.dataSource.query(
         `SELECT 
             b.MaBaiGiang,
+            b.MaChuong,
+            c.SoThuTu AS SoThuTuChuong,
+            c.TenChuong,
+            c.MaMonHocChuan,
+            ISNULL(c.PhanTramYeuCau, 80.0) AS PhanTramYeuCau,
             b.MonHoc,
             b.TenBaiGiang,
             b.SoThuTu,
             ISNULL(b.ThoiLuongPhut, 45) AS ThoiLuongChuanPhut,
-            ISNULL(b.ThoiLuongPhut, 45) AS ThoiLuongYeuCauPhut,
+            ISNULL(NULLIF(b.ThoiLuongGiay, 0), ISNULL(b.ThoiLuongPhut, 45) * 60) AS ThoiLuongChuanGiay,
             ISNULL(t.ThoiGianHocGiay, 0) AS ThoiGianHocGiay,
             ROUND(CAST(ISNULL(t.ThoiGianHocGiay, 0) AS FLOAT) / 60, 1) AS ThoiGianHocThucTePhut,
             CASE 
-              WHEN ISNULL(b.ThoiLuongPhut, 45) * 60 > 0 
-              THEN ROUND(CAST(ISNULL(t.ThoiGianHocGiay, 0) AS FLOAT) * 100 / (ISNULL(b.ThoiLuongPhut, 45) * 60), 1)
+              WHEN ISNULL(NULLIF(b.ThoiLuongGiay, 0), ISNULL(b.ThoiLuongPhut, 45) * 60) > 0 
+              THEN ROUND(CAST(ISNULL(t.ThoiGianHocGiay, 0) AS FLOAT) * 100.0 / ISNULL(NULLIF(b.ThoiLuongGiay, 0), ISNULL(b.ThoiLuongPhut, 45) * 60), 1)
               ELSE 0 
             END AS PhanTramHoanThanh,
             ISNULL(t.DaHoanThanh, 0) AS DaHoanThanh,
             t.LanHocCuoi
         FROM dbo.HocVienLopHoc hl
-        INNER JOIN dbo.LopHoc l ON hl.MaLopHoc = l.MaLopHoc
+        INNER JOIN dbo.LopHoc l ON hl.MaLopHoc = l.MaLopHoc AND l.DaXoa = 0
         INNER JOIN dbo.BaiGiang b ON l.MaKhoaHoc = b.MaKhoaHoc AND b.DaXoa = 0
+        LEFT JOIN dbo.Chuong c ON b.MaChuong = c.MaChuong AND c.DaXoa = 0
         LEFT JOIN dbo.TienDoHocTap t ON b.MaBaiGiang = t.MaBaiGiang AND t.MaHocVien = @0
         WHERE hl.MaHocVien = @0 AND hl.DaXoa = 0
-        ORDER BY b.MonHoc ASC, b.SoThuTu ASC`,
+        ORDER BY ISNULL(c.SoThuTu, 99) ASC, b.SoThuTu ASC`,
         [studentId],
       );
     }
 
-    // Tổng hợp thời gian và số bài theo 8 môn học chuẩn
+    // Tổng hợp thời gian chuẩn từng giây và số bài theo 8 môn học chuẩn (100% dữ liệu thật, không bịa fallback)
     const bangMonHoc = this.aggregateSubjectsForStudent(chiTietBaiGiang);
 
-    let tongGiay = 0;
+    let tongGiayHoc = 0;
+    let tongGiayChuan = 0;
     bangMonHoc.forEach((m) => {
-      tongGiay += m.thoiGianHocGiay;
+      tongGiayHoc += m.thoiGianHocGiay;
+      tongGiayChuan += m.thoiLuongChuanGiay;
     });
 
+    const subjectsWithLessons = bangMonHoc.filter((m) => m.tongSoBai > 0);
     const isQualified =
       tongQuanHocVien?.TrangThaiHocTap === 'Đủ điều kiện thi' ||
-      tongQuanHocVien?.SoBaiDaHoanThanh >= Math.max(1, (tongQuanHocVien?.TongSoBai || 30) * 0.8) ||
-      tongGiay >= 3600 * 20;
+      (subjectsWithLessons.length > 0 && subjectsWithLessons.every((m) => m.datMon));
 
     return {
       tongQuanHocVien: {
         ...tongQuanHocVien,
-        coSoDaoTao: 'Trung tâm GDNN - Lái Xe An Cư',
+        NgaySinh: tongQuanHocVien?.NgaySinhFormatted || 'Chưa cập nhật',
+        coSoDaoTao: this.centerName,
         ketLuan: isQualified ? 'Đáp ứng' : 'Chưa đáp ứng',
-        tongThoiGianFormat: this.formatSecondsToHMS(tongGiay),
+        tongThoiGianHocGiay: tongGiayHoc,
+        tongThoiLuongChuanGiay: tongGiayChuan,
+        tongThoiGianFormat: this.formatSecondsToHMS(tongGiayHoc),
+        tongThoiLuongChuanFormat: this.formatSecondsToHMS(tongGiayChuan),
       },
       chiTietBaiGiang,
       bangMonHoc,
     };
   }
 
-  // 3. Báo cáo chi tiết theo lớp học (Phục vụ xuất Excel .xlsx theo mẫu Báo cáo khóa học.xlsx)
+  // 3. Báo cáo chi tiết theo lớp học (Phục vụ xem & xuất Excel .xlsx 14 cột chuẩn Sở GTVT)
   async getCourseClassReport(classId: number) {
     const classInfo = await this.dataSource.query(
       `SELECT 
           l.MaLopHoc,
           l.MaLopHocCode,
           l.TenLopHoc,
+          k.MaKhoaHoc,
           k.TenKhoaHoc,
           k.MaHangGPLX,
           l.NgayKhaiGiang,
@@ -206,7 +372,7 @@ export class ReportsService {
           l.TrangThai
        FROM dbo.LopHoc l
        INNER JOIN dbo.KhoaHoc k ON l.MaKhoaHoc = k.MaKhoaHoc
-       WHERE l.MaLopHoc = @0`,
+       WHERE l.MaLopHoc = @0 AND l.DaXoa = 0`,
       [classId],
     );
 
@@ -218,31 +384,39 @@ export class ReportsService {
       MaHangGPLX: 'B2',
     };
 
-    // Lấy danh sách học viên trong lớp
+    // Lấy danh sách học viên trong lớp kèm NgaySinh, DiaChiThuongTru thật
     const students = await this.dataSource.query(
       `SELECT 
           u.MaNguoiDung AS MaHocVien,
           u.HoVaTen,
           u.SoCCCD,
+          u.NgaySinh,
+          u.DiaChiThuongTru,
           hl.TrangThaiHocTap
        FROM dbo.HocVienLopHoc hl
-       INNER JOIN dbo.NguoiDung u ON hl.MaHocVien = u.MaNguoiDung
+       INNER JOIN dbo.NguoiDung u ON hl.MaHocVien = u.MaNguoiDung AND u.DaXoa = 0
        WHERE hl.MaLopHoc = @0 AND hl.DaXoa = 0
        ORDER BY u.HoVaTen ASC`,
       [classId],
     );
 
-    // Lấy toàn bộ tiến độ của các học viên trong lớp
+    // SỬA TRIỆT ĐỂ CARTESIAN JOIN: Join đúng qua LopHoc -> BaiGiang theo MaKhoaHoc & chọn hl.MaHocVien
     const progressRecords = await this.dataSource.query(
       `SELECT 
-          t.MaHocVien,
-          b.MonHoc,
+          hl.MaHocVien,
           b.MaBaiGiang,
+          b.MaChuong,
+          b.MonHoc,
+          c.MaMonHocChuan,
+          ISNULL(c.PhanTramYeuCau, 80.0) AS PhanTramYeuCau,
           ISNULL(b.ThoiLuongPhut, 45) AS ThoiLuongPhut,
+          ISNULL(NULLIF(b.ThoiLuongGiay, 0), ISNULL(b.ThoiLuongPhut, 45) * 60) AS ThoiLuongGiay,
           ISNULL(t.ThoiGianHocGiay, 0) AS ThoiGianHocGiay,
           ISNULL(t.DaHoanThanh, 0) AS DaHoanThanh
        FROM dbo.HocVienLopHoc hl
-       INNER JOIN dbo.BaiGiang b ON hl.MaLopHoc = @0 AND b.DaXoa = 0
+       INNER JOIN dbo.LopHoc l ON hl.MaLopHoc = l.MaLopHoc AND l.DaXoa = 0
+       INNER JOIN dbo.BaiGiang b ON b.MaKhoaHoc = l.MaKhoaHoc AND b.DaXoa = 0
+       LEFT JOIN dbo.Chuong c ON b.MaChuong = c.MaChuong AND c.DaXoa = 0
        LEFT JOIN dbo.TienDoHocTap t ON b.MaBaiGiang = t.MaBaiGiang AND t.MaHocVien = hl.MaHocVien
        WHERE hl.MaLopHoc = @0 AND hl.DaXoa = 0`,
       [classId],
@@ -254,55 +428,63 @@ export class ReportsService {
       if (!progressByStudent.has(r.MaHocVien)) {
         progressByStudent.set(r.MaHocVien, []);
       }
-      progressByStudent.get(r.MaHocVien).push(r);
+      progressByStudent.get(r.MaHocVien)!.push(r);
     }
 
     const todayStr = new Date().toLocaleDateString('vi-VN');
 
-    // Xây dựng dữ liệu từng hàng học viên đúng mẫu Báo cáo khóa học.xlsx
+    // Lấy cấu trúc mẫu số động 8 môn từ dữ liệu thực tế của khóa học
+    const courseLessonsSample =
+      students.length > 0 ? progressByStudent.get(students[0].MaHocVien) || [] : [];
+    const dynamicSubjectsMeta = this.aggregateSubjectsForStudent(courseLessonsSample).map((m) => ({
+      stt: m.stt,
+      tenMon: m.tenMon,
+      shortName: m.shortName,
+      soBaiChuan: m.tongSoBai,
+      thoiLuongChuanGiay: m.thoiLuongChuanGiay,
+      thoiLuongChuanPhut: m.thoiLuongChuanPhut,
+      phanTramYeuCau: m.phanTramYeuCau,
+    }));
+
+    // Xây dựng dữ liệu từng hàng học viên chuẩn 14 cột (100% số liệu thật, chuẩn từng giây)
     const danhSachBaoCao = students.map((s, idx) => {
       const studentProgress = progressByStudent.get(s.MaHocVien) || [];
       const aggregatedSubjects = this.aggregateSubjectsForStudent(studentProgress);
 
       const ngaySinhFormatted = s.NgaySinh
         ? new Date(s.NgaySinh).toLocaleDateString('vi-VN')
-        : '01/01/2000';
+        : 'Chưa cập nhật';
 
       const monHocCols: Record<string, string> = {};
-      let duDieuKienTatCa = true;
+      const subjectsWithLessons = aggregatedSubjects.filter((m) => m.tongSoBai > 0);
+      const duDieuKienTatCa =
+        s.TrangThaiHocTap === 'Đủ điều kiện thi' ||
+        (subjectsWithLessons.length > 0 && subjectsWithLessons.every((m) => m.datMon));
 
-      CANONICAL_SUBJECTS.forEach((cSub, subIdx) => {
-        const subData = aggregatedSubjects[subIdx];
-        const soBai = subData?.soBaiDaHoc || 0;
-        const tongBai = cSub.soBaiChuan;
-        const phutHoc = Math.round(((subData?.thoiGianHocGiay || 0) / 60) * 10) / 10;
-        const phutChuan = cSub.thoiLuongChuanPhut;
-        
-        // Điều kiện môn
-        const datMon = soBai >= Math.max(1, Math.ceil(tongBai * 0.7)) || phutHoc >= phutChuan * 0.6;
-        if (!datMon) duDieuKienTatCa = false;
-
-        const danhGiaMon = datMon ? 'Đủ điều kiện' : 'Chưa đạt';
-        monHocCols[`mon_${cSub.stt}`] = `${soBai}/${tongBai} | ${phutHoc}/${phutChuan} phút | ${danhGiaMon}`;
+      aggregatedSubjects.forEach((subData) => {
+        monHocCols[`mon_${subData.stt}`] =
+          subData.tongSoBai > 0
+            ? `${subData.soBaiDaHoc}/${subData.tongSoBai} | ${subData.thoiGianFormat}/${subData.thoiLuongChuanFormat} | ${subData.danhGia}`
+            : `0/0 | 00:00:00/00:00:00 | Chưa cấu hình`;
       });
-
-      const danhGiaChung = duDieuKienTatCa ? 'Đủ điều kiện' : 'Chưa đủ điều kiện';
 
       return {
         stt: idx + 1,
+        maHocVien: s.MaHocVien,
         hoVaTen: s.HoVaTen,
         ngaySinh: ngaySinhFormatted,
         soCCCD: s.SoCCCD || 'Chưa có',
-        diaChiThuongTru: 'Việt Nam',
+        diaChiThuongTru: s.DiaChiThuongTru || 'Chưa cập nhật',
         ...monHocCols,
-        danhGia: danhGiaChung,
+        danhGia: duDieuKienTatCa ? 'Đủ điều kiện' : 'Chưa đủ điều kiện',
       };
     });
 
     return {
       lopHoc,
+      coSoDaoTao: this.centerName,
       ngayBaoCao: todayStr,
-      monHocs: CANONICAL_SUBJECTS,
+      monHocs: dynamicSubjectsMeta,
       danhSachBaoCao,
     };
   }
@@ -313,13 +495,9 @@ export class ReportsService {
 
     const rows: any[][] = [];
 
-    // Hàng 0: [null, null, null, null, "{Tên lớp / Mã khóa}"]
     rows.push([null, null, null, null, `${report.lopHoc.TenLopHoc} - ${report.lopHoc.MaLopHocCode}`]);
-
-    // Hàng 1: [null, null, null, null, "Ngày báo cáo:DD-MM-YYYY"]
     rows.push([null, null, null, null, `Ngày báo cáo:${report.ngayBaoCao}`]);
 
-    // Hàng 2: Tiêu đề 14 cột chuẩn
     const headerRow = [
       'STT',
       'Họ và tên',
@@ -331,7 +509,6 @@ export class ReportsService {
     ];
     rows.push(headerRow);
 
-    // Hàng 3+: Danh sách học viên
     report.danhSachBaoCao.forEach((item) => {
       const row = [
         item.stt,
@@ -355,22 +532,21 @@ export class ReportsService {
     const wb = XLSX.utils.book_new();
     const ws = XLSX.utils.aoa_to_sheet(rows);
 
-    // Định dạng độ rộng cột
     ws['!cols'] = [
-      { wch: 6 },  // STT
-      { wch: 22 }, // Họ và tên
-      { wch: 14 }, // Ngày sinh
-      { wch: 16 }, // CCCD
-      { wch: 30 }, // Địa chỉ
-      { wch: 38 }, // Môn 1
-      { wch: 38 }, // Môn 2
-      { wch: 38 }, // Môn 3
-      { wch: 38 }, // Môn 4
-      { wch: 38 }, // Môn 5
-      { wch: 38 }, // Môn 6
-      { wch: 38 }, // Môn 7
-      { wch: 38 }, // Môn 8
-      { wch: 18 }, // Đánh giá
+      { wch: 6 },
+      { wch: 22 },
+      { wch: 14 },
+      { wch: 16 },
+      { wch: 30 },
+      { wch: 38 },
+      { wch: 38 },
+      { wch: 38 },
+      { wch: 38 },
+      { wch: 38 },
+      { wch: 38 },
+      { wch: 38 },
+      { wch: 38 },
+      { wch: 18 },
     ];
 
     XLSX.utils.book_append_sheet(wb, ws, 'Báo cáo khóa học');
@@ -386,21 +562,24 @@ export class ReportsService {
 
     const today = new Date().toLocaleDateString('vi-VN');
 
-    // Xây dựng các hàng của Bảng quá trình đào tạo
     const tableRows = [
       new TableRow({
         children: [
           new TableCell({
-            width: { size: 10, type: WidthType.PERCENTAGE },
+            width: { size: 8, type: WidthType.PERCENTAGE },
             children: [new Paragraph({ children: [new TextRun({ text: 'STT', bold: true, size: 22 })], alignment: AlignmentType.CENTER })],
           }),
           new TableCell({
-            width: { size: 65, type: WidthType.PERCENTAGE },
+            width: { size: 54, type: WidthType.PERCENTAGE },
             children: [new Paragraph({ children: [new TextRun({ text: 'Nội dung đào tạo', bold: true, size: 22 })], alignment: AlignmentType.CENTER })],
           }),
           new TableCell({
-            width: { size: 25, type: WidthType.PERCENTAGE },
-            children: [new Paragraph({ children: [new TextRun({ text: 'Thời lượng đào tạo', bold: true, size: 22 })], alignment: AlignmentType.CENTER })],
+            width: { size: 22, type: WidthType.PERCENTAGE },
+            children: [new Paragraph({ children: [new TextRun({ text: 'Thời lượng học / Chuẩn', bold: true, size: 22 })], alignment: AlignmentType.CENTER })],
+          }),
+          new TableCell({
+            width: { size: 16, type: WidthType.PERCENTAGE },
+            children: [new Paragraph({ children: [new TextRun({ text: 'Đánh giá', bold: true, size: 22 })], alignment: AlignmentType.CENTER })],
           }),
         ],
       }),
@@ -417,7 +596,26 @@ export class ReportsService {
               children: [new Paragraph({ children: [new TextRun({ text: sub.tenMon, size: 20 })] })],
             }),
             new TableCell({
-              children: [new Paragraph({ children: [new TextRun({ text: sub.thoiGianFormat, size: 20, font: 'Consolas' })], alignment: AlignmentType.CENTER })],
+              children: [
+                new Paragraph({
+                  children: [
+                    new TextRun({
+                      text: `${sub.thoiGianFormat} / ${sub.thoiLuongChuanFormat}`,
+                      size: 19,
+                      font: 'Consolas',
+                    }),
+                  ],
+                  alignment: AlignmentType.CENTER,
+                }),
+              ],
+            }),
+            new TableCell({
+              children: [
+                new Paragraph({
+                  children: [new TextRun({ text: sub.danhGia, size: 19, bold: sub.datMon })],
+                  alignment: AlignmentType.CENTER,
+                }),
+              ],
             }),
           ],
         }),
@@ -429,7 +627,6 @@ export class ReportsService {
         {
           properties: {},
           children: [
-            // Tiêu đề
             new Paragraph({
               children: [
                 new TextRun({
@@ -452,47 +649,53 @@ export class ReportsService {
               spacing: { after: 200 },
             }),
 
-            // Mục I. Thông tin học viên
             new Paragraph({
               children: [new TextRun({ text: 'I. Thông tin học viên:', bold: true, size: 24 })],
               spacing: { before: 100, after: 100 },
             }),
             this.createFieldParagraph('1. Họ và tên: ', info?.HoVaTen || 'N/A'),
-            this.createFieldParagraph('2. Mã học viên: ', info?.SoCCCD || String(info?.MaHocVien || 'N/A')),
-            this.createFieldParagraph('3. Ngày sinh: ', info?.NgaySinh || '01-01-2000'),
-            this.createFieldParagraph('4. Mã khóa học: ', info?.MaLopHocCode || info?.TenKhoaHoc || 'N/A'),
-            this.createFieldParagraph('5. Hạng đào tạo: ', info?.MaHangGPLX || 'B2'),
-            this.createFieldParagraph('6. Cơ sở đào tạo: ', info?.coSoDaoTao || 'Trung tâm GDNN - Lái Xe An Cư'),
+            this.createFieldParagraph('2. Mã học viên / CCCD: ', info?.MaDangKy || info?.SoCCCD || String(info?.MaHocVien || 'N/A')),
+            this.createFieldParagraph('3. Ngày sinh: ', info?.NgaySinh || 'Chưa cập nhật'),
+            this.createFieldParagraph('4. Địa chỉ thường trú: ', info?.DiaChiThuongTru || 'Chưa cập nhật'),
+            this.createFieldParagraph('5. Mã khóa học: ', info?.MaLopHocCode || info?.TenKhoaHoc || 'N/A'),
+            this.createFieldParagraph('6. Hạng đào tạo: ', info?.MaHangGPLX || 'N/A'),
+            this.createFieldParagraph('7. Cơ sở đào tạo: ', info?.coSoDaoTao || this.centerName),
 
-            // Mục II. Thông tin quá trình đào tạo
             new Paragraph({
               children: [new TextRun({ text: 'II. Thông tin quá trình đào tạo:', bold: true, size: 24 })],
               spacing: { before: 200, after: 100 },
             }),
 
-            // Bảng danh mục môn học
             new Table({
               width: { size: 100, type: WidthType.PERCENTAGE },
               rows: tableRows,
             }),
 
-            // Tổng kết
             new Paragraph({
               children: [
-                new TextRun({ text: 'Tổng số thời gian: ', bold: true, size: 22 }),
-                new TextRun({ text: info?.tongThoiGianFormat || '00:00:00', bold: true, size: 22, color: '0066CC' }),
+                new TextRun({ text: 'Tổng số thời gian tích lũy / Chuẩn bài giảng: ', bold: true, size: 22 }),
+                new TextRun({
+                  text: `${info?.tongThoiGianFormat || '00:00:00'} / ${info?.tongThoiLuongChuanFormat || '00:00:00'}`,
+                  bold: true,
+                  size: 22,
+                  color: '0066CC',
+                }),
               ],
               spacing: { before: 150, after: 50 },
             }),
             new Paragraph({
               children: [
                 new TextRun({ text: 'Kết luận: ', bold: true, size: 22 }),
-                new TextRun({ text: info?.ketLuan || 'Đáp ứng', bold: true, size: 22, color: '008800' }),
+                new TextRun({
+                  text: info?.ketLuan || 'Chưa đáp ứng',
+                  bold: true,
+                  size: 22,
+                  color: info?.ketLuan === 'Đáp ứng' ? '008800' : 'CC0000',
+                }),
               ],
               spacing: { after: 300 },
             }),
 
-            // Chữ ký xác nhận 2 bên
             new Table({
               width: { size: 100, type: WidthType.PERCENTAGE },
               borders: {
@@ -555,60 +758,79 @@ export class ReportsService {
     });
   }
 
+  // Tổng hợp chính xác 8 môn chuẩn Sở GTVT theo Chuong.MaMonHocChuan (100% dữ liệu thật, chuẩn từng giây, KHÔNG fallback giả)
   private aggregateSubjectsForStudent(lessons: any[]): any[] {
     return CANONICAL_SUBJECTS.map((cSub) => {
-      // Tìm các bài học thuộc môn này (hoặc match theo tên)
       const matched = lessons.filter((l) => {
+        // Ưu tiên tuyệt đối ánh xạ 1-1 từ cột Chuong.MaMonHocChuan
+        if (l.MaMonHocChuan !== undefined && l.MaMonHocChuan !== null) {
+          return Number(l.MaMonHocChuan) === cSub.stt;
+        }
+        // Fallback so chuỗi chỉ cho bài giảng chưa gắn chương (nhưng KHÔNG BAO GIỜ tự bịa số bài hoàn thành)
         const mon = (l.MonHoc || '').toLowerCase();
-        if (cSub.stt === 1) return mon.includes('pháp luật') && (mon.includes('1') || mon.includes('trật tự'));
-        if (cSub.stt === 2) return mon.includes('báo hiệu') || (mon.includes('pháp luật') && mon.includes('2'));
-        if (cSub.stt === 3) return mon.includes('tình huống') || (mon.includes('pháp luật') && mon.includes('3'));
+        if (cSub.stt === 1) return mon.includes('pháp luật') && !mon.includes('2') && !mon.includes('3');
+        if (cSub.stt === 2) return mon.includes('biển báo') || mon.includes('báo hiệu');
+        if (cSub.stt === 3) return mon.includes('sa hình') || (mon.includes('tình huống') && !mon.includes('mô phỏng'));
         if (cSub.stt === 4) return mon.includes('cấu tạo') || mon.includes('sửa chữa');
         if (cSub.stt === 5) return mon.includes('đạo đức') || mon.includes('văn hóa') || mon.includes('rượu bia');
-        if (cSub.stt === 6) return mon.includes('chữa cháy') || mon.includes('pccc') || mon.includes('cứu nạn');
+        if (cSub.stt === 6) return mon.includes('nghiệp vụ') || mon.includes('chữa cháy') || mon.includes('pccc');
         if (cSub.stt === 7) return mon.includes('kỹ thuật lái');
         if (cSub.stt === 8) return mon.includes('mô phỏng');
         return false;
       });
 
+      const tongSoBai = matched.length;
+      const phanTramYeuCau = Number(matched[0]?.PhanTramYeuCau) || 80;
+
       let thoiGianHocGiay = 0;
+      let thoiGianHopLeGiay = 0;
+      let thoiLuongChuanGiay = 0;
       let soBaiDaHoc = 0;
 
       matched.forEach((m) => {
-        thoiGianHocGiay += Number(m.ThoiGianHocGiay) || 0;
+        const stdSec =
+          Number(m.ThoiLuongChuanGiay || m.ThoiLuongGiay) ||
+          (Number(m.ThoiLuongChuanPhut || m.ThoiLuongPhut) || 45) * 60;
+        const hocSec = Number(m.ThoiGianHocGiay) || 0;
+        thoiLuongChuanGiay += stdSec;
+        thoiGianHocGiay += hocSec;
+        thoiGianHopLeGiay += Math.min(hocSec, stdSec);
         if (m.DaHoanThanh === 1 || m.DaHoanThanh === true) {
           soBaiDaHoc++;
         }
       });
 
-      // Nếu không match được bài học cụ thể trong DB (do dữ liệu seed chỉ có 4 môn cơ bản),
-      // tự động phân bổ tỷ lệ thời gian từ các bài học để không bị trống môn
-      if (matched.length === 0 && lessons.length > 0) {
-        const totalLessonsSec = lessons.reduce((sum, l) => sum + (Number(l.ThoiGianHocGiay) || 0), 0);
-        // Phân bổ mẫu theo trọng số thời lượng chuẩn của môn
-        const ratio = cSub.thoiLuongChuanPhut / 9120;
-        thoiGianHocGiay = Math.round(totalLessonsSec * ratio);
-        soBaiDaHoc = Math.min(cSub.soBaiChuan, Math.round(cSub.soBaiChuan * 0.9));
-      }
+      // Quy tắc đạt môn thống nhất 100% với sp_CapNhatTienDoHocTap (Chuong.PhanTramYeuCau)
+      const pctBai = tongSoBai > 0 ? (soBaiDaHoc * 100) / tongSoBai : 0;
+      const pctGio = thoiLuongChuanGiay > 0 ? (thoiGianHopLeGiay * 100) / thoiLuongChuanGiay : 0;
+      const datMon =
+        tongSoBai > 0 &&
+        pctBai >= phanTramYeuCau &&
+        (thoiLuongChuanGiay === 0 || pctGio >= phanTramYeuCau);
 
       return {
         stt: cSub.stt,
         tenMon: cSub.tenMon,
         shortName: cSub.shortName,
         soBaiDaHoc,
-        tongSoBai: cSub.soBaiChuan,
+        tongSoBai,
+        phanTramYeuCau,
         thoiGianHocGiay,
+        thoiLuongChuanGiay,
         thoiGianFormat: this.formatSecondsToHMS(thoiGianHocGiay),
-        thoiLuongChuanPhut: cSub.thoiLuongChuanPhut,
-        danhGia: soBaiDaHoc >= Math.ceil(cSub.soBaiChuan * 0.7) ? 'Đủ điều kiện' : 'Chưa đạt',
+        thoiLuongChuanFormat: this.formatSecondsToHMS(thoiLuongChuanGiay),
+        thoiLuongChuanPhut: Math.round((thoiLuongChuanGiay / 60) * 10) / 10,
+        datMon,
+        danhGia: tongSoBai === 0 ? 'Chưa có bài' : datMon ? 'Đủ điều kiện' : 'Chưa đạt',
       };
     });
   }
 
   private formatSecondsToHMS(totalSec: number): string {
-    const h = Math.floor(totalSec / 3600);
-    const m = Math.floor((totalSec % 3600) / 60);
-    const s = Math.floor(totalSec % 60);
+    const safeSec = Math.max(0, Math.floor(Number(totalSec) || 0));
+    const h = Math.floor(safeSec / 3600);
+    const m = Math.floor((safeSec % 3600) / 60);
+    const s = Math.floor(safeSec % 60);
     return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   }
 }

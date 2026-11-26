@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, BadRequestException, Logger } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { XMLParser } from 'fast-xml-parser';
 import * as XLSX from 'xlsx';
@@ -12,14 +12,10 @@ const { JpxImage } = require('jpeg2000');
 import { ImportStudentsDto, StudentRecordDto } from './dto/import-students.dto';
 
 @Injectable()
-export class AutomationService implements OnModuleInit {
+export class AutomationService {
   private readonly logger = new Logger(AutomationService.name);
 
   constructor(private readonly dataSource: DataSource) {}
-
-  async onModuleInit() {
-    await this.syncDatabaseAndProcedures();
-  }
 
   // 1. Nhập trực tiếp qua JSON
   async importStudentsFromJson(dto: ImportStudentsDto, executorId: number) {
@@ -74,326 +70,6 @@ export class AutomationService implements OnModuleInit {
     }
 
     throw new BadRequestException('Định dạng tệp không được hỗ trợ. Vui lòng chọn file .xml hoặc .xlsx.');
-  }
-
-  // Đồng bộ CSDL và dọn dẹp các bản ghi soft-deleted theo yêu cầu người dùng:
-  // "khi xóa dữ liệu trên web sẻ xóa luôn dữ liệu trong database"
-  async syncDatabaseAndProcedures() {
-    try {
-      this.logger.log('Bắt đầu đồng bộ CSDL: Dọn dẹp bản ghi cũ đã xóa và cập nhật Stored Procedures...');
-
-      // 1. Dọn dẹp sạch sẽ các bản ghi có DaXoa = 1 để đồng bộ 100% CSDL với dữ liệu hiển thị trên Web
-      await this.dataSource.query(`
-        -- Xóa tiến độ của học viên đã xóa
-        DELETE FROM dbo.TienDoHocTap 
-        WHERE MaHocVien IN (SELECT MaNguoiDung FROM dbo.NguoiDung WHERE DaXoa = 1);
-
-        -- Xóa phân công / liên kết lớp học của học viên hoặc giáo viên hoặc lớp đã xóa
-        DELETE FROM dbo.HocVienLopHoc 
-        WHERE DaXoa = 1 
-           OR MaLopHoc IN (SELECT MaLopHoc FROM dbo.LopHoc WHERE DaXoa = 1)
-           OR MaHocVien IN (SELECT MaNguoiDung FROM dbo.NguoiDung WHERE DaXoa = 1);
-
-        -- Gỡ giáo viên phụ trách nếu giáo viên đã bị xóa
-        UPDATE dbo.LopHoc 
-        SET MaGiaoVienPhuTrach = NULL 
-        WHERE MaGiaoVienPhuTrach IN (SELECT MaNguoiDung FROM dbo.NguoiDung WHERE DaXoa = 1);
-
-        -- Xóa vĩnh viễn các lớp học đã xóa (giải phóng toàn bộ Unique Key như 79172K262033)
-        DELETE FROM dbo.LopHoc WHERE DaXoa = 1;
-
-        -- Xóa nhật ký liên quan đến người dùng đã xóa
-        DELETE FROM dbo.NhatKyHeThong 
-        WHERE MaNguoiDung IN (SELECT MaNguoiDung FROM dbo.NguoiDung WHERE DaXoa = 1);
-
-        -- Xóa vĩnh viễn người dùng đã xóa
-        DELETE FROM dbo.NguoiDung WHERE DaXoa = 1;
-      `);
-
-      // 2. Đảm bảo cột AvatarUrl tồn tại trong dbo.NguoiDung
-      await this.dataSource.query(`
-        IF NOT EXISTS (
-          SELECT 1 FROM sys.columns 
-          WHERE object_id = OBJECT_ID(N'dbo.NguoiDung') AND name = N'AvatarUrl'
-        )
-        BEGIN
-          ALTER TABLE dbo.NguoiDung ADD AvatarUrl NVARCHAR(500) NULL;
-        END
-      `);
-
-      // 3. Cập nhật Stored Procedure sp_XoaNguoiDung sang Hard Delete trực tiếp
-      await this.dataSource.query(`
-        CREATE OR ALTER PROCEDURE dbo.sp_XoaNguoiDung
-            @MaNguoiDung    INT,
-            @NguoiThucHien  INT = NULL
-        AS
-        BEGIN
-            SET NOCOUNT ON;
-            BEGIN TRY
-                BEGIN TRANSACTION;
-
-                -- Xóa tiến độ học tập
-                DELETE FROM dbo.TienDoHocTap WHERE MaHocVien = @MaNguoiDung;
-
-                -- Xóa liên kết lớp học
-                DELETE FROM dbo.HocVienLopHoc WHERE MaHocVien = @MaNguoiDung OR MaGiaoVien = @MaNguoiDung;
-
-                -- Gỡ phụ trách lớp
-                UPDATE dbo.LopHoc SET MaGiaoVienPhuTrach = NULL WHERE MaGiaoVienPhuTrach = @MaNguoiDung;
-
-                -- Xóa nhật ký
-                DELETE FROM dbo.NhatKyHeThong WHERE MaNguoiDung = @MaNguoiDung;
-
-                -- Xóa bản ghi người dùng
-                DELETE FROM dbo.NguoiDung WHERE MaNguoiDung = @MaNguoiDung;
-
-                COMMIT TRANSACTION;
-                SELECT @MaNguoiDung AS MaNguoiDung;
-            END TRY
-            BEGIN CATCH
-                IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-                DECLARE @ErrMsg NVARCHAR(4000) = ERROR_MESSAGE();
-                RAISERROR(@ErrMsg, 16, 1);
-            END CATCH
-        END
-      `);
-
-      // 4. Cập nhật Stored Procedure sp_TiepNhanBaoCao1XML sang cơ chế idempotent (tự động cập nhật nếu lớp/học viên đã tồn tại, không văng lỗi Unique Key)
-      await this.dataSource.query(`
-        CREATE OR ALTER PROCEDURE dbo.sp_TiepNhanBaoCao1XML
-            @DuLieuKhoaHocJSON  NVARCHAR(MAX),
-            @DuLieuHocVienJSON  NVARCHAR(MAX),
-            @NguoiThucHien      INT = NULL
-        AS
-        BEGIN
-            SET NOCOUNT ON;
-            BEGIN TRY
-                BEGIN TRANSACTION;
-
-                -- 1. Bóc tách thông tin Khóa học từ JSON
-                DECLARE @MaKhoaHocCode  NVARCHAR(100),
-                        @TenKhoaHoc     NVARCHAR(200),
-                        @HangGPLX       NVARCHAR(20),
-                        @NgayKhaiGiang  DATETIME,
-                        @NgayBeGiang    DATETIME,
-                        @SoHocSinh      INT;
-
-                SELECT 
-                    @MaKhoaHocCode = JSON_VALUE(@DuLieuKhoaHocJSON, '$.MaKhoaHocCode'),
-                    @TenKhoaHoc    = JSON_VALUE(@DuLieuKhoaHocJSON, '$.TenKhoaHoc'),
-                    @HangGPLX      = JSON_VALUE(@DuLieuKhoaHocJSON, '$.HangGPLX'),
-                    @NgayKhaiGiang = TRY_CAST(JSON_VALUE(@DuLieuKhoaHocJSON, '$.NgayKhaiGiang') AS DATETIME),
-                    @NgayBeGiang   = TRY_CAST(JSON_VALUE(@DuLieuKhoaHocJSON, '$.NgayBeGiang') AS DATETIME),
-                    @SoHocSinh     = TRY_CAST(JSON_VALUE(@DuLieuKhoaHocJSON, '$.SoHocSinh') AS INT);
-
-                IF @TenKhoaHoc IS NULL OR LTRIM(RTRIM(@TenKhoaHoc)) = ''
-                BEGIN
-                    SET @TenKhoaHoc = N'Khóa học mới - ' + CONVERT(NVARCHAR(30), GETDATE(), 120);
-                END;
-
-                IF @MaKhoaHocCode IS NULL OR LTRIM(RTRIM(@MaKhoaHocCode)) = ''
-                BEGIN
-                    SET @MaKhoaHocCode = N'KH_' + CONVERT(NVARCHAR(20), DATEDIFF(SECOND, '1970-01-01', GETUTCDATE()));
-                END;
-
-                -- 2. Tự động tìm Khung Bài Giảng Mẫu
-                DECLARE @MaKhoaHocMau INT = NULL;
-
-                IF LOWER(@TenKhoaHoc) LIKE N'%số sàn%' OR UPPER(@HangGPLX) = 'B2'
-                BEGIN
-                    SELECT TOP 1 @MaKhoaHocMau = MaKhoaHoc FROM dbo.KhoaHoc WHERE MaHangGPLX = 'B2' AND DaXoa = 0;
-                END
-                ELSE IF LOWER(@TenKhoaHoc) LIKE N'%tự động%' OR UPPER(@HangGPLX) = 'B1'
-                BEGIN
-                    SELECT TOP 1 @MaKhoaHocMau = MaKhoaHoc FROM dbo.KhoaHoc WHERE MaHangGPLX = 'B1' AND DaXoa = 0;
-                END
-                ELSE IF UPPER(@HangGPLX) = 'C1' OR LOWER(@TenKhoaHoc) LIKE N'%c1%'
-                BEGIN
-                    SELECT TOP 1 @MaKhoaHocMau = MaKhoaHoc FROM dbo.KhoaHoc WHERE MaHangGPLX = 'C1' AND DaXoa = 0;
-                END
-                ELSE
-                BEGIN
-                    SELECT TOP 1 @MaKhoaHocMau = MaKhoaHoc FROM dbo.KhoaHoc WHERE MaHangGPLX = @HangGPLX AND DaXoa = 0;
-                END;
-
-                IF @MaKhoaHocMau IS NULL
-                BEGIN
-                    SELECT TOP 1 @MaKhoaHocMau = MaKhoaHoc FROM dbo.KhoaHoc WHERE DaXoa = 0 ORDER BY MaKhoaHoc ASC;
-                END;
-
-                -- 3. Kiểm tra xem Khóa học thực tế đã tồn tại chưa theo MaLopHocCode
-                DECLARE @MaLopHocThucTe INT = NULL;
-                SELECT TOP 1 @MaLopHocThucTe = MaLopHoc 
-                FROM dbo.LopHoc 
-                WHERE MaLopHocCode = @MaKhoaHocCode;
-
-                IF @MaLopHocThucTe IS NULL
-                BEGIN
-                    INSERT INTO dbo.LopHoc (
-                        MaLopHocCode, TenLopHoc, MaKhoaHoc, MaGiaoVienPhuTrach,
-                        NgayKhaiGiang, NgayBeGiang, TrangThai, DaXoa, NgayTao, NgayCapNhat
-                    )
-                    VALUES (
-                        @MaKhoaHocCode,
-                        @TenKhoaHoc,
-                        @MaKhoaHocMau,
-                        NULL,
-                        ISNULL(@NgayKhaiGiang, GETDATE()),
-                        ISNULL(@NgayBeGiang, DATEADD(MONTH, 3, GETDATE())),
-                        N'Đang đào tạo',
-                        0,
-                        GETDATE(),
-                        GETDATE()
-                    );
-                    SET @MaLopHocThucTe = SCOPE_IDENTITY();
-                END
-                ELSE
-                BEGIN
-                    UPDATE dbo.LopHoc
-                    SET TenLopHoc = @TenKhoaHoc,
-                        MaKhoaHoc = @MaKhoaHocMau,
-                        NgayKhaiGiang = ISNULL(@NgayKhaiGiang, NgayKhaiGiang),
-                        NgayBeGiang = ISNULL(@NgayBeGiang, NgayBeGiang),
-                        TrangThai = N'Đang đào tạo',
-                        DaXoa = 0,
-                        NgayCapNhat = GETDATE()
-                    WHERE MaLopHoc = @MaLopHocThucTe;
-                END;
-
-                -- 4. Bóc tách danh sách học viên từ @DuLieuHocVienJSON
-                DECLARE @BangHocVienImport TABLE (
-                    TenDangNhap NVARCHAR(100),
-                    MatKhauHash NVARCHAR(255),
-                    HoVaTen     NVARCHAR(150),
-                    SoCCCD      NVARCHAR(20),
-                    SoDienThoai NVARCHAR(20),
-                    Email       NVARCHAR(100),
-                    TenGiaoVien NVARCHAR(100)
-                );
-
-                INSERT INTO @BangHocVienImport (TenDangNhap, MatKhauHash, HoVaTen, SoCCCD, SoDienThoai, Email, TenGiaoVien)
-                SELECT 
-                    JSON_VALUE(value, '$.TenDangNhap'),
-                    ISNULL(JSON_VALUE(value, '$.MatKhauHash'), N'$2a$10$wT0lV3c9JmU0fD.XQe1G5e27H4jY6zV9tQ.Kz.p3uR8n1d2s3t4u5'),
-                    JSON_VALUE(value, '$.HoVaTen'),
-                    JSON_VALUE(value, '$.SoCCCD'),
-                    JSON_VALUE(value, '$.SoDienThoai'),
-                    JSON_VALUE(value, '$.Email'),
-                    JSON_VALUE(value, '$.TenGiaoVien')
-                FROM OPENJSON(@DuLieuHocVienJSON);
-
-                -- 5. Nạp học viên vào bảng NguoiDung, HocVienLopHoc và TienDoHocTap
-                DECLARE @Cur_TenDangNhap NVARCHAR(100), @Cur_MatKhauHash NVARCHAR(255), @Cur_HoVaTen NVARCHAR(150), 
-                        @Cur_SoCCCD NVARCHAR(20), @Cur_SoDienThoai NVARCHAR(20), @Cur_Email NVARCHAR(100), @Cur_TenGiaoVien NVARCHAR(100);
-                DECLARE @MaHocVienHienTai INT;
-                DECLARE @SoThanhCong INT = 0;
-
-                DECLARE con_tro CURSOR LOCAL FAST_FORWARD FOR
-                    SELECT TenDangNhap, MatKhauHash, HoVaTen, SoCCCD, SoDienThoai, Email, TenGiaoVien FROM @BangHocVienImport;
-
-                OPEN con_tro;
-                FETCH NEXT FROM con_tro INTO @Cur_TenDangNhap, @Cur_MatKhauHash, @Cur_HoVaTen, @Cur_SoCCCD, @Cur_SoDienThoai, @Cur_Email, @Cur_TenGiaoVien;
-
-                WHILE @@FETCH_STATUS = 0
-                BEGIN
-                    SET @MaHocVienHienTai = NULL;
-
-                    SELECT @MaHocVienHienTai = MaNguoiDung 
-                    FROM dbo.NguoiDung 
-                    WHERE ((SoCCCD = @Cur_SoCCCD AND @Cur_SoCCCD IS NOT NULL AND @Cur_SoCCCD <> '') OR TenDangNhap = @Cur_TenDangNhap);
-
-                    IF @MaHocVienHienTai IS NULL
-                    BEGIN
-                        INSERT INTO dbo.NguoiDung (
-                            TenDangNhap, MatKhauHash, HoVaTen, SoCCCD, SoDienThoai, Email, MaVaiTro, TrangThai, DaXoa, NgayTao, NgayCapNhat
-                        )
-                        VALUES (
-                            @Cur_TenDangNhap, @Cur_MatKhauHash, @Cur_HoVaTen, @Cur_SoCCCD, @Cur_SoDienThoai, @Cur_Email, N'STUDENT', 1, 0, GETDATE(), GETDATE()
-                        );
-                        SET @MaHocVienHienTai = SCOPE_IDENTITY();
-                    END
-                    ELSE
-                    BEGIN
-                        UPDATE dbo.NguoiDung
-                        SET HoVaTen = @Cur_HoVaTen,
-                            SoDienThoai = ISNULL(@Cur_SoDienThoai, SoDienThoai),
-                            Email = ISNULL(@Cur_Email, Email),
-                            DaXoa = 0,
-                            TrangThai = 1,
-                            NgayCapNhat = GETDATE()
-                        WHERE MaNguoiDung = @MaHocVienHienTai;
-                    END
-
-                    -- Ghi danh vào Khóa học thực tế này
-                    IF NOT EXISTS (SELECT 1 FROM dbo.HocVienLopHoc WHERE MaHocVien = @MaHocVienHienTai AND MaLopHoc = @MaLopHocThucTe)
-                    BEGIN
-                        INSERT INTO dbo.HocVienLopHoc (MaHocVien, MaLopHoc, NgayGhiDanh, TrangThaiHocTap, DaXoa)
-                        VALUES (@MaHocVienHienTai, @MaLopHocThucTe, GETDATE(), N'Đang học', 0);
-                    END
-                    ELSE
-                    BEGIN
-                        UPDATE dbo.HocVienLopHoc
-                        SET DaXoa = 0, TrangThaiHocTap = N'Đang học'
-                        WHERE MaHocVien = @MaHocVienHienTai AND MaLopHoc = @MaLopHocThucTe;
-                    END
-
-                    -- Tự động gán toàn bộ lộ trình bài giảng từ Khung Bài Giảng Mẫu tương ứng
-                    INSERT INTO dbo.TienDoHocTap (MaHocVien, MaBaiGiang, ThoiGianHocGiay, DaHoanThanh, LanHocCuoi, NgayCapNhat)
-                    SELECT 
-                        @MaHocVienHienTai,
-                        b.MaBaiGiang,
-                        0,
-                        0,
-                        GETDATE(),
-                        GETDATE()
-                    FROM dbo.BaiGiang b
-                    WHERE b.MaKhoaHoc = @MaKhoaHocMau 
-                      AND b.DaXoa = 0
-                      AND NOT EXISTS (
-                          SELECT 1 FROM dbo.TienDoHocTap t 
-                          WHERE t.MaHocVien = @MaHocVienHienTai AND t.MaBaiGiang = b.MaBaiGiang
-                      );
-
-                    SET @SoThanhCong = @SoThanhCong + 1;
-
-                    FETCH NEXT FROM con_tro INTO @Cur_TenDangNhap, @Cur_MatKhauHash, @Cur_HoVaTen, @Cur_SoCCCD, @Cur_SoDienThoai, @Cur_Email, @Cur_TenGiaoVien;
-                END
-
-                CLOSE con_tro;
-                DEALLOCATE con_tro;
-
-                COMMIT TRANSACTION;
-
-                -- Trả về kết quả khởi tạo
-                SELECT 
-                    l.MaLopHoc,
-                    l.MaLopHocCode,
-                    l.TenLopHoc,
-                    k.MaKhoaHoc AS MaKhoaHocMau,
-                    k.TenKhoaHoc AS TenKhungBaiGiangMau,
-                    k.MaHangGPLX,
-                    (SELECT COUNT(DISTINCT bg.MonHoc) FROM dbo.BaiGiang bg WHERE bg.MaKhoaHoc = k.MaKhoaHoc AND bg.DaXoa = 0) AS TongSoChuongKhung,
-                    (SELECT COUNT(1) FROM dbo.BaiGiang bg WHERE bg.MaKhoaHoc = k.MaKhoaHoc AND bg.DaXoa = 0) AS TongSoBaiGiangKhung,
-                    l.NgayKhaiGiang,
-                    l.NgayBeGiang,
-                    l.TrangThai,
-                    @SoThanhCong AS SoLuongImportThanhCong
-                FROM dbo.LopHoc l
-                INNER JOIN dbo.KhoaHoc k ON l.MaKhoaHoc = k.MaKhoaHoc
-                WHERE l.MaLopHoc = @MaLopHocThucTe;
-            END TRY
-            BEGIN CATCH
-                IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;
-                DECLARE @Loi NVARCHAR(4000) = ERROR_MESSAGE();
-                RAISERROR(@Loi, 16, 1);
-            END CATCH
-        END
-      `);
-
-      this.logger.log('✓ Đồng bộ CSDL thành công: Toàn bộ bản ghi cũ đã được dọn sạch, Stored Procedures sẵn sàng.');
-    } catch (err: any) {
-      this.logger.error(`Lỗi trong quá trình đồng bộ CSDL: ${err.message}`, err.stack);
-    }
   }
 
   // Tự động bóc tách và giải mã ảnh chân dung học viên từ Base64 (JP2 / JPEG / PNG) và lưu vào ổ đĩa máy chủ
@@ -452,7 +128,6 @@ export class AutomationService implements OnModuleInit {
 
   // Xử lý chuyên sâu cho tệp Báo cáo 1 (Tự động tạo khóa học, gán bài giảng mẫu tương ứng, nạp học viên kèm trích xuất ảnh chân dung)
   private async processReport1Xml(dataNode: any, executorId: number) {
-    await this.syncDatabaseAndProcedures();
     const rawKhoaHoc = dataNode?.KHOA_HOC || {};
     let rawNguoiLxs = dataNode?.NGUOI_LXS?.NGUOI_LX || [];
 
@@ -638,25 +313,6 @@ export class AutomationService implements OnModuleInit {
       .replace(/\s+/g, ' ');
   }
 
-  // Đảm bảo cột MaGiaoVien đã tồn tại trong bảng HocVienLopHoc
-  private async ensureMaGiaoVienColumn() {
-    try {
-      await this.dataSource.query(`
-        IF NOT EXISTS (
-          SELECT 1 FROM sys.columns 
-          WHERE object_id = OBJECT_ID(N'dbo.HocVienLopHoc') AND name = N'MaGiaoVien'
-        )
-        BEGIN
-          ALTER TABLE dbo.HocVienLopHoc ADD MaGiaoVien INT NULL;
-          ALTER TABLE dbo.HocVienLopHoc ADD CONSTRAINT FK_HocVienLopHoc_GiaoVien 
-            FOREIGN KEY (MaGiaoVien) REFERENCES dbo.NguoiDung(MaNguoiDung);
-        END
-      `);
-    } catch (err: any) {
-      this.logger.warn(`ensureMaGiaoVienColumn: ${err.message}`);
-    }
-  }
-
   // Bóc tách bảng phân công từ Excel (tương thích mẫu PHAN_GIAO_VIEN.xlsx và các biến thể)
   private parseTeacherAssignmentExcel(buffer: Buffer) {
     const workbook = XLSX.read(buffer, { type: 'buffer' });
@@ -742,8 +398,6 @@ export class AutomationService implements OnModuleInit {
     if (!file) {
       throw new BadRequestException('Vui lòng tải lên tệp Excel phân công (.xlsx, .xls).');
     }
-
-    await this.ensureMaGiaoVienColumn();
 
     // 1. Kiểm tra lớp học
     const lopHoc = await this.dataSource.query(

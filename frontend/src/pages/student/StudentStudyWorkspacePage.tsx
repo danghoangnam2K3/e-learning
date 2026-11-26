@@ -112,8 +112,9 @@ export const StudentStudyWorkspacePage: React.FC = () => {
       try {
         setIsHeartbeatSyncing(true);
         const res: any = await api.heartbeatProgress(currentLesson.maBaiGiang, 5);
-        if (res && res.data) {
-          if (res.data.daHoanThanh) {
+        const payload = res?.data || res;
+        if (payload) {
+          if (payload.DaHoanThanh === 1 || payload.DaHoanThanh === true || payload.daHoanThanh) {
             setIsCompleted(true);
           }
           setHeartbeatNotice('Đã lưu tiến độ học tập (+5 giây)');
@@ -142,7 +143,8 @@ export const StudentStudyWorkspacePage: React.FC = () => {
     try {
       setIsHeartbeatSyncing(true);
       const res: any = await api.heartbeatProgress(currentLesson.maBaiGiang, 5);
-      if (res?.data?.daHoanThanh) {
+      const payload = res?.data || res;
+      if (payload?.DaHoanThanh === 1 || payload?.DaHoanThanh === true || payload?.daHoanThanh) {
         setIsCompleted(true);
       }
       setHeartbeatNotice('Đã đồng bộ thời gian học lên hệ thống!');
@@ -186,7 +188,11 @@ export const StudentStudyWorkspacePage: React.FC = () => {
     );
   }
 
-  const lessonDurationSec = (currentLesson.thoiLuongPhut || 45) * 60;
+  const lessonDurationSec =
+    currentLesson.thoiLuongGiay && currentLesson.thoiLuongGiay > 0
+      ? currentLesson.thoiLuongGiay
+      : (currentLesson.thoiLuongPhut || 45) * 60;
+  const requiredPercent = currentLesson.phanTramYeuCau || currentChapter?.phanTramYeuCau || 80;
   const progressPercent = Math.min(100, Math.round((studySeconds / lessonDurationSec) * 100));
 
   return (
@@ -296,11 +302,11 @@ export const StudentStudyWorkspacePage: React.FC = () => {
 
                         <span className="flex-1 truncate">{l.tenBaiGiang}</span>
                         <span
-                          className={`text-[10px] shrink-0 font-medium ${
+                          className={`text-[10px] shrink-0 font-medium font-mono ${
                             isCurrent ? 'text-slate-900' : 'text-slate-400'
                           }`}
                         >
-                          {l.thoiLuongPhut}p
+                          {formatTime(l.thoiLuongGiay && l.thoiLuongGiay > 0 ? l.thoiLuongGiay : l.thoiLuongPhut * 60)}
                         </span>
                       </button>
                     );
@@ -419,8 +425,8 @@ export const StudentStudyWorkspacePage: React.FC = () => {
                   <strong className="text-white font-mono text-sm">
                     {formatTime(studySeconds)}
                   </strong>
-                  <span className="text-slate-400">
-                    / {currentLesson.thoiLuongPhut}:00 phút
+                  <span className="text-slate-400 font-mono">
+                    / {formatTime(lessonDurationSec)}
                   </span>
                 </div>
 
@@ -515,7 +521,9 @@ export const StudentStudyWorkspacePage: React.FC = () => {
                   Lưu ý học tập lý thuyết sát hạch:
                 </strong>
                 <p>
-                  Học viên cần theo dõi video bài giảng tối thiểu 80% thời lượng quy định để được tính là hoàn thành. Hãy tập trung vào các câu hỏi điểm liệt và biển báo giao thông liên quan trong chương.
+                  Học viên cần theo dõi video bài giảng tối thiểu <strong>{requiredPercent}%</strong> thời lượng chuẩn (
+                  <strong>{formatTime(Math.ceil((lessonDurationSec * requiredPercent) / 100))}</strong> /{' '}
+                  {formatTime(lessonDurationSec)} theo yêu cầu {currentChapter?.tenChuong || 'chương'}) để được tính là hoàn thành.
                 </p>
               </div>
             </div>

@@ -32,6 +32,11 @@ export class CreateLessonDto {
   @IsInt()
   thoiLuongPhut?: number = 45;
 
+  @ApiPropertyOptional({ example: 2700, description: 'Thời lượng chuẩn chính xác từng giây (ưu tiên nếu được truyền)' })
+  @IsOptional()
+  @IsInt()
+  thoiLuongGiay?: number;
+
   @ApiPropertyOptional({ example: '/docs/b2_bai1.pdf', description: 'Đường dẫn tài liệu đính kèm' })
   @IsOptional()
   @IsString()
@@ -68,6 +73,11 @@ export class UpdateLessonDto {
   @IsOptional()
   @IsInt()
   thoiLuongPhut?: number = 45;
+
+  @ApiPropertyOptional({ example: 2700, description: 'Thời lượng chuẩn chính xác từng giây (ưu tiên nếu được truyền)' })
+  @IsOptional()
+  @IsInt()
+  thoiLuongGiay?: number;
 
   @ApiPropertyOptional({ example: '/docs/b2_bai1.pdf', description: 'Tài liệu đính kèm' })
   @IsOptional()
