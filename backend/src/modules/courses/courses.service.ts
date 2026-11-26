@@ -123,13 +123,10 @@ export class CoursesService {
     return data;
   }
 
-  // Thêm bài giảng
+  // Thêm bài giảng (không bắt buộc thời lượng riêng - thời lượng chuẩn cấu hình ở cấp Chương)
   async createLesson(dto: CreateLessonDto, executorId: number) {
-    const thoiLuongGiay =
-      dto.thoiLuongGiay && dto.thoiLuongGiay > 0
-        ? Math.round(dto.thoiLuongGiay)
-        : (dto.thoiLuongPhut ?? 45) * 60;
-    const thoiLuongPhut = Math.max(1, Math.ceil(thoiLuongGiay / 60));
+    const thoiLuongGiay = dto.thoiLuongGiay && dto.thoiLuongGiay > 0 ? Math.round(dto.thoiLuongGiay) : 0;
+    const thoiLuongPhut = thoiLuongGiay > 0 ? Math.ceil(thoiLuongGiay / 60) : (dto.thoiLuongPhut ?? 0);
 
     const result = await this.dataSource.query(
       `EXEC dbo.sp_QuanLyDanhMucKhoaHocVaBaiGiang 
@@ -156,7 +153,6 @@ export class CoursesService {
       ],
     );
 
-    // Invalidate cache bài giảng của khóa học
     await this.cacheManager.del(`lessons:course:${dto.maKhoaHoc}`);
     await this.cacheManager.del('courses:curriculum_summary');
 
@@ -164,18 +160,18 @@ export class CoursesService {
       maBaiGiang: result?.[0]?.MaBaiGiang,
       maKhoaHoc: dto.maKhoaHoc,
       tenBaiGiang: dto.tenBaiGiang,
-      thoiLuongPhut,
-      thoiLuongGiay,
     };
   }
 
-  // Sửa bài giảng
+  // Sửa bài giảng (không bắt buộc thời lượng riêng)
   async updateLesson(lessonId: number, dto: UpdateLessonDto, executorId: number) {
-    const thoiLuongGiay =
-      dto.thoiLuongGiay && dto.thoiLuongGiay > 0
-        ? Math.round(dto.thoiLuongGiay)
-        : (dto.thoiLuongPhut ?? 45) * 60;
-    const thoiLuongPhut = Math.max(1, Math.ceil(thoiLuongGiay / 60));
+    const thoiLuongGiay = dto.thoiLuongGiay !== undefined ? Math.max(0, Math.round(dto.thoiLuongGiay)) : null;
+    const thoiLuongPhut =
+      thoiLuongGiay !== null
+        ? Math.ceil(thoiLuongGiay / 60)
+        : dto.thoiLuongPhut !== undefined
+          ? dto.thoiLuongPhut
+          : null;
 
     await this.dataSource.query(
       `EXEC dbo.sp_QuanLyDanhMucKhoaHocVaBaiGiang 
@@ -202,7 +198,6 @@ export class CoursesService {
       ],
     );
 
-    // Invalidate cache bài giảng
     if (dto.maKhoaHoc) {
       await this.cacheManager.del(`lessons:course:${dto.maKhoaHoc}`);
     }
@@ -211,8 +206,6 @@ export class CoursesService {
     return {
       maBaiGiang: lessonId,
       tenBaiGiang: dto.tenBaiGiang,
-      thoiLuongPhut,
-      thoiLuongGiay,
     };
   }
 
@@ -260,18 +253,17 @@ export class CoursesService {
         [courseId],
       ),
       this.dataSource.query(
-        `SELECT c.MaChuong, c.MaKhoaHoc, c.SoThuTu, c.TenChuong, c.SoGioChuan, c.PhanTramYeuCau, c.MaMonHocChuan,
-                (SELECT COUNT(1) FROM dbo.BaiGiang b WHERE b.MaChuong = c.MaChuong AND b.DaXoa = 0) AS SoBaiGiang,
-                (SELECT ISNULL(SUM(ISNULL(NULLIF(b.ThoiLuongGiay, 0), ISNULL(b.ThoiLuongPhut, 45) * 60)), 0)
-                 FROM dbo.BaiGiang b WHERE b.MaChuong = c.MaChuong AND b.DaXoa = 0) AS TongThoiLuongGiay
+        `SELECT c.MaChuong, c.MaKhoaHoc, c.SoThuTu, c.TenChuong, c.SoGioChuan,
+                ISNULL(c.ThoiLuongChuanGiay, CAST(ROUND(ISNULL(c.SoGioChuan, 20.0) * 3600.0, 0) AS INT)) AS ThoiLuongChuanGiay,
+                c.PhanTramYeuCau, c.MaMonHocChuan,
+                (SELECT COUNT(1) FROM dbo.BaiGiang b WHERE b.MaChuong = c.MaChuong AND b.DaXoa = 0) AS SoBaiGiang
          FROM dbo.Chuong c 
          WHERE c.MaKhoaHoc = @0 AND c.DaXoa = 0 
          ORDER BY c.SoThuTu ASC`,
         [courseId],
       ),
       this.dataSource.query(
-        `SELECT MaBaiGiang, MaKhoaHoc, MaChuong, TenBaiGiang, MonHoc, SoThuTu, DuongDanVideo, ThoiLuongPhut,
-                ISNULL(NULLIF(ThoiLuongGiay, 0), ISNULL(ThoiLuongPhut, 45) * 60) AS ThoiLuongGiay,
+        `SELECT MaBaiGiang, MaKhoaHoc, MaChuong, TenBaiGiang, MonHoc, SoThuTu, DuongDanVideo, ThoiLuongPhut, ThoiLuongGiay,
                 TaiLieuDinhKem, TrangThai 
          FROM dbo.BaiGiang 
          WHERE MaKhoaHoc = @0 AND DaXoa = 0 
@@ -295,12 +287,18 @@ export class CoursesService {
     };
   }
 
-  // 3. Thêm mới Chương cho Khóa
+  // 3. Thêm mới Chương cho Khóa (hỗ trợ thời lượng chuẩn từng giây ở cấp Chương)
   async createChapter(
     courseId: number,
-    dto: { tenChuong: string; soThuTu?: number; soGioChuan?: number; phanTramYeuCau?: number },
+    dto: { tenChuong: string; soThuTu?: number; soGioChuan?: number; thoiLuongChuanGiay?: number; phanTramYeuCau?: number; maMonHocChuan?: number },
     executorId: number,
   ) {
+    const thoiLuongChuanGiay =
+      dto.thoiLuongChuanGiay && dto.thoiLuongChuanGiay > 0
+        ? Math.round(dto.thoiLuongChuanGiay)
+        : Math.round((dto.soGioChuan ?? 20.0) * 3600);
+    const soGioChuan = Math.round((thoiLuongChuanGiay / 3600) * 100) / 100;
+
     const result = await this.dataSource.query(
       `EXEC dbo.sp_QuanLyChuongTrinhVaChuong 
         @ThaoTac = N'THEM_CHUONG',
@@ -308,14 +306,18 @@ export class CoursesService {
         @TenChuong = @1,
         @SoThuTuChuong = @2,
         @SoGioChuan = @3,
-        @PhanTramYeuCau = @4,
-        @NguoiThucHien = @5`,
+        @ThoiLuongChuanGiay = @4,
+        @PhanTramYeuCau = @5,
+        @MaMonHocChuan = @6,
+        @NguoiThucHien = @7`,
       [
         courseId,
         dto.tenChuong.trim(),
         dto.soThuTu ?? 1,
-        dto.soGioChuan ?? 20.0,
+        soGioChuan,
+        thoiLuongChuanGiay,
         dto.phanTramYeuCau ?? 80.0,
+        dto.maMonHocChuan ?? null,
         executorId,
       ],
     );
@@ -325,15 +327,23 @@ export class CoursesService {
       maChuong: result?.[0]?.MaChuong,
       maKhoaHoc: courseId,
       tenChuong: dto.tenChuong,
+      soGioChuan,
+      thoiLuongChuanGiay,
     };
   }
 
-  // 4. Sửa Chương
+  // 4. Sửa Chương (hỗ trợ thời lượng chuẩn từng giây ở cấp Chương)
   async updateChapter(
     chapterId: number,
-    dto: { tenChuong: string; soThuTu?: number; soGioChuan?: number; phanTramYeuCau?: number },
+    dto: { tenChuong: string; soThuTu?: number; soGioChuan?: number; thoiLuongChuanGiay?: number; phanTramYeuCau?: number; maMonHocChuan?: number },
     executorId: number,
   ) {
+    const thoiLuongChuanGiay =
+      dto.thoiLuongChuanGiay && dto.thoiLuongChuanGiay > 0
+        ? Math.round(dto.thoiLuongChuanGiay)
+        : Math.round((dto.soGioChuan ?? 20.0) * 3600);
+    const soGioChuan = Math.round((thoiLuongChuanGiay / 3600) * 100) / 100;
+
     await this.dataSource.query(
       `EXEC dbo.sp_QuanLyChuongTrinhVaChuong 
         @ThaoTac = N'SUA_CHUONG',
@@ -341,20 +351,24 @@ export class CoursesService {
         @TenChuong = @1,
         @SoThuTuChuong = @2,
         @SoGioChuan = @3,
-        @PhanTramYeuCau = @4,
-        @NguoiThucHien = @5`,
+        @ThoiLuongChuanGiay = @4,
+        @PhanTramYeuCau = @5,
+        @MaMonHocChuan = @6,
+        @NguoiThucHien = @7`,
       [
         chapterId,
         dto.tenChuong.trim(),
         dto.soThuTu ?? 1,
-        dto.soGioChuan ?? 20.0,
+        soGioChuan,
+        thoiLuongChuanGiay,
         dto.phanTramYeuCau ?? 80.0,
+        dto.maMonHocChuan ?? null,
         executorId,
       ],
     );
 
     await this.cacheManager.del('courses:curriculum_summary');
-    return { maChuong: chapterId, tenChuong: dto.tenChuong };
+    return { maChuong: chapterId, tenChuong: dto.tenChuong, soGioChuan, thoiLuongChuanGiay };
   }
 
   // 5. Xóa Chương
@@ -371,18 +385,15 @@ export class CoursesService {
     return { maChuong: chapterId, daXoa: true };
   }
 
-  // 6. Thêm Bài giảng vào Chương (hỗ trợ thời lượng chuẩn từng giây)
+  // 6. Thêm Bài giảng vào Chương (chỉ cần nội dung Video/Tài liệu, không cần quy định thời gian từng bài)
   async createLessonInChapter(
     chapterId: number,
     courseId: number,
     dto: { tenBaiGiang: string; soThuTu?: number; thoiLuongPhut?: number; thoiLuongGiay?: number; duongDanVideo?: string; taiLieuDinhKem?: string },
     executorId: number,
   ) {
-    const thoiLuongGiay =
-      dto.thoiLuongGiay && dto.thoiLuongGiay > 0
-        ? Math.round(dto.thoiLuongGiay)
-        : (dto.thoiLuongPhut ?? 45) * 60;
-    const thoiLuongPhut = Math.max(1, Math.ceil(thoiLuongGiay / 60));
+    const thoiLuongGiay = dto.thoiLuongGiay && dto.thoiLuongGiay > 0 ? Math.round(dto.thoiLuongGiay) : 0;
+    const thoiLuongPhut = thoiLuongGiay > 0 ? Math.ceil(thoiLuongGiay / 60) : (dto.thoiLuongPhut ?? 0);
 
     const result = await this.dataSource.query(
       `EXEC dbo.sp_QuanLyChuongTrinhVaChuong 
@@ -416,8 +427,6 @@ export class CoursesService {
       maKhoaHoc: courseId,
       maChuong: chapterId,
       tenBaiGiang: dto.tenBaiGiang,
-      thoiLuongPhut,
-      thoiLuongGiay,
     };
   }
 

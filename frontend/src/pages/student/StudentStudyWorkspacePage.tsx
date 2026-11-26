@@ -33,7 +33,9 @@ export const StudentStudyWorkspacePage: React.FC = () => {
   // Video & Heartbeat states
   const [isPlaying, setIsPlaying] = useState(false);
   const [studySeconds, setStudySeconds] = useState(0);
+  const [chapterExtraSeconds, setChapterExtraSeconds] = useState(0);
   const [isCompleted, setIsCompleted] = useState(false);
+  const [isChapterPassed, setIsChapterPassed] = useState(false);
   const [isHeartbeatSyncing, setIsHeartbeatSyncing] = useState(false);
   const [heartbeatNotice, setHeartbeatNotice] = useState<string | null>(null);
 
@@ -84,7 +86,9 @@ export const StudentStudyWorkspacePage: React.FC = () => {
   useEffect(() => {
     if (currentLesson) {
       setStudySeconds(currentLesson.thoiGianHocGiay || 0);
+      setChapterExtraSeconds(0);
       setIsCompleted(currentLesson.daHoanThanh || false);
+      setIsChapterPassed(!!currentChapter?.daDatChuong);
       setIsPlaying(true); // Tự động bắt đầu học khi mở bài
     }
   }, [lessonId, currentLesson?.maBaiGiang]);
@@ -94,6 +98,7 @@ export const StudentStudyWorkspacePage: React.FC = () => {
     if (isPlaying) {
       localTimerRef.current = setInterval(() => {
         setStudySeconds((prev) => prev + 1);
+        setChapterExtraSeconds((prev) => prev + 1);
       }, 1000);
     } else {
       if (localTimerRef.current) clearInterval(localTimerRef.current);
@@ -117,6 +122,9 @@ export const StudentStudyWorkspacePage: React.FC = () => {
           if (payload.DaHoanThanh === 1 || payload.DaHoanThanh === true || payload.daHoanThanh) {
             setIsCompleted(true);
           }
+          if (payload.ChuongDaDat === 1 || payload.ChuongDaDat === true) {
+            setIsChapterPassed(true);
+          }
           setHeartbeatNotice('Đã lưu tiến độ học tập (+5 giây)');
           setTimeout(() => setHeartbeatNotice(null), 3000);
         }
@@ -133,8 +141,13 @@ export const StudentStudyWorkspacePage: React.FC = () => {
   }, [isPlaying, currentLesson?.maBaiGiang]);
 
   const formatTime = (totalSec: number) => {
-    const mins = Math.floor(totalSec / 60);
-    const secs = totalSec % 60;
+    const safe = Math.max(0, Math.floor(totalSec));
+    const hrs = Math.floor(safe / 3600);
+    const mins = Math.floor((safe % 3600) / 60);
+    const secs = safe % 60;
+    if (hrs > 0) {
+      return `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
@@ -188,12 +201,16 @@ export const StudentStudyWorkspacePage: React.FC = () => {
     );
   }
 
-  const lessonDurationSec =
-    currentLesson.thoiLuongGiay && currentLesson.thoiLuongGiay > 0
-      ? currentLesson.thoiLuongGiay
-      : (currentLesson.thoiLuongPhut || 45) * 60;
-  const requiredPercent = currentLesson.phanTramYeuCau || currentChapter?.phanTramYeuCau || 80;
-  const progressPercent = Math.min(100, Math.round((studySeconds / lessonDurationSec) * 100));
+  const chapterStdSec =
+    currentChapter?.tongThoiLuongChuanGiay && currentChapter.tongThoiLuongChuanGiay > 0
+      ? currentChapter.tongThoiLuongChuanGiay
+      : Math.round((currentChapter?.soGioChuan || 20) * 3600);
+  const requiredPercent = currentChapter?.phanTramYeuCau || 80;
+  const chapterRequiredSec =
+    currentChapter?.nguongGiayYeuCau || Math.ceil((chapterStdSec * requiredPercent) / 100);
+  const chapterStudySec = (currentChapter?.tongThoiGianHocGiay || 0) + chapterExtraSeconds;
+  const progressPercent =
+    chapterStdSec > 0 ? Math.min(100, Math.round((chapterStudySec / chapterStdSec) * 100)) : 0;
 
   return (
     <div className="space-y-4">
@@ -303,10 +320,10 @@ export const StudentStudyWorkspacePage: React.FC = () => {
                         <span className="flex-1 truncate">{l.tenBaiGiang}</span>
                         <span
                           className={`text-[10px] shrink-0 font-medium font-mono ${
-                            isCurrent ? 'text-slate-900' : 'text-slate-400'
+                            isCurrent ? 'text-slate-900' : isDone ? 'text-emerald-600' : 'text-slate-400'
                           }`}
                         >
-                          {formatTime(l.thoiLuongGiay && l.thoiLuongGiay > 0 ? l.thoiLuongGiay : l.thoiLuongPhut * 60)}
+                          {isDone ? 'Đã học' : l.thoiGianHocGiay > 0 ? formatTime(l.thoiGianHocGiay) : 'Chưa học'}
                         </span>
                       </button>
                     );
@@ -416,17 +433,20 @@ export const StudentStudyWorkspacePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Video Player Controls & Progress Info */}
+            {/* Video Player Controls & Chapter Progress Info */}
             <div className="p-5 bg-[#0e1628] border-t border-slate-800 text-slate-200 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Clock className="w-4 h-4 text-amber-400" />
-                  <span>Thời gian học tích lũy:</span>
+                  <span>Thời gian tích lũy chương:</span>
                   <strong className="text-white font-mono text-sm">
-                    {formatTime(studySeconds)}
+                    {formatTime(chapterStudySec)}
                   </strong>
                   <span className="text-slate-400 font-mono">
-                    / {formatTime(lessonDurationSec)}
+                    / {formatTime(chapterStdSec)}
+                  </span>
+                  <span className="text-[11px] text-slate-400">
+                    (Bài này: <strong className="text-amber-300 font-mono">{formatTime(studySeconds)}</strong>)
                   </span>
                 </div>
 
@@ -435,7 +455,7 @@ export const StudentStudyWorkspacePage: React.FC = () => {
                 </span>
               </div>
 
-              {/* Progress Bar */}
+              {/* Progress Bar (Chapter-level) */}
               <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
                 <div
                   className="bg-gradient-to-r from-amber-500 to-amber-300 h-full rounded-full transition-all duration-300"
@@ -444,13 +464,18 @@ export const StudentStudyWorkspacePage: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-                <span>Heartbeat: Tự động ghi nhận thời gian mỗi 5 giây</span>
-                {isCompleted && (
+                <span>Heartbeat: Tự động ghi nhận thời gian học vào chương mỗi 5 giây</span>
+                {isChapterPassed ? (
                   <span className="text-emerald-400 font-bold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    Đạt điều kiện bài giảng
+                    Đã hoàn thành chương
                   </span>
-                )}
+                ) : isCompleted ? (
+                  <span className="text-amber-300 font-bold flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    Đã ghi nhận học bài này
+                  </span>
+                ) : null}
               </div>
             </div>
           </div>
@@ -521,9 +546,10 @@ export const StudentStudyWorkspacePage: React.FC = () => {
                   Lưu ý học tập lý thuyết sát hạch:
                 </strong>
                 <p>
-                  Học viên cần theo dõi video bài giảng tối thiểu <strong>{requiredPercent}%</strong> thời lượng chuẩn (
-                  <strong>{formatTime(Math.ceil((lessonDurationSec * requiredPercent) / 100))}</strong> /{' '}
-                  {formatTime(lessonDurationSec)} theo yêu cầu {currentChapter?.tenChuong || 'chương'}) để được tính là hoàn thành.
+                  Học viên cần học đủ toàn bộ <strong>{currentChapter?.soBaiGiang || 0} bài</strong> trong chương và tích lũy tối thiểu{' '}
+                  <strong>{requiredPercent}%</strong> thời lượng chuẩn của chương (
+                  <strong className="font-mono">{formatTime(chapterRequiredSec)}</strong> /{' '}
+                  <strong className="font-mono">{formatTime(chapterStdSec)}</strong>) để hoàn thành chương này.
                 </p>
               </div>
             </div>

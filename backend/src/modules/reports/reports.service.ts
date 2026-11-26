@@ -291,7 +291,7 @@ export class ReportsService {
         tongQuanHocVien.DiaChiThuongTru || 'Chưa cập nhật';
     }
 
-    // Fallback truy vấn chi tiết bài giảng chuẩn từng giây nếu driver MSSQL chỉ trả về resultset đầu
+    // Fallback truy vấn chi tiết bài giảng kèm Chuong.ThoiLuongChuanGiay nếu driver MSSQL chỉ trả về resultset đầu
     if (!chiTietBaiGiang || chiTietBaiGiang.length === 0) {
       chiTietBaiGiang = await this.dataSource.query(
         `SELECT 
@@ -300,19 +300,16 @@ export class ReportsService {
             c.SoThuTu AS SoThuTuChuong,
             c.TenChuong,
             c.MaMonHocChuan,
+            c.SoGioChuan AS ChuongSoGioChuan,
+            ISNULL(c.ThoiLuongChuanGiay, CAST(ROUND(ISNULL(c.SoGioChuan, 20.0) * 3600.0, 0) AS INT)) AS ChuongThoiLuongChuanGiay,
             ISNULL(c.PhanTramYeuCau, 80.0) AS PhanTramYeuCau,
             b.MonHoc,
             b.TenBaiGiang,
             b.SoThuTu,
-            ISNULL(b.ThoiLuongPhut, 45) AS ThoiLuongChuanPhut,
-            ISNULL(NULLIF(b.ThoiLuongGiay, 0), ISNULL(b.ThoiLuongPhut, 45) * 60) AS ThoiLuongChuanGiay,
+            b.DuongDanVideo,
+            b.TaiLieuDinhKem,
             ISNULL(t.ThoiGianHocGiay, 0) AS ThoiGianHocGiay,
             ROUND(CAST(ISNULL(t.ThoiGianHocGiay, 0) AS FLOAT) / 60, 1) AS ThoiGianHocThucTePhut,
-            CASE 
-              WHEN ISNULL(NULLIF(b.ThoiLuongGiay, 0), ISNULL(b.ThoiLuongPhut, 45) * 60) > 0 
-              THEN ROUND(CAST(ISNULL(t.ThoiGianHocGiay, 0) AS FLOAT) * 100.0 / ISNULL(NULLIF(b.ThoiLuongGiay, 0), ISNULL(b.ThoiLuongPhut, 45) * 60), 1)
-              ELSE 0 
-            END AS PhanTramHoanThanh,
             ISNULL(t.DaHoanThanh, 0) AS DaHoanThanh,
             t.LanHocCuoi
         FROM dbo.HocVienLopHoc hl
@@ -400,7 +397,7 @@ export class ReportsService {
       [classId],
     );
 
-    // SỬA TRIỆT ĐỂ CARTESIAN JOIN: Join đúng qua LopHoc -> BaiGiang theo MaKhoaHoc & chọn hl.MaHocVien
+    // SỬA TRIỆT ĐỂ CARTESIAN JOIN: Join đúng qua LopHoc -> BaiGiang theo MaKhoaHoc & đọc Chuong.ThoiLuongChuanGiay
     const progressRecords = await this.dataSource.query(
       `SELECT 
           hl.MaHocVien,
@@ -408,9 +405,9 @@ export class ReportsService {
           b.MaChuong,
           b.MonHoc,
           c.MaMonHocChuan,
+          c.SoGioChuan AS ChuongSoGioChuan,
+          ISNULL(c.ThoiLuongChuanGiay, CAST(ROUND(ISNULL(c.SoGioChuan, 20.0) * 3600.0, 0) AS INT)) AS ChuongThoiLuongChuanGiay,
           ISNULL(c.PhanTramYeuCau, 80.0) AS PhanTramYeuCau,
-          ISNULL(b.ThoiLuongPhut, 45) AS ThoiLuongPhut,
-          ISNULL(NULLIF(b.ThoiLuongGiay, 0), ISNULL(b.ThoiLuongPhut, 45) * 60) AS ThoiLuongGiay,
           ISNULL(t.ThoiGianHocGiay, 0) AS ThoiGianHocGiay,
           ISNULL(t.DaHoanThanh, 0) AS DaHoanThanh
        FROM dbo.HocVienLopHoc hl
@@ -782,31 +779,38 @@ export class ReportsService {
       const tongSoBai = matched.length;
       const phanTramYeuCau = Number(matched[0]?.PhanTramYeuCau) || 80;
 
+      // Tính thời lượng chuẩn trực tiếp từ cấp CHƯƠNG (Chuong.ThoiLuongChuanGiay), cộng theo từng MaChuong duy nhất
+      const chapterStdMap = new Map<number, number>();
       let thoiGianHocGiay = 0;
-      let thoiGianHopLeGiay = 0;
-      let thoiLuongChuanGiay = 0;
       let soBaiDaHoc = 0;
 
       matched.forEach((m) => {
-        const stdSec =
-          Number(m.ThoiLuongChuanGiay || m.ThoiLuongGiay) ||
-          (Number(m.ThoiLuongChuanPhut || m.ThoiLuongPhut) || 45) * 60;
-        const hocSec = Number(m.ThoiGianHocGiay) || 0;
-        thoiLuongChuanGiay += stdSec;
-        thoiGianHocGiay += hocSec;
-        thoiGianHopLeGiay += Math.min(hocSec, stdSec);
+        const chId = Number(m.MaChuong) || 0;
+        if (!chapterStdMap.has(chId)) {
+          const chSec =
+            Number(m.ChuongThoiLuongChuanGiay) ||
+            Math.round((Number(m.ChuongSoGioChuan) || 20) * 3600);
+          chapterStdMap.set(chId, chSec);
+        }
+        thoiGianHocGiay += Number(m.ThoiGianHocGiay) || 0;
         if (m.DaHoanThanh === 1 || m.DaHoanThanh === true) {
           soBaiDaHoc++;
         }
       });
 
-      // Quy tắc đạt môn thống nhất 100% với sp_CapNhatTienDoHocTap (Chuong.PhanTramYeuCau)
-      const pctBai = tongSoBai > 0 ? (soBaiDaHoc * 100) / tongSoBai : 0;
-      const pctGio = thoiLuongChuanGiay > 0 ? (thoiGianHopLeGiay * 100) / thoiLuongChuanGiay : 0;
+      let thoiLuongChuanGiay = 0;
+      chapterStdMap.forEach((sec) => {
+        thoiLuongChuanGiay += sec;
+      });
+
+      const nguongGiayYeuCau = Math.ceil((thoiLuongChuanGiay * phanTramYeuCau) / 100);
+
+      // Quy tắc đạt môn/chương thống nhất 100% với sp_CapNhatTienDoHocTap:
+      // Học đủ 100% các bài trong chương VÀ tổng thời gian tích lũy đạt >= PhanTramYeuCau% thời lượng chuẩn chương
       const datMon =
         tongSoBai > 0 &&
-        pctBai >= phanTramYeuCau &&
-        (thoiLuongChuanGiay === 0 || pctGio >= phanTramYeuCau);
+        soBaiDaHoc >= tongSoBai &&
+        thoiGianHocGiay >= nguongGiayYeuCau;
 
       return {
         stt: cSub.stt,
@@ -817,6 +821,7 @@ export class ReportsService {
         phanTramYeuCau,
         thoiGianHocGiay,
         thoiLuongChuanGiay,
+        nguongGiayYeuCau,
         thoiGianFormat: this.formatSecondsToHMS(thoiGianHocGiay),
         thoiLuongChuanFormat: this.formatSecondsToHMS(thoiLuongChuanGiay),
         thoiLuongChuanPhut: Math.round((thoiLuongChuanGiay / 60) * 10) / 10,

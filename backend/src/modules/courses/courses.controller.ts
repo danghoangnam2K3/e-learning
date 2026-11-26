@@ -164,10 +164,10 @@ export class CoursesController {
 
   @Post(':id/chapters')
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Thêm mới chương cho khóa học' })
+  @ApiOperation({ summary: 'Thêm mới chương cho khóa học (hỗ trợ thời lượng chuẩn từng giây)' })
   async createChapter(
     @Param('id', ParseIntPipe) courseId: number,
-    @Body() body: { tenChuong: string; soThuTu?: number; soGioChuan?: number; phanTramYeuCau?: number },
+    @Body() body: { tenChuong: string; soThuTu?: number; soGioChuan?: number; thoiLuongChuanGiay?: number; phanTramYeuCau?: number; maMonHocChuan?: number },
     @CurrentUser('userId') executorId: number,
   ) {
     const data = await this.coursesService.createChapter(courseId, body, executorId);
@@ -179,10 +179,10 @@ export class CoursesController {
 
   @Put('chapters/:chapterId')
   @Roles(Role.ADMIN)
-  @ApiOperation({ summary: 'Chỉnh sửa chương' })
+  @ApiOperation({ summary: 'Chỉnh sửa chương (hỗ trợ thời lượng chuẩn từng giây)' })
   async updateChapter(
     @Param('chapterId', ParseIntPipe) chapterId: number,
-    @Body() body: { tenChuong: string; soThuTu?: number; soGioChuan?: number; phanTramYeuCau?: number },
+    @Body() body: { tenChuong: string; soThuTu?: number; soGioChuan?: number; thoiLuongChuanGiay?: number; phanTramYeuCau?: number; maMonHocChuan?: number },
     @CurrentUser('userId') executorId: number,
   ) {
     const data = await this.coursesService.updateChapter(chapterId, body, executorId);

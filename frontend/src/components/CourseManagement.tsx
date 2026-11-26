@@ -530,25 +530,14 @@ export const CourseManagement: React.FC = () => {
                   className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-slate-300 font-medium mb-1">Số thứ tự</label>
-                  <input
-                    type="number"
-                    value={lessonForm.soThuTu}
-                    onChange={(e) => setLessonForm({ ...lessonForm, soThuTu: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-slate-300 font-medium mb-1">Thời lượng (phút)</label>
-                  <input
-                    type="number"
-                    value={lessonForm.thoiLuongPhut}
-                    onChange={(e) => setLessonForm({ ...lessonForm, thoiLuongPhut: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500"
-                  />
-                </div>
+              <div>
+                <label className="block text-slate-300 font-medium mb-1">Số thứ tự</label>
+                <input
+                  type="number"
+                  value={lessonForm.soThuTu}
+                  onChange={(e) => setLessonForm({ ...lessonForm, soThuTu: Number(e.target.value) })}
+                  className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500"
+                />
               </div>
               <div>
                 <label className="block text-slate-300 font-medium mb-1">Đường dẫn Video (YouTube / MP4)</label>

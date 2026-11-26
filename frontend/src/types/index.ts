@@ -171,7 +171,9 @@ export interface ChapterItem {
   SoThuTu: number;
   TenChuong: string;
   SoGioChuan: number;
+  ThoiLuongChuanGiay?: number;
   PhanTramYeuCau: number;
+  MaMonHocChuan?: number;
   SoBaiGiang?: number;
   danhSachBaiGiang?: LessonItem[];
 }
@@ -241,6 +243,7 @@ export interface StudentChapterItem {
   soThuTu: number;
   soGioChuan: number;
   tongThoiLuongChuanGiay?: number;
+  nguongGiayYeuCau?: number;
   tongThoiGianHocGiay?: number;
   phanTramYeuCau: number;
   soBaiGiang: number;

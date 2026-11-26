@@ -481,16 +481,8 @@ export const StudentProgressReportView: React.FC = () => {
 
                                 <td className="py-3 px-4 text-slate-600">{item.MonHoc}</td>
 
-                                <td className="py-3 px-4 text-center font-semibold font-mono text-slate-700">
-                                  {(() => {
-                                    const stdSec =
-                                      item.ThoiLuongChuanGiay && item.ThoiLuongChuanGiay > 0
-                                        ? item.ThoiLuongChuanGiay
-                                        : (item.ThoiLuongChuanPhut || item.ThoiLuongYeuCauPhut || item.ThoiLuongPhut || 45) * 60;
-                                    const m = Math.floor(stdSec / 60);
-                                    const s = stdSec % 60;
-                                    return s === 0 ? `${m} phút` : `${m}p ${String(s).padStart(2, '0')}s`;
-                                  })()}
+                                <td className="py-3 px-4 text-center font-medium text-slate-500">
+                                  Theo chương
                                 </td>
 
                                 <td className="py-3 px-4 text-center font-mono font-bold text-amber-700">

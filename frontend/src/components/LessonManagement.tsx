@@ -59,25 +59,29 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
   });
   const [savingRequirement, setSavingRequirement] = useState(false);
 
-  // Modal Thêm / Sửa Chương
+  // Modal Thêm / Sửa Chương (đặt thời lượng chuẩn chính xác Giờ / Phút / Giây & % hoàn thành ở cấp Chương)
   const [chapterModalState, setChapterModalState] = useState<{
     isOpen: boolean;
     mode: 'add' | 'edit';
     chapterId?: number;
     soThuTu: number;
     tenChuong: string;
-    soGioChuan: number;
+    soGio: number;
+    soPhut: number;
+    soGiay: number;
     phanTramYeuCau: number;
   }>({
     isOpen: false,
     mode: 'add',
     soThuTu: 1,
     tenChuong: '',
-    soGioChuan: 20,
+    soGio: 20,
+    soPhut: 0,
+    soGiay: 0,
     phanTramYeuCau: 80,
   });
 
-  // Modal Thêm / Sửa Bài giảng (hỗ trợ thời lượng chuẩn từng giây: phút + giây)
+  // Modal Thêm / Sửa Bài giảng (chỉ cấu hình tên, thứ tự, video & tài liệu — KHÔNG cần thời gian từng bài)
   const [lessonModalState, setLessonModalState] = useState<{
     isOpen: boolean;
     mode: 'add' | 'edit';
@@ -86,8 +90,6 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
     tenBaiGiang: string;
     monHoc: string;
     soThuTu: number;
-    thoiLuongPhut: number;
-    thoiLuongGiayLe: number;
     duongDanVideo: string;
     taiLieuDinhKem: string;
   }>({
@@ -97,18 +99,21 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
     tenBaiGiang: '',
     monHoc: 'Lý thuyết chuyên đề',
     soThuTu: 1,
-    thoiLuongPhut: 45,
-    thoiLuongGiayLe: 0,
     duongDanVideo: '',
     taiLieuDinhKem: '',
   });
 
-  const formatLessonDuration = (thoiLuongGiay?: number, thoiLuongPhut?: number) => {
-    const totalSec = thoiLuongGiay && thoiLuongGiay > 0 ? thoiLuongGiay : (thoiLuongPhut || 45) * 60;
-    const mins = Math.floor(totalSec / 60);
-    const secs = totalSec % 60;
-    if (secs === 0) return `${mins} phút`;
-    return `${mins}p ${secs.toString().padStart(2, '0')}s`;
+  const formatChapterDuration = (thoiLuongChuanGiay?: number, soGioChuan?: number) => {
+    const totalSec =
+      thoiLuongChuanGiay && thoiLuongChuanGiay > 0
+        ? thoiLuongChuanGiay
+        : Math.round((Number(soGioChuan) || 0) * 3600);
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (m === 0 && s === 0) return `${h} giờ`;
+    if (h === 0) return `${m}p ${String(s).padStart(2, '0')}s`;
+    return `${h}g ${String(m).padStart(2, '0')}p ${String(s).padStart(2, '0')}s`;
   };
 
   // Modal Thêm Khung Bài Giảng Mẫu Mới (Khóa học mẫu mới)
@@ -278,35 +283,52 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
       mode: 'add',
       soThuTu: nextOrder,
       tenChuong: '',
-      soGioChuan: 20,
+      soGio: 20,
+      soPhut: 0,
+      soGiay: 0,
       phanTramYeuCau: 80,
     });
   };
 
   // Mở modal Sửa Chương
   const handleOpenEditChapter = (chapter: ChapterItem) => {
+    const totalSec =
+      chapter.ThoiLuongChuanGiay && chapter.ThoiLuongChuanGiay > 0
+        ? chapter.ThoiLuongChuanGiay
+        : Math.round((Number(chapter.SoGioChuan) || 20) * 3600);
     setChapterModalState({
       isOpen: true,
       mode: 'edit',
       chapterId: chapter.MaChuong,
       soThuTu: chapter.SoThuTu,
       tenChuong: chapter.TenChuong,
-      soGioChuan: Number(chapter.SoGioChuan),
+      soGio: Math.floor(totalSec / 3600),
+      soPhut: Math.floor((totalSec % 3600) / 60),
+      soGiay: totalSec % 60,
       phanTramYeuCau: Number(chapter.PhanTramYeuCau),
     });
   };
 
-  // Lưu Chương (Thêm hoặc Sửa)
+  // Lưu Chương (Thêm hoặc Sửa — lưu thời lượng chuẩn từng giây ở cấp Chương)
   const handleSaveChapter = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCourseId) return;
+
+    const thoiLuongChuanGiay = Math.max(
+      1,
+      Math.max(0, Number(chapterModalState.soGio) || 0) * 3600 +
+        Math.min(59, Math.max(0, Number(chapterModalState.soPhut) || 0)) * 60 +
+        Math.min(59, Math.max(0, Number(chapterModalState.soGiay) || 0))
+    );
+    const soGioChuan = Math.round((thoiLuongChuanGiay / 3600) * 100) / 100;
 
     try {
       if (chapterModalState.mode === 'add') {
         await api.createChapter(selectedCourseId, {
           tenChuong: chapterModalState.tenChuong,
           soThuTu: Number(chapterModalState.soThuTu),
-          soGioChuan: Number(chapterModalState.soGioChuan),
+          soGioChuan,
+          thoiLuongChuanGiay,
           phanTramYeuCau: Number(chapterModalState.phanTramYeuCau),
         });
         showToast('Đã thêm chương mới thành công!');
@@ -314,7 +336,8 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
         await api.updateChapter(chapterModalState.chapterId, {
           tenChuong: chapterModalState.tenChuong,
           soThuTu: Number(chapterModalState.soThuTu),
-          soGioChuan: Number(chapterModalState.soGioChuan),
+          soGioChuan,
+          thoiLuongChuanGiay,
           phanTramYeuCau: Number(chapterModalState.phanTramYeuCau),
         });
         showToast('Đã cập nhật chương thành công!');
@@ -342,7 +365,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
     }
   };
 
-  // Mở modal Thêm Bài Giảng vào Chương
+  // Mở modal Thêm Bài Giảng vào Chương (chỉ cần video/tài liệu, không cần đặt thời gian từng bài)
   const handleOpenAddLesson = (chapter: ChapterItem) => {
     const nextOrder = (chapter.danhSachBaiGiang?.length || 0) + 1;
     setLessonModalState({
@@ -352,8 +375,6 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
       tenBaiGiang: '',
       monHoc: chapter.TenChuong,
       soThuTu: nextOrder,
-      thoiLuongPhut: 45,
-      thoiLuongGiayLe: 0,
       duongDanVideo: '',
       taiLieuDinhKem: '',
     });
@@ -361,10 +382,6 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
 
   // Mở modal Sửa Bài Giảng
   const handleOpenEditLesson = (lesson: LessonItem, chapterId: number) => {
-    const totalSec =
-      lesson.ThoiLuongGiay && lesson.ThoiLuongGiay > 0
-        ? lesson.ThoiLuongGiay
-        : (lesson.ThoiLuongPhut || 45) * 60;
     setLessonModalState({
       isOpen: true,
       mode: 'edit',
@@ -373,32 +390,21 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
       tenBaiGiang: lesson.TenBaiGiang,
       monHoc: lesson.MonHoc || '',
       soThuTu: lesson.SoThuTu,
-      thoiLuongPhut: Math.floor(totalSec / 60),
-      thoiLuongGiayLe: totalSec % 60,
       duongDanVideo: lesson.DuongDanVideo || '',
       taiLieuDinhKem: lesson.TaiLieuDinhKem || '',
     });
   };
 
-  // Lưu Bài Giảng (Thêm vào chương hoặc Sửa - hỗ trợ chuẩn từng giây)
+  // Lưu Bài Giảng (chỉ lưu nội dung Video / Tài liệu — thời gian quy định ở cấp Chương)
   const handleSaveLesson = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedCourseId) return;
-
-    const totalSec = Math.max(
-      1,
-      Math.max(0, Number(lessonModalState.thoiLuongPhut) || 0) * 60 +
-        Math.min(59, Math.max(0, Number(lessonModalState.thoiLuongGiayLe) || 0))
-    );
-    const totalMin = Math.max(1, Math.ceil(totalSec / 60));
 
     try {
       if (lessonModalState.mode === 'add') {
         await api.createLessonInChapter(selectedCourseId, lessonModalState.chapterId, {
           tenBaiGiang: lessonModalState.tenBaiGiang,
           soThuTu: Number(lessonModalState.soThuTu),
-          thoiLuongPhut: totalMin,
-          thoiLuongGiay: totalSec,
           duongDanVideo: formatVideoEmbedUrl(lessonModalState.duongDanVideo),
           taiLieuDinhKem: lessonModalState.taiLieuDinhKem,
         });
@@ -409,8 +415,6 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
           tenBaiGiang: lessonModalState.tenBaiGiang,
           monHoc: lessonModalState.monHoc,
           soThuTu: Number(lessonModalState.soThuTu),
-          thoiLuongPhut: totalMin,
-          thoiLuongGiay: totalSec,
           duongDanVideo: formatVideoEmbedUrl(lessonModalState.duongDanVideo),
           taiLieuDinhKem: lessonModalState.taiLieuDinhKem,
         });
@@ -816,12 +820,15 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                           <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs">
                             <span className="inline-flex items-center gap-1 text-slate-600">
                               <Clock className="w-3.5 h-3.5 text-amber-500" />
-                              Thời lượng chuẩn: <strong className="text-slate-800">{chapter.SoGioChuan} giờ</strong>
+                              Thời lượng chuẩn chương:{' '}
+                              <strong className="text-slate-800 font-mono">
+                                {formatChapterDuration(chapter.ThoiLuongChuanGiay, chapter.SoGioChuan)}
+                              </strong>
                             </span>
                             <span className="text-slate-300">•</span>
                             <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md font-semibold border border-emerald-200/60">
                               <Award className="w-3.5 h-3.5 text-emerald-600" />
-                              Yêu cầu hoàn thành: <strong>{chapter.PhanTramYeuCau}%</strong> số giờ của chương
+                              Yêu cầu đạt: <strong>{chapter.PhanTramYeuCau}%</strong> thời lượng &amp; đủ <strong>{lessonList.length}</strong> bài
                             </span>
                             <span className="text-slate-300">•</span>
                             <span className="text-slate-500 font-medium">
@@ -880,8 +887,8 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                                 <tr className="border-b border-slate-100 text-slate-400 uppercase text-[10px] font-bold">
                                   <th className="py-2.5 px-3 w-12 text-center">STT</th>
                                   <th className="py-2.5 px-3">Tên bài giảng</th>
-                                  <th className="py-2.5 px-3">Thời lượng</th>
-                                  <th className="py-2.5 px-3">Đường dẫn Video</th>
+                                  <th className="py-2.5 px-3">Học liệu</th>
+                                  <th className="py-2.5 px-3">Đường dẫn Video / Tài liệu</th>
                                   <th className="py-2.5 px-3 text-right">Thao tác</th>
                                 </tr>
                               </thead>
@@ -898,19 +905,38 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                                       {lesson.TenBaiGiang}
                                     </td>
                                     <td className="py-2.5 px-3">
-                                      <span className="inline-flex items-center gap-1 text-slate-600 font-medium font-mono">
-                                        <Clock className="w-3.5 h-3.5 text-slate-400" />
-                                        {formatLessonDuration(lesson.ThoiLuongGiay, lesson.ThoiLuongPhut)}
-                                      </span>
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        {lesson.DuongDanVideo && (
+                                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold text-[10px]">
+                                            <Play className="w-3 h-3" /> Video
+                                          </span>
+                                        )}
+                                        {lesson.TaiLieuDinhKem && (
+                                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-50 text-amber-800 font-semibold text-[10px]">
+                                            <FileText className="w-3 h-3" /> Tài liệu
+                                          </span>
+                                        )}
+                                        {!lesson.DuongDanVideo && !lesson.TaiLieuDinhKem && (
+                                          <span className="text-slate-400 italic text-[11px]">Chưa gắn học liệu</span>
+                                        )}
+                                      </div>
                                     </td>
                                     <td className="py-2.5 px-3">
-                                      {lesson.DuongDanVideo ? (
-                                        <span className="text-[11px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded">
-                                          {lesson.DuongDanVideo}
-                                        </span>
-                                      ) : (
-                                        <span className="text-slate-400 italic">Chưa có</span>
-                                      )}
+                                      <div className="space-y-1 max-w-xs truncate">
+                                        {lesson.DuongDanVideo && (
+                                          <div className="text-[11px] font-mono text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded truncate" title={lesson.DuongDanVideo}>
+                                            {lesson.DuongDanVideo}
+                                          </div>
+                                        )}
+                                        {lesson.TaiLieuDinhKem && (
+                                          <div className="text-[11px] font-mono text-amber-700 bg-amber-50 px-2 py-0.5 rounded truncate" title={lesson.TaiLieuDinhKem}>
+                                            {lesson.TaiLieuDinhKem}
+                                          </div>
+                                        )}
+                                        {!lesson.DuongDanVideo && !lesson.TaiLieuDinhKem && (
+                                          <span className="text-slate-400 italic">Chưa có</span>
+                                        )}
+                                      </div>
                                     </td>
                                     <td className="py-2.5 px-3 text-right">
                                       <div className="flex items-center justify-end gap-1.5">
@@ -998,32 +1024,67 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <div className="space-y-1">
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2">
+                <div className="sm:col-span-7 space-y-1">
                   <label className="block font-bold text-slate-700">
-                    Số giờ chuẩn của chương:
+                    Thời lượng chuẩn chương (Giờ : Phút : Giây):
                   </label>
-                  <div className="relative">
-                    <Clock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-                    <input
-                      type="number"
-                      min="1"
-                      max="200"
-                      step="0.5"
-                      value={chapterModalState.soGioChuan}
-                      onChange={(e) =>
-                        setChapterModalState((prev) => ({
-                          ...prev,
-                          soGioChuan: Number(e.target.value),
-                        }))
-                      }
-                      className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-amber-400"
-                      required
-                    />
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <input
+                        type="number"
+                        min="0"
+                        max="200"
+                        value={chapterModalState.soGio}
+                        onChange={(e) =>
+                          setChapterModalState((prev) => ({
+                            ...prev,
+                            soGio: Math.max(0, Number(e.target.value)),
+                          }))
+                        }
+                        className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center focus:outline-none focus:border-amber-400"
+                        required
+                      />
+                      <span className="block text-[10px] text-center text-slate-400 mt-0.5">Giờ</span>
+                    </div>
+                    <div>
+                      <input
+                        type="number"
+                        min="0"
+                        max="59"
+                        value={chapterModalState.soPhut}
+                        onChange={(e) =>
+                          setChapterModalState((prev) => ({
+                            ...prev,
+                            soPhut: Math.min(59, Math.max(0, Number(e.target.value))),
+                          }))
+                        }
+                        className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center focus:outline-none focus:border-amber-400"
+                        required
+                      />
+                      <span className="block text-[10px] text-center text-slate-400 mt-0.5">Phút</span>
+                    </div>
+                    <div>
+                      <input
+                        type="number"
+                        min="0"
+                        max="59"
+                        value={chapterModalState.soGiay}
+                        onChange={(e) =>
+                          setChapterModalState((prev) => ({
+                            ...prev,
+                            soGiay: Math.min(59, Math.max(0, Number(e.target.value))),
+                          }))
+                        }
+                        className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center focus:outline-none focus:border-amber-400"
+                        required
+                      />
+                      <span className="block text-[10px] text-center text-slate-400 mt-0.5">Giây</span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="space-y-1">
+                <div className="sm:col-span-5 space-y-1">
                   <label className="block font-bold text-slate-700">
                     % Yêu cầu hoàn thành (%):
                   </label>
@@ -1047,12 +1108,21 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                 </div>
               </div>
 
-              <div className="p-3 bg-amber-50 rounded-xl text-[11px] text-amber-900 leading-relaxed border border-amber-200/80">
-                💡 <strong>Quy tắc nghiệp vụ:</strong> Học viên cần hoàn thành tối thiểu{' '}
-                <strong>{chapterModalState.phanTramYeuCau}%</strong> của{' '}
-                <strong>{chapterModalState.soGioChuan} giờ</strong> thì hệ thống mới xác nhận hoàn thành
-                chương này.
-              </div>
+              {(() => {
+                const totalSec =
+                  chapterModalState.soGio * 3600 +
+                  chapterModalState.soPhut * 60 +
+                  chapterModalState.soGiay;
+                const reqSec = Math.ceil((totalSec * chapterModalState.phanTramYeuCau) / 100);
+                return (
+                  <div className="p-3 bg-amber-50 rounded-xl text-[11px] text-amber-900 leading-relaxed border border-amber-200/80">
+                    💡 <strong>Quy tắc đạt chương:</strong> Học viên cần học đủ <strong>tất cả các bài trong chương</strong> và tích lũy tối thiểu{' '}
+                    <strong>{chapterModalState.phanTramYeuCau}%</strong> thời lượng chuẩn (
+                    <strong className="font-mono">{formatChapterDuration(reqSec)}</strong> /{' '}
+                    <strong className="font-mono">{formatChapterDuration(totalSec)}</strong>). Các bài giảng trong chương không cần đặt thời gian riêng.
+                  </div>
+                );
+              })()}
 
               <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
                 <button
@@ -1110,63 +1180,21 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
-                <div className="space-y-1">
-                  <label className="block font-bold text-slate-700">Số thứ tự:</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={lessonModalState.soThuTu}
-                    onChange={(e) =>
-                      setLessonModalState((prev) => ({ ...prev, soThuTu: Number(e.target.value) }))
-                    }
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-amber-400"
-                    required
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block font-bold text-slate-700">Thời lượng (Phút):</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="300"
-                    value={lessonModalState.thoiLuongPhut}
-                    onChange={(e) =>
-                      setLessonModalState((prev) => ({
-                        ...prev,
-                        thoiLuongPhut: Math.max(0, Number(e.target.value)),
-                      }))
-                    }
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-amber-400"
-                    required
-                  />
-                </div>
-
-                <div className="space-y-1">
-                  <label className="block font-bold text-slate-700">Giây lẻ (0–59s):</label>
-                  <input
-                    type="number"
-                    min="0"
-                    max="59"
-                    value={lessonModalState.thoiLuongGiayLe}
-                    onChange={(e) =>
-                      setLessonModalState((prev) => ({
-                        ...prev,
-                        thoiLuongGiayLe: Math.min(59, Math.max(0, Number(e.target.value))),
-                      }))
-                    }
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-amber-400"
-                    required
-                  />
-                </div>
+              <div className="space-y-1">
+                <label className="block font-bold text-slate-700">Số thứ tự bài giảng:</label>
+                <input
+                  type="number"
+                  min="1"
+                  value={lessonModalState.soThuTu}
+                  onChange={(e) =>
+                    setLessonModalState((prev) => ({ ...prev, soThuTu: Number(e.target.value) }))
+                  }
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-amber-400"
+                  required
+                />
               </div>
-              <div className="text-[11px] text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200/70 flex items-center justify-between">
-                <span>Tổng thời lượng chuẩn bài giảng:</span>
-                <strong className="font-mono text-amber-700">
-                  {lessonModalState.thoiLuongPhut}p {String(lessonModalState.thoiLuongGiayLe).padStart(2, '0')}s (
-                  {(lessonModalState.thoiLuongPhut * 60 + lessonModalState.thoiLuongGiayLe).toLocaleString('vi-VN')} giây)
-                </strong>
+              <div className="text-[11px] text-slate-500 bg-blue-50/70 px-3 py-2 rounded-lg border border-blue-200/60">
+                ℹ️ Thời lượng học chuẩn được tính chung theo <strong>Chương</strong> — bạn chỉ cần tải link Video hoặc Tài liệu cho bài giảng này.
               </div>
 
               <div className="space-y-1">

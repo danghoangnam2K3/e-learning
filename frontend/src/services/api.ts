@@ -295,7 +295,7 @@ class ApiService {
     return data;
   }
 
-  async createChapter(courseId: number, data: { tenChuong: string; soThuTu?: number; soGioChuan?: number; phanTramYeuCau?: number }) {
+  async createChapter(courseId: number, data: { tenChuong: string; soThuTu?: number; soGioChuan?: number; thoiLuongChuanGiay?: number; phanTramYeuCau?: number }) {
     const res = await this.request(`/courses/${courseId}/chapters`, {
       method: 'POST',
       body: JSON.stringify(data),
@@ -304,7 +304,7 @@ class ApiService {
     return res;
   }
 
-  async updateChapter(chapterId: number, data: { tenChuong: string; soThuTu?: number; soGioChuan?: number; phanTramYeuCau?: number }) {
+  async updateChapter(chapterId: number, data: { tenChuong: string; soThuTu?: number; soGioChuan?: number; thoiLuongChuanGiay?: number; phanTramYeuCau?: number }) {
     const res = await this.request(`/courses/chapters/${chapterId}`, {
       method: 'PUT',
       body: JSON.stringify(data),

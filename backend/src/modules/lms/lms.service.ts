@@ -224,16 +224,18 @@ export class LmsService {
 
     const courseId = classInfo.MaKhoaHoc;
 
-    // Lấy các chương
+    // Lấy các chương kèm ThoiLuongChuanGiay (chuẩn từng giây ở cấp Chương)
     const chapters = await this.dataSource.query(
-      `SELECT MaChuong, MaKhoaHoc, SoThuTu, TenChuong, SoGioChuan, PhanTramYeuCau
+      `SELECT MaChuong, MaKhoaHoc, SoThuTu, TenChuong, SoGioChuan,
+              ISNULL(ThoiLuongChuanGiay, CAST(ROUND(ISNULL(SoGioChuan, 20.0) * 3600.0, 0) AS INT)) AS ThoiLuongChuanGiay,
+              PhanTramYeuCau
        FROM dbo.Chuong
        WHERE MaKhoaHoc = @0 AND DaXoa = 0
        ORDER BY SoThuTu ASC`,
       [courseId],
     );
 
-    // Lấy tất cả bài giảng (chuẩn từng giây ThoiLuongGiay) và tiến độ của học viên
+    // Lấy tất cả bài giảng và thời gian đã học của học viên
     const lessons = await this.dataSource.query(
       `SELECT 
          b.MaBaiGiang,
@@ -244,7 +246,7 @@ export class LmsService {
          b.SoThuTu,
          b.DuongDanVideo,
          b.ThoiLuongPhut,
-         ISNULL(NULLIF(b.ThoiLuongGiay, 0), ISNULL(b.ThoiLuongPhut, 45) * 60) AS ThoiLuongGiay,
+         b.ThoiLuongGiay,
          b.TaiLieuDinhKem,
          ISNULL(td.ThoiGianHocGiay, 0) AS ThoiGianHocGiay,
          ISNULL(td.DaHoanThanh, 0) AS DaHoanThanh,
@@ -256,7 +258,7 @@ export class LmsService {
       [studentId, courseId],
     );
 
-    // Ghép bài giảng vào từng chương
+    // Ghép bài giảng vào từng chương — thời lượng chuẩn & điều kiện hoàn thành tính ở cấp CHƯƠNG
     let tongSoBaiKhoa = lessons.length;
     let soBaiDaXongKhoa = 0;
     let tongThoiGianHocGiayKhoa = 0;
@@ -264,23 +266,22 @@ export class LmsService {
 
     const danhSachChuong = chapters.map((c: any) => {
       const phanTramYeuCauChuong = Number(c.PhanTramYeuCau) || 80;
-      let tongGiayChuanChuong = 0;
+      const tongGiayChuanChuong =
+        Number(c.ThoiLuongChuanGiay) || Math.round((Number(c.SoGioChuan) || 20) * 3600);
+      const nguongGiayYeuCauChuong = Math.ceil((tongGiayChuanChuong * phanTramYeuCauChuong) / 100);
+      tongThoiLuongChuanGiayKhoa += tongGiayChuanChuong;
+
       let tongGiayHocChuong = 0;
 
       const chapterLessons = lessons
         .filter((l: any) => l.MaChuong === c.MaChuong)
         .map((l: any) => {
           const giay = Number(l.ThoiGianHocGiay) || 0;
-          const thoiLuongPhut = Number(l.ThoiLuongPhut) || 45;
-          const thoiLuongGiay = Number(l.ThoiLuongGiay) || thoiLuongPhut * 60;
           const daHoanThanh = l.DaHoanThanh === 1 || l.DaHoanThanh === true;
           if (daHoanThanh) soBaiDaXongKhoa++;
           tongThoiGianHocGiayKhoa += giay;
-          tongThoiLuongChuanGiayKhoa += thoiLuongGiay;
-          tongGiayChuanChuong += thoiLuongGiay;
-          tongGiayHocChuong += Math.min(giay, thoiLuongGiay);
+          tongGiayHocChuong += giay;
 
-          const phanTram = thoiLuongGiay > 0 ? Math.min(100, Math.round((giay / thoiLuongGiay) * 1000) / 10) : 0;
           const trangThai = daHoanThanh ? 'HOAN_THANH' : giay > 0 ? 'DANG_HOC' : 'CHUA_HOC';
 
           return {
@@ -290,13 +291,13 @@ export class LmsService {
             monHoc: l.MonHoc,
             soThuTu: l.SoThuTu,
             duongDanVideo: l.DuongDanVideo || '',
-            thoiLuongPhut: thoiLuongPhut,
-            thoiLuongGiay: thoiLuongGiay,
+            thoiLuongPhut: Number(l.ThoiLuongPhut) || 0,
+            thoiLuongGiay: Number(l.ThoiLuongGiay) || 0,
             phanTramYeuCau: phanTramYeuCauChuong,
             taiLieuDinhKem: l.TaiLieuDinhKem || '',
             thoiGianHocGiay: giay,
             thoiGianHocPhut: Math.floor(giay / 60),
-            phanTramHoanThanh: phanTram,
+            phanTramHoanThanh: daHoanThanh ? 100 : giay > 0 ? 50 : 0,
             daHoanThanh: daHoanThanh,
             trangThai: trangThai,
             lanHocCuoi: l.LanHocCuoi,
@@ -304,12 +305,14 @@ export class LmsService {
         });
 
       const soBaiXongTrongChuong = chapterLessons.filter((l: any) => l.daHoanThanh).length;
-      const tiLeChuong = chapterLessons.length > 0 ? Math.min(100, Math.round((soBaiXongTrongChuong / chapterLessons.length) * 1000) / 10) : 0;
-      const tiLeThoiLuongChuong = tongGiayChuanChuong > 0 ? Math.min(100, Math.round((tongGiayHocChuong / tongGiayChuanChuong) * 1000) / 10) : 0;
+      const tiLeThoiLuongChuong =
+        tongGiayChuanChuong > 0
+          ? Math.min(100, Math.round((tongGiayHocChuong / tongGiayChuanChuong) * 1000) / 10)
+          : 0;
       const daDatChuong =
         chapterLessons.length > 0 &&
-        tiLeChuong >= phanTramYeuCauChuong &&
-        tiLeThoiLuongChuong >= phanTramYeuCauChuong;
+        soBaiXongTrongChuong >= chapterLessons.length &&
+        tongGiayHocChuong >= nguongGiayYeuCauChuong;
 
       return {
         maChuong: c.MaChuong,
@@ -317,11 +320,12 @@ export class LmsService {
         soThuTu: c.SoThuTu,
         soGioChuan: Number(c.SoGioChuan) || 0,
         tongThoiLuongChuanGiay: tongGiayChuanChuong,
+        nguongGiayYeuCau: nguongGiayYeuCauChuong,
         tongThoiGianHocGiay: tongGiayHocChuong,
         phanTramYeuCau: phanTramYeuCauChuong,
         soBaiGiang: chapterLessons.length,
         soBaiDaHoanThanh: soBaiXongTrongChuong,
-        tiLeHoanThanhChuong: tiLeChuong,
+        tiLeHoanThanhChuong: tiLeThoiLuongChuong,
         daDatChuong,
         danhSachBaiHoc: chapterLessons,
         kiemTraLyThuyet: {
@@ -330,7 +334,7 @@ export class LmsService {
           thoiGianLamBaiPhut: 15,
           diemDat: 18,
           daDat: daDatChuong,
-          ghiChu: `Cần đạt tối thiểu ${phanTramYeuCauChuong}% bài học & thời lượng của chương`,
+          ghiChu: `Cần học đủ ${chapterLessons.length}/${chapterLessons.length} bài và đạt tối thiểu ${phanTramYeuCauChuong}% thời lượng chuẩn chương`,
         },
       };
     });

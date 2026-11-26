@@ -285,16 +285,8 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
                                 <td className="py-2.5 px-3 text-slate-500 text-[11px]">
                                   {item.MonHoc || '—'}
                                 </td>
-                                <td className="py-2.5 px-3 text-center text-slate-600 font-medium font-mono">
-                                  {(() => {
-                                    const stdSec =
-                                      item.ThoiLuongChuanGiay && item.ThoiLuongChuanGiay > 0
-                                        ? item.ThoiLuongChuanGiay
-                                        : (item.ThoiLuongChuanPhut || item.ThoiLuongYeuCauPhut || 45) * 60;
-                                    const m = Math.floor(stdSec / 60);
-                                    const s = stdSec % 60;
-                                    return s === 0 ? `${m} phút` : `${m}p ${String(s).padStart(2, '0')}s`;
-                                  })()}
+                                <td className="py-2.5 px-3 text-center text-slate-500 font-medium">
+                                  Theo chương
                                 </td>
                                 <td className="py-2.5 px-3 text-center font-mono font-bold text-amber-700">
                                   {hocGiay > 0 ? `${hocPhut}p ${hocDuGiay}s` : '0p 0s'}
