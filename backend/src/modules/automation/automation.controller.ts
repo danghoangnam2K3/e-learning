@@ -90,11 +90,13 @@ export class AutomationController {
     summary: 'Xem trước và kiểm tra đối soát danh sách phân công giáo viên từ tệp Excel',
   })
   @ApiQuery({ name: 'classId', description: 'Mã lớp học cần phân công', required: true, type: Number })
+  @ApiQuery({ name: 'sheetName', description: 'Tên sheet cần đọc (bỏ trống để tự chọn, __ALL__ để gộp tất cả sheet hợp lệ)', required: false, type: String })
   async previewTeacherAssign(
     @UploadedFile() file: Express.Multer.File,
     @Query('classId', ParseIntPipe) classId: number,
+    @Query('sheetName') sheetName?: string,
   ) {
-    const data = await this.automationService.previewTeacherAssignment(file, classId);
+    const data = await this.automationService.previewTeacherAssignment(file, classId, sheetName);
     return {
       message: 'Đối soát file phân công giáo viên thành công.',
       data,
@@ -108,12 +110,14 @@ export class AutomationController {
     summary: 'Thực thi tự động phân công giáo viên từ tệp Excel và lưu vào CSDL',
   })
   @ApiQuery({ name: 'classId', description: 'Mã lớp học cần phân công', required: true, type: Number })
+  @ApiQuery({ name: 'sheetName', description: 'Tên sheet cần áp dụng (bỏ trống để tự chọn, __ALL__ để gộp tất cả sheet hợp lệ)', required: false, type: String })
   async assignTeachersExcel(
     @UploadedFile() file: Express.Multer.File,
     @Query('classId', ParseIntPipe) classId: number,
     @CurrentUser('userId') executorId: number,
+    @Query('sheetName') sheetName?: string,
   ) {
-    const data = await this.automationService.assignTeachersFromExcel(file, classId, executorId);
+    const data = await this.automationService.assignTeachersFromExcel(file, classId, executorId, sheetName);
     return {
       message: 'Tự động phân công giáo viên theo Excel thành công.',
       data,

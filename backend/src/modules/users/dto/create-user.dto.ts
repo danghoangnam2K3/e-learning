@@ -44,4 +44,19 @@ export class CreateUserDto {
   @IsNotEmpty({ message: 'Mã vai trò không được để trống.' })
   @IsIn(['ADMIN', 'TEACHER', 'STUDENT'], { message: 'Vai trò chỉ được là ADMIN, TEACHER hoặc STUDENT.' })
   maVaiTro: string;
+
+  @ApiProperty({ example: '2000-01-18', required: false, description: 'Ngày sinh (YYYY-MM-DD)' })
+  @IsOptional()
+  @IsString()
+  ngaySinh?: string;
+
+  @ApiProperty({ example: 'Tân Đông, Đồng Tháp', required: false, description: 'Địa chỉ thường trú' })
+  @IsOptional()
+  @IsString()
+  diaChiThuongTru?: string;
+
+  @ApiProperty({ example: 'Nam', required: false, description: 'Giới tính (Nam / Nữ)' })
+  @IsOptional()
+  @IsString()
+  gioiTinh?: string;
 }

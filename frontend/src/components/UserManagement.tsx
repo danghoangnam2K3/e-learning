@@ -109,6 +109,9 @@ export const UserManagement: React.FC = () => {
     soCCCD: '',
     soDienThoai: '',
     email: '',
+    ngaySinh: '',
+    gioiTinh: '',
+    diaChiThuongTru: '',
     maVaiTro: 'TEACHER',
     trangThai: true,
   });
@@ -183,6 +186,9 @@ export const UserManagement: React.FC = () => {
       soCCCD: user.SoCCCD || '',
       soDienThoai: user.SoDienThoai || '',
       email: user.Email || '',
+      ngaySinh: user.NgaySinh ? String(user.NgaySinh).slice(0, 10) : '',
+      gioiTinh: user.GioiTinh || '',
+      diaChiThuongTru: user.DiaChiThuongTru || '',
       maVaiTro: user.MaVaiTro,
       trangThai: user.TrangThai,
     });
@@ -200,6 +206,9 @@ export const UserManagement: React.FC = () => {
           soCCCD: formData.soCCCD.trim() || undefined,
           soDienThoai: formData.soDienThoai.trim() || undefined,
           email: formData.email.trim() || undefined,
+          ngaySinh: formData.ngaySinh.trim(),
+          gioiTinh: formData.gioiTinh.trim(),
+          diaChiThuongTru: formData.diaChiThuongTru.trim(),
           maVaiTro: formData.maVaiTro,
           matKhau: formData.matKhau.trim() || undefined,
           trangThai: formData.trangThai,
@@ -217,6 +226,9 @@ export const UserManagement: React.FC = () => {
           soCCCD: formData.soCCCD.trim() || undefined,
           soDienThoai: formData.soDienThoai.trim() || undefined,
           email: formData.email.trim() || undefined,
+          ngaySinh: formData.ngaySinh.trim() || undefined,
+          gioiTinh: formData.gioiTinh.trim() || undefined,
+          diaChiThuongTru: formData.diaChiThuongTru.trim() || undefined,
           maVaiTro: formData.maVaiTro,
         });
         showAlert('Tạo mới tài khoản thành công!', 'success');
@@ -356,6 +368,9 @@ export const UserManagement: React.FC = () => {
                 soCCCD: '',
                 soDienThoai: '',
                 email: '',
+                ngaySinh: '',
+                gioiTinh: '',
+                diaChiThuongTru: '',
                 maVaiTro: 'TEACHER',
                 trangThai: true,
               });
@@ -964,6 +979,43 @@ export const UserManagement: React.FC = () => {
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="user@laixe.edu.vn"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs"
+                />
+              </div>
+
+              {/* Ngày sinh & Giới tính */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1">Ngày sinh</label>
+                  <input
+                    type="date"
+                    value={formData.ngaySinh}
+                    onChange={(e) => setFormData({ ...formData, ngaySinh: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-700 font-bold mb-1">Giới tính</label>
+                  <select
+                    value={formData.gioiTinh}
+                    onChange={(e) => setFormData({ ...formData, gioiTinh: e.target.value })}
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs cursor-pointer"
+                  >
+                    <option value="">-- Chưa chọn --</option>
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Địa chỉ thường trú */}
+              <div>
+                <label className="block text-slate-700 font-bold mb-1">Địa chỉ thường trú</label>
+                <input
+                  type="text"
+                  value={formData.diaChiThuongTru}
+                  onChange={(e) => setFormData({ ...formData, diaChiThuongTru: e.target.value })}
+                  placeholder="Ví dụ: Tân Đông, Đồng Tháp"
                   className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs"
                 />
               </div>

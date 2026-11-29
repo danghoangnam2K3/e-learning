@@ -317,9 +317,40 @@ export const StudentProfilePage: React.FC = () => {
               </p>
             </div>
 
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
+              <span className="text-slate-400 font-medium">Ngày sinh</span>
+              <p className="font-bold text-slate-800 text-sm font-mono">
+                {thongTinCaNhan.ngaySinh
+                  ? new Date(thongTinCaNhan.ngaySinh).toLocaleDateString('vi-VN')
+                  : 'Chưa cập nhật'}
+              </p>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
+              <span className="text-slate-400 font-medium">Giới tính</span>
+              <p className="font-bold text-slate-800 text-sm">
+                {thongTinCaNhan.gioiTinh || 'Chưa cập nhật'}
+              </p>
+            </div>
+
             <div className="sm:col-span-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
+              <span className="text-slate-400 font-medium">Địa chỉ thường trú</span>
+              <p className="font-bold text-slate-800 text-sm">
+                {thongTinCaNhan.diaChiThuongTru || 'Chưa cập nhật'}
+              </p>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
               <span className="text-slate-400 font-medium">Địa chỉ Email</span>
               <p className="font-bold text-slate-800 text-sm">{thongTinCaNhan.email}</p>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
+              <span className="text-slate-400 font-medium">Mã ĐK / Số hồ sơ (Báo cáo 1)</span>
+              <p className="font-bold text-slate-800 text-xs font-mono">
+                {thongTinCaNhan.maDangKy || '—'}
+                {thongTinCaNhan.soHoSo ? ` • HS: ${thongTinCaNhan.soHoSo}` : ''}
+              </p>
             </div>
           </div>
 

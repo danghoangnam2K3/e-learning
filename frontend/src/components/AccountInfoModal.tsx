@@ -191,6 +191,27 @@ export const AccountInfoModal: React.FC<AccountInfoModalProps> = ({
           <div className="flex items-center justify-between pt-2">
             <span className="text-slate-400 font-medium flex items-center gap-2">
               <Calendar className="w-3.5 h-3.5" />
+              Ngày sinh / Giới tính:
+            </span>
+            <span className="font-medium text-slate-800">
+              {user.ngaySinh ? new Date(user.ngaySinh).toLocaleDateString('vi-VN') : 'Chưa cập nhật'}
+              {user.gioiTinh ? ` (${user.gioiTinh})` : ''}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between pt-2 gap-4">
+            <span className="text-slate-400 font-medium shrink-0 flex items-center gap-2">
+              <User className="w-3.5 h-3.5" />
+              Địa chỉ thường trú:
+            </span>
+            <span className="font-medium text-slate-800 text-right truncate">
+              {user.diaChiThuongTru || 'Chưa cập nhật'}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between pt-2">
+            <span className="text-slate-400 font-medium flex items-center gap-2">
+              <Calendar className="w-3.5 h-3.5" />
               Trạng thái:
             </span>
             <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px]">

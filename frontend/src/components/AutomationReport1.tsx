@@ -406,6 +406,26 @@ export const AutomationReport1: React.FC<AutomationReport1Props> = ({
                     <span>Số học viên đã cấp tài khoản:</span>
                     <strong className="text-emerald-700">{result.chiTietKhoaHoc.soHocVien} học viên</strong>
                   </div>
+                  {result.chiTietKhoaHoc.soLuongGanGiaoVienTuDong > 0 && (
+                    <div className="flex justify-between">
+                      <span>Tự động gán giáo viên từ XML:</span>
+                      <strong className="text-blue-700">{result.chiTietKhoaHoc.soLuongGanGiaoVienTuDong} học viên</strong>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {Array.isArray(result.canhBaoGiaoVien) && result.canhBaoGiaoVien.length > 0 && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 space-y-1">
+                  <div className="font-bold flex items-center gap-1.5 text-amber-800">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>Cảnh báo phân công giáo viên trong XML:</span>
+                  </div>
+                  <ul className="list-disc pl-4 space-y-0.5 text-amber-800/90">
+                    {result.canhBaoGiaoVien.map((w: string, i: number) => (
+                      <li key={i}>{w}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
 

@@ -27,6 +27,7 @@ import {
 interface TeacherStatus {
   tenExcel: string;
   tonTaiTrongHeThong: boolean;
+  trangThai?: 'MATCHED' | 'NOT_FOUND' | 'AMBIGUOUS';
   thongTinGV: {
     MaNguoiDung: number;
     HoVaTen: string;
@@ -35,12 +36,15 @@ interface TeacherStatus {
 }
 
 interface AssignmentItem {
+  sheet?: string;
   rowNum: number;
   hoTenHocVienExcel: string;
+  ngaySinhExcel?: string | null;
   soCCCDExcel: string;
   soDienThoaiExcel: string;
   tenGiaoVienExcel: string;
   giaoVienHopLe: boolean;
+  trangThaiGiaoVien?: 'MATCHED' | 'NOT_FOUND' | 'AMBIGUOUS';
   thongTinGiaoVien: {
     maGiaoVien: number;
     hoVaTen: string;
@@ -51,18 +55,26 @@ interface AssignmentItem {
     maDangKy: number;
     hoVaTen: string;
     soCCCD: string;
+    ngaySinh?: string | null;
     tenGiaoVienHienTai: string;
   } | null;
   trangThaiKhopHocVien: boolean;
+  trangThaiDoiSoat?: 'MATCHED' | 'AMBIGUOUS' | 'NOT_FOUND';
+  phuongThucKhop?: 'CCCD' | 'NAME_DOB' | 'PHONE' | 'NAME' | null;
+  lyDoKhongKhop?: string | null;
 }
 
 interface PreviewResult {
   lopHoc: any;
+  sheetNames?: Array<{ name: string; rowCount: number }>;
+  selectedSheet?: string;
   tongSoPhanCongExcel: number;
   tongSoHocVienTrongLop: number;
   soHocVienKhop: number;
+  soHocVienTrungTen?: number;
   danhSachGiaoVienTrongFile: TeacherStatus[];
   giaoVienChuaCoTaiKhoan: string[];
+  giaoVienTrungTen?: string[];
   hopLe: boolean;
   thongBao: string;
   chiTietPhanCong: AssignmentItem[];
@@ -73,6 +85,7 @@ export const AutomationTeacherAssign: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [classes, setClasses] = useState<ClassItem[]>([]);
   const [selectedClassId, setSelectedClassId] = useState<number>(0);
+  const [selectedSheet, setSelectedSheet] = useState<string>('');
   const [file, setFile] = useState<File | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [loading, setLoading] = useState(false);
@@ -116,10 +129,10 @@ export const AutomationTeacherAssign: React.FC = () => {
     fetchClasses();
   }, []);
 
-  // Tự động phân tích file khi file hoặc lớp học thay đổi
+  // Tự động phân tích file khi lớp học thay đổi
   useEffect(() => {
     if (file && selectedClassId) {
-      handleAnalyzeFile(file, selectedClassId);
+      handleAnalyzeFile(file, selectedClassId, selectedSheet || undefined);
     }
   }, [selectedClassId]);
 
@@ -129,23 +142,27 @@ export const AutomationTeacherAssign: React.FC = () => {
   };
 
   // Gọi API phân tích và đối soát file Excel
-  const handleAnalyzeFile = async (uploadedFile: File, classId: number) => {
+  const handleAnalyzeFile = async (uploadedFile: File, classId: number, sheetName?: string) => {
     setPreviewLoading(true);
     setPreviewData(null);
     try {
-      const res: any = await api.previewTeacherAssign(classId, uploadedFile);
-      // api.request đã tự unwrap json.data, xử lý an toàn cho cả hai trường hợp
+      const res: any = await api.previewTeacherAssign(classId, uploadedFile, sheetName);
       const data: PreviewResult =
         res && res.hopLe !== undefined ? res : (res?.data ?? res);
 
       setPreviewData(data);
-      if (data && !data.hopLe && data.giaoVienChuaCoTaiKhoan && data.giaoVienChuaCoTaiKhoan.length > 0) {
+      if (data?.selectedSheet) {
+        setSelectedSheet(data.selectedSheet);
+      }
+      if (data && !data.hopLe) {
+        showAlert(data.thongBao || 'Có lỗi giáo viên chưa tồn tại hoặc trùng tên trong tệp Excel.', 'error');
+      } else if (data && (data.soHocVienTrungTen || 0) > 0) {
         showAlert(
-          `Không tìm thấy giáo viên phụ trách: ${data.giaoVienChuaCoTaiKhoan.map((t: string) => `"${t}"`).join(', ')}. Vui lòng tạo tài khoản giáo viên trước khi phân công!`,
+          data.thongBao || `Cảnh báo: phát hiện ${data.soHocVienTrungTen} dòng trùng tên (AMBIGUOUS) sẽ được bỏ qua.`,
           'error',
         );
       } else {
-        showAlert('Đã đối soát tệp Excel thành công! Toàn bộ giáo viên đều hợp lệ.', 'success');
+        showAlert(data?.thongBao || 'Đã đối soát tệp Excel thành công! Toàn bộ giáo viên đều hợp lệ.', 'success');
       }
     } catch (err: any) {
       showAlert(err.message || 'Lỗi đọc tệp Excel phân công.', 'error');
@@ -162,6 +179,7 @@ export const AutomationTeacherAssign: React.FC = () => {
       return;
     }
     setFile(selected);
+    setSelectedSheet('');
     if (selectedClassId) {
       handleAnalyzeFile(selected, selectedClassId);
     }
@@ -184,7 +202,7 @@ export const AutomationTeacherAssign: React.FC = () => {
 
     if (previewData && !previewData.hopLe) {
       showAlert(
-        `Không tìm thấy giáo viên phụ trách: ${previewData.giaoVienChuaCoTaiKhoan.map((t: string) => `"${t}"`).join(', ')}. Vui lòng tạo tài khoản giáo viên trước khi phân công!`,
+        previewData.thongBao || 'Vui lòng kiểm tra tài khoản giáo viên trước khi phân công!',
         'error',
       );
       return;
@@ -192,14 +210,14 @@ export const AutomationTeacherAssign: React.FC = () => {
 
     setLoading(true);
     try {
-      const res: any = await api.assignTeachersExcel(selectedClassId, file);
+      const res: any = await api.assignTeachersExcel(selectedClassId, file, selectedSheet || undefined);
       const data = res && res.thongBao !== undefined ? res : (res?.data ?? res);
       showAlert(
         data?.thongBao || 'Hệ thống đã tự động phân công học viên cho từng giáo viên theo đúng file Excel!',
         'success',
       );
       // Refresh lại preview sau khi lưu
-      handleAnalyzeFile(file, selectedClassId);
+      handleAnalyzeFile(file, selectedClassId, selectedSheet || undefined);
       fetchClasses();
     } catch (err: any) {
       showAlert(err.message || 'Lỗi xử lý file phân công Excel.', 'error');
@@ -456,6 +474,35 @@ export const AutomationTeacherAssign: React.FC = () => {
                 </div>
               </div>
 
+              {/* Bộ chọn Sheet (nếu file Excel có nhiều sheet hợp lệ) */}
+              {previewData?.sheetNames && previewData.sheetNames.length > 1 && (
+                <div className="pt-2 border-t border-slate-100">
+                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Chọn Sheet dữ liệu trong tệp Excel
+                  </label>
+                  <select
+                    value={selectedSheet || previewData.selectedSheet || ''}
+                    onChange={(e) => {
+                      const nextSheet = e.target.value;
+                      setSelectedSheet(nextSheet);
+                      if (file && selectedClassId) {
+                        handleAnalyzeFile(file, selectedClassId, nextSheet);
+                      }
+                    }}
+                    className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-400 cursor-pointer"
+                  >
+                    {previewData.sheetNames.map((sh) => (
+                      <option key={sh.name} value={sh.name}>
+                        Sheet: {sh.name} ({sh.rowCount} dòng)
+                      </option>
+                    ))}
+                    <option value="__ALL__">
+                      Gộp tất cả các sheet hợp lệ ({previewData.sheetNames.reduce((acc, s) => acc + s.rowCount, 0)} dòng)
+                    </option>
+                  </select>
+                </div>
+              )}
+
               {/* Danh sách giáo viên trong file Excel & trạng thái kiểm tra */}
               {previewData && (
                 <div className="space-y-2.5 pt-2 border-t border-slate-100">
@@ -550,10 +597,15 @@ export const AutomationTeacherAssign: React.FC = () => {
               </div>
 
               {previewData && (
-                <div className="flex items-center gap-2 text-xs">
+                <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className="px-2.5 py-1 rounded-lg bg-slate-100 font-bold text-slate-700">
                     {previewData.soHocVienKhop} / {previewData.tongSoHocVienTrongLop} khớp
                   </span>
+                  {(previewData.soHocVienTrungTen || 0) > 0 && (
+                    <span className="px-2.5 py-1 rounded-lg bg-amber-100 font-bold text-amber-900 flex items-center gap-1">
+                      <AlertTriangle className="w-3.5 h-3.5" /> {previewData.soHocVienTrungTen} trùng tên (AMBIGUOUS)
+                    </span>
+                  )}
                   {previewData.hopLe ? (
                     <span className="px-2.5 py-1 rounded-lg bg-emerald-100 font-bold text-emerald-800 flex items-center gap-1">
                       <ShieldCheck className="w-3.5 h-3.5" /> Hợp lệ
@@ -630,11 +682,15 @@ export const AutomationTeacherAssign: React.FC = () => {
                           {idx + 1}
                         </div>
                         <div>
-                          <div className="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                          <div className="font-bold text-slate-900 text-sm flex flex-wrap items-center gap-1.5">
                             <span>{item.hoTenHocVienExcel}</span>
-                            {item.trangThaiKhopHocVien ? (
-                              <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">
-                                Khớp lớp
+                            {item.trangThaiDoiSoat === 'AMBIGUOUS' ? (
+                              <span className="text-[10px] font-bold text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded">
+                                Trùng tên (AMBIGUOUS)
+                              </span>
+                            ) : item.trangThaiKhopHocVien ? (
+                              <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                                Khớp {item.phuongThucKhop === 'CCCD' ? 'CCCD' : item.phuongThucKhop === 'NAME_DOB' ? 'Tên+NS' : item.phuongThucKhop === 'PHONE' ? 'SĐT' : 'Tên'}
                               </span>
                             ) : (
                               <span className="text-[10px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">
@@ -642,8 +698,14 @@ export const AutomationTeacherAssign: React.FC = () => {
                               </span>
                             )}
                           </div>
-                          <div className="text-[11px] text-slate-500 flex items-center gap-2 mt-0.5 font-mono">
+                          <div className="text-[11px] text-slate-500 flex flex-wrap items-center gap-2 mt-0.5 font-mono">
                             <span>CCCD: {item.soCCCDExcel || '—'}</span>
+                            {item.ngaySinhExcel && (
+                              <>
+                                <span>•</span>
+                                <span>NS: {new Date(item.ngaySinhExcel).toLocaleDateString('vi-VN')}</span>
+                              </>
+                            )}
                             {item.soDienThoaiExcel && (
                               <>
                                 <span>•</span>
@@ -651,6 +713,11 @@ export const AutomationTeacherAssign: React.FC = () => {
                               </>
                             )}
                           </div>
+                          {item.lyDoKhongKhop && !item.trangThaiKhopHocVien && (
+                            <div className="text-[10px] text-rose-600 font-medium mt-0.5">
+                              {item.lyDoKhongKhop}
+                            </div>
+                          )}
                         </div>
                       </div>
 

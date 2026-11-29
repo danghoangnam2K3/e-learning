@@ -9,6 +9,11 @@ export interface AuthUser {
   soCCCD?: string;
   email?: string;
   soDienThoai?: string;
+  ngaySinh?: string | null;
+  diaChiThuongTru?: string | null;
+  gioiTinh?: string | null;
+  maDangKy?: string | null;
+  soHoSo?: string | null;
   trangThai?: boolean;
   avatarUrl?: string;
 }
@@ -20,6 +25,11 @@ export interface UserItem {
   SoCCCD?: string;
   SoDienThoai?: string;
   Email?: string;
+  NgaySinh?: string | null;
+  DiaChiThuongTru?: string | null;
+  GioiTinh?: string | null;
+  MaDangKy?: string | null;
+  SoHoSo?: string | null;
   AvatarUrl?: string;
   MaVaiTro: RoleType;
   TenVaiTro: string;
@@ -292,6 +302,11 @@ export interface StudentProfileResponse {
     soCCCD: string;
     soDienThoai: string;
     email: string;
+    ngaySinh?: string | null;
+    diaChiThuongTru?: string | null;
+    gioiTinh?: string | null;
+    maDangKy?: string | null;
+    soHoSo?: string | null;
     avatarUrl?: string | null;
     ngayTao: string;
     trangThai: boolean;

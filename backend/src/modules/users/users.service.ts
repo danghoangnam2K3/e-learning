@@ -67,24 +67,6 @@ export class UsersService {
     // Loại bỏ trường TongSoBanGhi khỏi từng dòng trả về cho gọn gàng
     danhSach = danhSach.map(({ TongSoBanGhi, ...rest }) => rest);
 
-    // Bổ sung AvatarUrl nếu sp chưa trả về
-    if (danhSach.length > 0 && danhSach[0].AvatarUrl === undefined) {
-      const userIds = danhSach.map((u: any) => u.MaNguoiDung).filter(Boolean);
-      if (userIds.length > 0) {
-        try {
-          const avatars = await this.dataSource.query(
-            `SELECT MaNguoiDung, AvatarUrl FROM dbo.NguoiDung WHERE MaNguoiDung IN (${userIds.join(',')})`,
-          );
-          const map = new Map(avatars.map((a: any) => [a.MaNguoiDung, a.AvatarUrl]));
-          danhSach.forEach((u: any) => {
-            u.AvatarUrl = map.get(u.MaNguoiDung) || null;
-          });
-        } catch {
-          // ignore
-        }
-      }
-    }
-
     return {
       danhSach,
       phanTrang,
@@ -104,7 +86,10 @@ export class UsersService {
         @SoDienThoai = @4, 
         @Email = @5, 
         @MaVaiTro = @6, 
-        @NguoiThucHien = @7`,
+        @NguoiThucHien = @7,
+        @NgaySinh = @8,
+        @DiaChiThuongTru = @9,
+        @GioiTinh = @10`,
       [
         dto.tenDangNhap.trim(),
         matKhauHash,
@@ -114,6 +99,9 @@ export class UsersService {
         dto.email ? dto.email.trim() : null,
         dto.maVaiTro,
         executorId,
+        dto.ngaySinh ? dto.ngaySinh.trim() : null,
+        dto.diaChiThuongTru ? dto.diaChiThuongTru.trim() : null,
+        dto.gioiTinh ? dto.gioiTinh.trim() : null,
       ],
     );
 
@@ -155,7 +143,11 @@ export class UsersService {
       matKhauHash = await bcrypt.hash(dto.matKhau.trim(), 10);
     }
 
-    // 4. Cập nhật trực tiếp
+    // 4. Cập nhật trực tiếp (bảo toàn trường nếu không truyền)
+    const hasNgaySinh = dto.ngaySinh !== undefined;
+    const hasDiaChi = dto.diaChiThuongTru !== undefined;
+    const hasGioiTinh = dto.gioiTinh !== undefined;
+
     await this.dataSource.query(
       `UPDATE dbo.NguoiDung
        SET HoVaTen = @0,
@@ -166,8 +158,11 @@ export class UsersService {
            MaVaiTro = ISNULL(@5, MaVaiTro),
            MatKhauHash = CASE WHEN @6 IS NOT NULL THEN @6 ELSE MatKhauHash END,
            TrangThai = CASE WHEN @7 IS NOT NULL THEN @7 ELSE TrangThai END,
+           NgaySinh = CASE WHEN @8 = 1 THEN TRY_CAST(@9 AS DATE) ELSE NgaySinh END,
+           DiaChiThuongTru = CASE WHEN @10 = 1 THEN NULLIF(@11, N'') ELSE DiaChiThuongTru END,
+           GioiTinh = CASE WHEN @12 = 1 THEN NULLIF(@13, N'') ELSE GioiTinh END,
            NgayCapNhat = GETDATE()
-       WHERE MaNguoiDung = @8 AND DaXoa = 0`,
+       WHERE MaNguoiDung = @14 AND DaXoa = 0`,
       [
         dto.hoVaTen.trim(),
         newUsername,
@@ -177,6 +172,12 @@ export class UsersService {
         dto.maVaiTro || null,
         matKhauHash,
         dto.trangThai !== undefined ? (dto.trangThai ? 1 : 0) : null,
+        hasNgaySinh ? 1 : 0,
+        hasNgaySinh && dto.ngaySinh ? dto.ngaySinh.trim() : null,
+        hasDiaChi ? 1 : 0,
+        hasDiaChi && dto.diaChiThuongTru ? dto.diaChiThuongTru.trim() : null,
+        hasGioiTinh ? 1 : 0,
+        hasGioiTinh && dto.gioiTinh ? dto.gioiTinh.trim() : null,
         id,
       ],
     );

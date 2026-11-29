@@ -155,10 +155,24 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 mt-1">
                 <span>CCCD: <strong className="text-slate-700 font-mono">{tongQuan?.SoCCCD || '—'}</strong></span>
                 <span>ĐT: <strong className="text-slate-700 font-mono">{tongQuan?.SoDienThoai || '—'}</strong></span>
+                {tongQuan?.NgaySinh && tongQuan.NgaySinh !== 'Chưa cập nhật' && (
+                  <span>NS: <strong className="text-slate-700 font-mono">{tongQuan.NgaySinh}</strong></span>
+                )}
+                {tongQuan?.GioiTinh && (
+                  <span>GT: <strong className="text-slate-700">{tongQuan.GioiTinh}</strong></span>
+                )}
                 {tongQuan?.TenLopHoc && (
                   <span>Lớp: <strong className="text-amber-700 font-semibold">{tongQuan.TenLopHoc}</strong></span>
                 )}
               </div>
+              {tongQuan?.DiaChiThuongTru && (
+                <div className="text-[11px] text-slate-500 mt-0.5">
+                  Đ/C: <strong className="text-slate-700 font-medium">{tongQuan.DiaChiThuongTru}</strong>
+                  {tongQuan?.MaDangKy ? (
+                    <span className="ml-2 text-slate-400">• Mã ĐK: <span className="font-mono text-slate-600">{tongQuan.MaDangKy}</span></span>
+                  ) : null}
+                </div>
+              )}
             </div>
           </div>
 

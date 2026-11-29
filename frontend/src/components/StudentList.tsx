@@ -55,6 +55,9 @@ export const StudentList: React.FC = () => {
     soCCCD: '',
     soDienThoai: '',
     email: '',
+    ngaySinh: '',
+    gioiTinh: '',
+    diaChiThuongTru: '',
   });
 
   // Modal chỉnh sửa học viên (theo đúng quyền admin trong skill_admin.md)
@@ -65,6 +68,9 @@ export const StudentList: React.FC = () => {
     soCCCD: '',
     soDienThoai: '',
     email: '',
+    ngaySinh: '',
+    gioiTinh: '',
+    diaChiThuongTru: '',
     matKhau: '',
     trangThai: true,
   });
@@ -137,6 +143,9 @@ export const StudentList: React.FC = () => {
     try {
       await api.createUser({
         ...formData,
+        ngaySinh: formData.ngaySinh || undefined,
+        gioiTinh: formData.gioiTinh || undefined,
+        diaChiThuongTru: formData.diaChiThuongTru || undefined,
         maVaiTro: 'STUDENT',
       });
       setIsAddModalOpen(false);
@@ -147,6 +156,9 @@ export const StudentList: React.FC = () => {
         soCCCD: '',
         soDienThoai: '',
         email: '',
+        ngaySinh: '',
+        gioiTinh: '',
+        diaChiThuongTru: '',
       });
       fetchStudents(1);
       alert('Đã thêm học viên mới thành công!');
@@ -157,7 +169,7 @@ export const StudentList: React.FC = () => {
     }
   };
 
-  // Mở modal sửa thông tin học viên (Admin có quyền sửa: Họ tên, Tên đăng nhập, CCCD, SĐT, Email, Mật khẩu, Trạng thái)
+  // Mở modal sửa thông tin học viên (Admin có quyền sửa: Họ tên, Tên đăng nhập, CCCD, SĐT, Email, Ngày sinh, Giới tính, Địa chỉ, Mật khẩu, Trạng thái)
   const handleOpenEdit = (student: UserItem) => {
     setEditingStudent(student);
     setEditFormData({
@@ -166,6 +178,9 @@ export const StudentList: React.FC = () => {
       soCCCD: student.SoCCCD || '',
       soDienThoai: student.SoDienThoai || '',
       email: student.Email || '',
+      ngaySinh: student.NgaySinh ? String(student.NgaySinh).slice(0, 10) : '',
+      gioiTinh: student.GioiTinh || '',
+      diaChiThuongTru: student.DiaChiThuongTru || '',
       matKhau: '',
       trangThai: student.TrangThai,
     });
@@ -183,6 +198,9 @@ export const StudentList: React.FC = () => {
         soCCCD: editFormData.soCCCD || undefined,
         soDienThoai: editFormData.soDienThoai || undefined,
         email: editFormData.email || undefined,
+        ngaySinh: editFormData.ngaySinh.trim(),
+        gioiTinh: editFormData.gioiTinh.trim(),
+        diaChiThuongTru: editFormData.diaChiThuongTru.trim(),
         matKhau: editFormData.matKhau.trim() ? editFormData.matKhau.trim() : undefined,
         trangThai: editFormData.trangThai,
         maVaiTro: 'STUDENT',
@@ -615,6 +633,47 @@ export const StudentList: React.FC = () => {
                 </div>
               </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1 uppercase tracking-wider">
+                    Ngày sinh
+                  </label>
+                  <input
+                    type="date"
+                    value={formData.ngaySinh}
+                    onChange={(e) => setFormData({ ...formData, ngaySinh: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1 uppercase tracking-wider">
+                    Giới tính
+                  </label>
+                  <select
+                    value={formData.gioiTinh}
+                    onChange={(e) => setFormData({ ...formData, gioiTinh: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                  >
+                    <option value="">-- Chọn --</option>
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1 uppercase tracking-wider">
+                  Địa chỉ thường trú
+                </label>
+                <input
+                  type="text"
+                  placeholder="Tân Đông, Đồng Tháp"
+                  value={formData.diaChiThuongTru}
+                  onChange={(e) => setFormData({ ...formData, diaChiThuongTru: e.target.value })}
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                />
+              </div>
+
               <div className="pt-4 border-t border-slate-100 flex items-center justify-end gap-2.5">
                 <button
                   type="button"
@@ -742,6 +801,48 @@ export const StudentList: React.FC = () => {
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
                   />
                 </div>
+              </div>
+
+              {/* Ngày sinh, Giới tính & Địa chỉ */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1 uppercase tracking-wider">
+                    Ngày sinh
+                  </label>
+                  <input
+                    type="date"
+                    value={editFormData.ngaySinh}
+                    onChange={(e) => setEditFormData({ ...editFormData, ngaySinh: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1 uppercase tracking-wider">
+                    Giới tính
+                  </label>
+                  <select
+                    value={editFormData.gioiTinh}
+                    onChange={(e) => setEditFormData({ ...editFormData, gioiTinh: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                  >
+                    <option value="">-- Chưa chọn --</option>
+                    <option value="Nam">Nam</option>
+                    <option value="Nữ">Nữ</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1 uppercase tracking-wider">
+                  Địa chỉ thường trú
+                </label>
+                <input
+                  type="text"
+                  value={editFormData.diaChiThuongTru}
+                  onChange={(e) => setEditFormData({ ...editFormData, diaChiThuongTru: e.target.value })}
+                  placeholder="Ví dụ: Tân Đông, Đồng Tháp"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                />
               </div>
 
               {/* Trạng thái học tập */}

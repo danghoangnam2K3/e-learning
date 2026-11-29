@@ -50,4 +50,19 @@ export class UpdateUserDto {
   @IsOptional()
   @IsBoolean()
   trangThai?: boolean;
+
+  @ApiPropertyOptional({ example: '2000-01-18', description: 'Ngày sinh (YYYY-MM-DD)' })
+  @IsOptional()
+  @IsString()
+  ngaySinh?: string;
+
+  @ApiPropertyOptional({ example: 'Tân Đông, Đồng Tháp', description: 'Địa chỉ thường trú' })
+  @IsOptional()
+  @IsString()
+  diaChiThuongTru?: string;
+
+  @ApiPropertyOptional({ example: 'Nam', description: 'Giới tính (Nam / Nữ)' })
+  @IsOptional()
+  @IsString()
+  gioiTinh?: string;
 }

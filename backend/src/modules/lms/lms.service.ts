@@ -375,7 +375,9 @@ export class LmsService {
   // 6. Lấy hồ sơ cá nhân của học viên (Read-Only)
   async getStudentProfile(studentId: number) {
     const userRows = await this.dataSource.query(
-      `SELECT MaNguoiDung, HoVaTen, TenDangNhap, SoCCCD, SoDienThoai, Email, AvatarUrl, NgayTao, TrangThai
+      `SELECT MaNguoiDung, HoVaTen, TenDangNhap, SoCCCD, SoDienThoai, Email,
+              CONVERT(VARCHAR(10), NgaySinh, 23) AS NgaySinh, DiaChiThuongTru, GioiTinh, MaDangKy, SoHoSo,
+              AvatarUrl, NgayTao, TrangThai
        FROM dbo.NguoiDung 
        WHERE MaNguoiDung = @0 AND DaXoa = 0`,
       [studentId],
@@ -397,8 +399,8 @@ export class LmsService {
          l.NgayBeGiang,
          hl.NgayGhiDanh,
          hl.TrangThaiHocTap,
-         COALESCE(gvLop.HoVaTen, gvHocVien.HoVaTen, N'Chưa phân công') AS TenGiaoVien,
-         COALESCE(gvLop.SoDienThoai, gvHocVien.SoDienThoai, '') AS SoDienThoaiGiaoVien
+         COALESCE(gvHocVien.HoVaTen, gvLop.HoVaTen, N'Chưa phân công') AS TenGiaoVien,
+         COALESCE(gvHocVien.SoDienThoai, gvLop.SoDienThoai, '') AS SoDienThoaiGiaoVien
        FROM dbo.HocVienLopHoc hl
        INNER JOIN dbo.LopHoc l ON hl.MaLopHoc = l.MaLopHoc AND l.DaXoa = 0
        INNER JOIN dbo.KhoaHoc k ON l.MaKhoaHoc = k.MaKhoaHoc AND k.DaXoa = 0
@@ -416,6 +418,11 @@ export class LmsService {
         soCCCD: user.SoCCCD || 'Chưa cập nhật',
         soDienThoai: user.SoDienThoai || 'Chưa cập nhật',
         email: user.Email || 'Chưa cập nhật',
+        ngaySinh: user.NgaySinh || null,
+        diaChiThuongTru: user.DiaChiThuongTru || null,
+        gioiTinh: user.GioiTinh || null,
+        maDangKy: user.MaDangKy || null,
+        soHoSo: user.SoHoSo || null,
         avatarUrl: user.AvatarUrl || null,
         ngayTao: user.NgayTao,
         trangThai: user.TrangThai,

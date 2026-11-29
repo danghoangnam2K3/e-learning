@@ -130,6 +130,11 @@ class ApiService {
       soCCCD: raw.soCCCD || raw.SoCCCD,
       soDienThoai: raw.soDienThoai || raw.SoDienThoai,
       email: raw.email || raw.Email,
+      ngaySinh: raw.ngaySinh || raw.NgaySinh || null,
+      diaChiThuongTru: raw.diaChiThuongTru || raw.DiaChiThuongTru || null,
+      gioiTinh: raw.gioiTinh || raw.GioiTinh || null,
+      maDangKy: raw.maDangKy || raw.MaDangKy || null,
+      soHoSo: raw.soHoSo || raw.SoHoSo || null,
       avatarUrl: raw.avatarUrl || raw.AvatarUrl || undefined,
       trangThai: raw.trangThai !== undefined ? raw.trangThai : raw.TrangThai,
     };
@@ -169,6 +174,9 @@ class ApiService {
     soDienThoai?: string;
     email?: string;
     maVaiTro: string;
+    ngaySinh?: string;
+    diaChiThuongTru?: string;
+    gioiTinh?: string;
   }) {
     return this.request('/users', {
       method: 'POST',
@@ -185,6 +193,9 @@ class ApiService {
     tenDangNhap?: string;
     matKhau?: string;
     trangThai?: boolean;
+    ngaySinh?: string;
+    diaChiThuongTru?: string;
+    gioiTinh?: string;
   }) {
     return this.request(`/users/${id}`, {
       method: 'PUT',
@@ -456,19 +467,23 @@ class ApiService {
     });
   }
 
-  async previewTeacherAssign(classId: number, file: File) {
+  async previewTeacherAssign(classId: number, file: File, sheetName?: string) {
     const formData = new FormData();
     formData.append('file', file);
-    return this.request<any>(`/automation/preview-teacher-assign?classId=${classId}`, {
+    const params = new URLSearchParams({ classId: String(classId) });
+    if (sheetName) params.append('sheetName', sheetName);
+    return this.request<any>(`/automation/preview-teacher-assign?${params.toString()}`, {
       method: 'POST',
       body: formData,
     });
   }
 
-  async assignTeachersExcel(classId: number, file: File) {
+  async assignTeachersExcel(classId: number, file: File, sheetName?: string) {
     const formData = new FormData();
     formData.append('file', file);
-    const res = await this.request<any>(`/automation/assign-teachers-excel?classId=${classId}`, {
+    const params = new URLSearchParams({ classId: String(classId) });
+    if (sheetName) params.append('sheetName', sheetName);
+    const res = await this.request<any>(`/automation/assign-teachers-excel?${params.toString()}`, {
       method: 'POST',
       body: formData,
     });
