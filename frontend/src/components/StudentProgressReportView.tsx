@@ -1,6 +1,7 @@
 import { PaginationFooter } from './common/PaginationFooter';
 import { SortableHeader } from './common/SortableHeader';
 import { useClientPagination } from '../hooks/useClientPagination';
+import { useDebounce } from '../hooks/useDebounce';
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
 import { UserItem } from '../types';
@@ -23,11 +24,18 @@ import {
   UserCheck,
   Phone,
   RefreshCw,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 
 export const StudentProgressReportView: React.FC = () => {
   const [students, setStudents] = useState<UserItem[]>([]);
+  const [loadingStudents, setLoadingStudents] = useState(false);
+  const [studentPage, setStudentPage] = useState(1);
+  const [studentTotal, setStudentTotal] = useState(0);
+  const [studentTotalPages, setStudentTotalPages] = useState(1);
   const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
+  const [selectedStudentSnapshot, setSelectedStudentSnapshot] = useState<UserItem | null>(null);
   const [reportData, setReportData] = useState<{
     tongQuanHocVien: any;
     chiTietBaiGiang: any[];
@@ -36,18 +44,46 @@ export const StudentProgressReportView: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [exportingDocx, setExportingDocx] = useState(false);
   const [studentSearch, setStudentSearch] = useState('');
+  const debouncedStudentSearch = useDebounce(studentSearch, 350);
   const [activeTab, setActiveTab] = useState<'tongQuanMon' | 'chiTietBai'>('tongQuanMon');
 
-  // Tải danh sách học viên
+  // Reset trang về 1 khi đổi từ khóa tìm kiếm
   useEffect(() => {
-    api.getUsers({ maVaiTro: 'STUDENT', soBanGhiMoiTrang: 100 }).then((res) => {
-      const list = res.danhSach || [];
-      setStudents(list);
-      if (list.length > 0 && !selectedStudentId) {
-        setSelectedStudentId(list[0].MaNguoiDung);
-      }
-    });
-  }, []);
+    setStudentPage(1);
+  }, [debouncedStudentSearch]);
+
+  // Tải danh sách học viên phân trang & tìm kiếm phía server (không giới hạn cứng 100 HV)
+  useEffect(() => {
+    let cancelled = false;
+    setLoadingStudents(true);
+    api
+      .getUsers({
+        maVaiTro: 'STUDENT',
+        tuKhoa: debouncedStudentSearch.trim() || undefined,
+        trangHienTai: studentPage,
+        soBanGhiMoiTrang: 20,
+      })
+      .then((res) => {
+        if (cancelled) return;
+        const list = res.danhSach || [];
+        setStudents(list);
+        setStudentTotal(res.phanTrang?.tongSoBanGhi ?? list.length);
+        setStudentTotalPages(Math.max(1, res.phanTrang?.tongSoTrang ?? 1));
+        if (list.length > 0 && !selectedStudentId) {
+          setSelectedStudentId(list[0].MaNguoiDung);
+          setSelectedStudentSnapshot(list[0]);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) console.error('Lỗi tải danh sách học viên:', err);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingStudents(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [debouncedStudentSearch, studentPage]);
 
   // Tải báo cáo chi tiết khi đổi học viên
   const fetchStudentReport = async (studentId: number) => {
@@ -68,14 +104,8 @@ export const StudentProgressReportView: React.FC = () => {
     }
   }, [selectedStudentId]);
 
-  const selectedStudent = students.find((s) => s.MaNguoiDung === selectedStudentId);
-
-  const filteredStudents = students.filter(
-    (s) =>
-      s.HoVaTen.toLowerCase().includes(studentSearch.toLowerCase()) ||
-      (s.SoCCCD && s.SoCCCD.includes(studentSearch)) ||
-      s.TenDangNhap.toLowerCase().includes(studentSearch.toLowerCase())
-  );
+  const selectedStudent =
+    students.find((s) => s.MaNguoiDung === selectedStudentId) || selectedStudentSnapshot;
 
   const tongQuan = reportData?.tongQuanHocVien;
   const chiTiet = reportData?.chiTietBaiGiang || [];
@@ -195,38 +225,74 @@ export const StudentProgressReportView: React.FC = () => {
             />
           </div>
 
-          <div className="max-h-[600px] overflow-y-auto space-y-1.5 pr-1 divide-y divide-slate-100">
-            {filteredStudents.map((s) => (
-              <div
-                key={s.MaNguoiDung}
-                onClick={() => setSelectedStudentId(s.MaNguoiDung)}
-                className={`p-3 rounded-xl cursor-pointer transition-all flex items-center gap-3 ${
-                  selectedStudentId === s.MaNguoiDung
-                    ? 'bg-amber-400 text-slate-950 font-bold shadow-md shadow-amber-400/20'
-                    : 'hover:bg-slate-50 text-slate-700'
-                }`}
-              >
+          <div className="max-h-[540px] overflow-y-auto space-y-1.5 pr-1 divide-y divide-slate-100">
+            {loadingStudents ? (
+              <div className="py-8 text-center text-xs text-slate-400">Đang tìm kiếm học viên...</div>
+            ) : students.length === 0 ? (
+              <div className="py-8 text-center text-xs text-slate-400">Không tìm thấy học viên phù hợp.</div>
+            ) : (
+              students.map((s) => (
                 <div
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
+                  key={s.MaNguoiDung}
+                  onClick={() => {
+                    setSelectedStudentId(s.MaNguoiDung);
+                    setSelectedStudentSnapshot(s);
+                  }}
+                  className={`p-3 rounded-xl cursor-pointer transition-all flex items-center gap-3 ${
                     selectedStudentId === s.MaNguoiDung
-                      ? 'bg-slate-950 text-amber-400'
-                      : 'bg-amber-100 text-amber-700'
+                      ? 'bg-amber-400 text-slate-950 font-bold shadow-md shadow-amber-400/20'
+                      : 'hover:bg-slate-50 text-slate-700'
                   }`}
                 >
-                  {s.HoVaTen ? s.HoVaTen.charAt(0).toUpperCase() : 'H'}
-                </div>
-                <div className="overflow-hidden">
-                  <div className="text-xs truncate">{s.HoVaTen}</div>
                   <div
-                    className={`text-[10px] font-mono truncate ${
-                      selectedStudentId === s.MaNguoiDung ? 'text-slate-800' : 'text-slate-400'
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
+                      selectedStudentId === s.MaNguoiDung
+                        ? 'bg-slate-950 text-amber-400'
+                        : 'bg-amber-100 text-amber-700'
                     }`}
                   >
-                    CCCD: {s.SoCCCD || 'Chưa có'}
+                    {s.HoVaTen ? s.HoVaTen.charAt(0).toUpperCase() : 'H'}
+                  </div>
+                  <div className="overflow-hidden">
+                    <div className="text-xs truncate">{s.HoVaTen}</div>
+                    <div
+                      className={`text-[10px] font-mono truncate ${
+                        selectedStudentId === s.MaNguoiDung ? 'text-slate-800' : 'text-slate-400'
+                      }`}
+                    >
+                      CCCD: {s.SoCCCD || 'Chưa có'}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
+          </div>
+
+          {/* Phân trang server-side cho danh sách học viên */}
+          <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span>
+              Trang <strong className="text-slate-800">{studentPage}/{studentTotalPages}</strong> • {studentTotal} HV
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                disabled={studentPage <= 1 || loadingStudents}
+                onClick={() => setStudentPage((p) => Math.max(1, p - 1))}
+                className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                title="Trang trước"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                disabled={studentPage >= studentTotalPages || loadingStudents}
+                onClick={() => setStudentPage((p) => Math.min(studentTotalPages, p + 1))}
+                className="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+                title="Trang sau"
+              >
+                <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
         </div>
 

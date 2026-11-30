@@ -32,6 +32,9 @@ export const StudentStudyWorkspacePage: React.FC = () => {
 
   // Video & Heartbeat states
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isTabActive, setIsTabActive] = useState<boolean>(
+    typeof document !== 'undefined' ? document.visibilityState === 'visible' : true
+  );
   const [studySeconds, setStudySeconds] = useState(0);
   const [chapterExtraSeconds, setChapterExtraSeconds] = useState(0);
   const [isCompleted, setIsCompleted] = useState(false);
@@ -41,6 +44,8 @@ export const StudentStudyWorkspacePage: React.FC = () => {
 
   const heartbeatTimerRef = useRef<any>(null);
   const localTimerRef = useRef<any>(null);
+  const pendingSecondsRef = useRef<number>(0);
+  const videoElRef = useRef<HTMLVideoElement | null>(null);
 
   // Load Curriculum
   const loadCurriculum = async () => {
@@ -82,23 +87,62 @@ export const StudentStudyWorkspacePage: React.FC = () => {
     (c) => c.maChuong === currentLesson?.maChuong
   );
 
-  // Reset lesson state when lesson changes
+  // Kiểm tra loại media của bài giảng hiện tại
+  const currentEmbedUrl = currentLesson?.duongDanVideo?.trim()
+    ? formatVideoEmbedUrl(currentLesson.duongDanVideo)
+    : '';
+  const isDirectHtml5Video = Boolean(currentEmbedUrl && currentEmbedUrl.match(/\.(mp4|webm|ogg)($|\?)/i));
+  const isIframeVideo = Boolean(currentEmbedUrl && !isDirectHtml5Video);
+
+  // Chống gian lận chuyển tab / mất tiêu điểm: tự động dừng đếm giờ khi rời tab hoặc ẩn cửa sổ
+  useEffect(() => {
+    const handleVisibilityChange = () => {
+      const visible = document.visibilityState === 'visible';
+      setIsTabActive(visible);
+      if (!visible && videoElRef.current && !videoElRef.current.paused) {
+        videoElRef.current.pause();
+      }
+    };
+    const handleBlur = () => {
+      // Nếu học viên click vào iframe video (YouTube/Drive), activeElement là IFRAME -> không xem là rời trang
+      if (document.activeElement?.tagName === 'IFRAME') return;
+      setIsTabActive(false);
+    };
+    const handleFocus = () => {
+      setIsTabActive(document.visibilityState === 'visible');
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('blur', handleBlur);
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('blur', handleBlur);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, []);
+
+  // Reset lesson state when lesson changes (KHÔNG tự bật đếm giờ nếu video HTML5 chưa được phát)
   useEffect(() => {
     if (currentLesson) {
       setStudySeconds(currentLesson.thoiGianHocGiay || 0);
       setChapterExtraSeconds(0);
+      pendingSecondsRef.current = 0;
       setIsCompleted(currentLesson.daHoanThanh || false);
       setIsChapterPassed(!!currentChapter?.daDatChuong);
-      setIsPlaying(true); // Tự động bắt đầu học khi mở bài
+      setIsPlaying(!isDirectHtml5Video && !isIframeVideo);
     }
-  }, [lessonId, currentLesson?.maBaiGiang]);
+  }, [lessonId, currentLesson?.maBaiGiang, isDirectHtml5Video, isIframeVideo]);
 
-  // Local second ticker
+  const isEffectivelyCounting = isPlaying && isTabActive;
+
+  // Local second ticker (chỉ chạy khi đang học VÀ tab đang hiển thị)
   useEffect(() => {
-    if (isPlaying) {
+    if (isEffectivelyCounting) {
       localTimerRef.current = setInterval(() => {
         setStudySeconds((prev) => prev + 1);
         setChapterExtraSeconds((prev) => prev + 1);
+        pendingSecondsRef.current += 1;
       }, 1000);
     } else {
       if (localTimerRef.current) clearInterval(localTimerRef.current);
@@ -107,16 +151,20 @@ export const StudentStudyWorkspacePage: React.FC = () => {
     return () => {
       if (localTimerRef.current) clearInterval(localTimerRef.current);
     };
-  }, [isPlaying]);
+  }, [isEffectivelyCounting]);
 
-  // 5-Second Heartbeat to Backend (Strict Business Logic Separation)
+  // 15-Second Heartbeat to Backend (giảm 3x tải CSDL, chỉ gửi số giây thực tế tích lũy khi tab active)
   useEffect(() => {
-    if (!isPlaying || !currentLesson) return;
+    if (!isEffectivelyCounting || !currentLesson) return;
 
     heartbeatTimerRef.current = setInterval(async () => {
+      const toSend = Math.min(Math.max(pendingSecondsRef.current, 0), 30);
+      if (toSend <= 0) return;
+
       try {
         setIsHeartbeatSyncing(true);
-        const res: any = await api.heartbeatProgress(currentLesson.maBaiGiang, 5);
+        const res: any = await api.heartbeatProgress(currentLesson.maBaiGiang, toSend);
+        pendingSecondsRef.current = Math.max(0, pendingSecondsRef.current - toSend);
         const payload = res?.data || res;
         if (payload) {
           if (payload.DaHoanThanh === 1 || payload.DaHoanThanh === true || payload.daHoanThanh) {
@@ -125,7 +173,8 @@ export const StudentStudyWorkspacePage: React.FC = () => {
           if (payload.ChuongDaDat === 1 || payload.ChuongDaDat === true) {
             setIsChapterPassed(true);
           }
-          setHeartbeatNotice('Đã lưu tiến độ học tập (+5 giây)');
+          const credited = payload.soGiayGhiNhan ?? toSend;
+          setHeartbeatNotice(`Đã lưu tiến độ học tập (+${credited} giây)`);
           setTimeout(() => setHeartbeatNotice(null), 3000);
         }
       } catch (err) {
@@ -133,12 +182,12 @@ export const StudentStudyWorkspacePage: React.FC = () => {
       } finally {
         setIsHeartbeatSyncing(false);
       }
-    }, 5000);
+    }, 15000);
 
     return () => {
       if (heartbeatTimerRef.current) clearInterval(heartbeatTimerRef.current);
     };
-  }, [isPlaying, currentLesson?.maBaiGiang]);
+  }, [isEffectivelyCounting, currentLesson?.maBaiGiang]);
 
   const formatTime = (totalSec: number) => {
     const safe = Math.max(0, Math.floor(totalSec));
@@ -153,16 +202,20 @@ export const StudentStudyWorkspacePage: React.FC = () => {
 
   const handleManualSync = async () => {
     if (!currentLesson) return;
+    const toSend = Math.min(Math.max(pendingSecondsRef.current, 1), 30);
     try {
       setIsHeartbeatSyncing(true);
-      const res: any = await api.heartbeatProgress(currentLesson.maBaiGiang, 5);
+      const res: any = await api.heartbeatProgress(currentLesson.maBaiGiang, toSend);
+      pendingSecondsRef.current = 0;
       const payload = res?.data || res;
       if (payload?.DaHoanThanh === 1 || payload?.DaHoanThanh === true || payload?.daHoanThanh) {
         setIsCompleted(true);
       }
+      if (payload?.ChuongDaDat === 1 || payload?.ChuongDaDat === true) {
+        setIsChapterPassed(true);
+      }
       setHeartbeatNotice('Đã đồng bộ thời gian học lên hệ thống!');
       setTimeout(() => setHeartbeatNotice(null), 3500);
-      // Refresh curriculum tree
       loadCurriculum();
     } catch (err: any) {
       alert('Không thể đồng bộ: ' + (err.message || 'Lỗi mạng'));
@@ -342,26 +395,43 @@ export const StudentStudyWorkspacePage: React.FC = () => {
             <div className="relative aspect-video w-full bg-slate-950 flex items-center justify-center group overflow-hidden">
               {currentLesson.duongDanVideo && currentLesson.duongDanVideo.trim().length > 0 ? (
                 (() => {
-                  const embedUrl = formatVideoEmbedUrl(currentLesson.duongDanVideo);
-                  if (embedUrl.match(/\.(mp4|webm|ogg)($|\?)/i)) {
+                  if (isDirectHtml5Video) {
                     return (
                       <video
-                        src={embedUrl}
+                        ref={videoElRef}
+                        src={currentEmbedUrl}
                         controls
                         className="w-full h-full object-contain"
                         onPlay={() => setIsPlaying(true)}
                         onPause={() => setIsPlaying(false)}
+                        onEnded={() => setIsPlaying(false)}
                       />
                     );
                   }
                   return (
-                    <iframe
-                      src={embedUrl}
-                      title={currentLesson.tenBaiGiang}
-                      className="w-full h-full border-0"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      allowFullScreen
-                    ></iframe>
+                    <div className="relative w-full h-full">
+                      <iframe
+                        src={currentEmbedUrl}
+                        title={currentLesson.tenBaiGiang}
+                        className="w-full h-full border-0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowFullScreen
+                      ></iframe>
+                      {!isPlaying && (
+                        <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-[2px] flex flex-col items-center justify-center gap-3 z-10 p-4 text-center">
+                          <button
+                            onClick={() => setIsPlaying(true)}
+                            className="px-6 py-3 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow-lg shadow-amber-400/30 flex items-center gap-2 cursor-pointer transition-all"
+                          >
+                            <Play className="w-4 h-4 fill-slate-950" />
+                            <span>Bắt đầu học & Tính giờ bài giảng</span>
+                          </button>
+                          <p className="text-[11px] text-slate-300 max-w-sm">
+                            Nhấn bắt đầu để mở khóa trình phát và ghi nhận thời gian học thực tế (tự tạm dừng nếu rời tab)
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   );
                 })()
               ) : (
@@ -425,10 +495,16 @@ export const StudentStudyWorkspacePage: React.FC = () => {
                 >
                   <span
                     className={`w-2 h-2 rounded-full ${
-                      isCompleted ? 'bg-white' : isPlaying ? 'bg-slate-950 animate-ping' : 'bg-slate-400'
+                      isCompleted ? 'bg-white' : isEffectivelyCounting ? 'bg-slate-950 animate-ping' : 'bg-slate-400'
                     }`}
                   ></span>
-                  {isCompleted ? 'Đã hoàn thành' : isPlaying ? 'Đang phát' : 'Tạm dừng'}
+                  {isCompleted
+                    ? 'Đã hoàn thành'
+                    : !isTabActive
+                    ? 'Tạm dừng (Rời tab)'
+                    : isPlaying
+                    ? 'Đang học'
+                    : 'Chưa phát'}
                 </span>
               </div>
             </div>
@@ -463,19 +539,33 @@ export const StudentStudyWorkspacePage: React.FC = () => {
                 ></div>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-                <span>Heartbeat: Tự động ghi nhận thời gian học vào chương mỗi 5 giây</span>
-                {isChapterPassed ? (
-                  <span className="text-emerald-400 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Đã hoàn thành chương
-                  </span>
-                ) : isCompleted ? (
-                  <span className="text-amber-300 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    Đã ghi nhận học bài này
-                  </span>
-                ) : null}
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
+                <span>
+                  {!isTabActive
+                    ? '⚠️ Đã tự động tạm dừng tính giờ vì bạn chuyển tab/cửa sổ khác'
+                    : 'Heartbeat: Tự động ghi nhận thời gian học vào chương mỗi 15 giây (dừng khi rời tab)'}
+                </span>
+                <div className="flex items-center gap-3">
+                  {isIframeVideo && isPlaying && (
+                    <button
+                      onClick={() => setIsPlaying(false)}
+                      className="text-amber-300 hover:text-amber-200 font-bold cursor-pointer"
+                    >
+                      Tạm dừng tính giờ
+                    </button>
+                  )}
+                  {isChapterPassed ? (
+                    <span className="text-emerald-400 font-bold flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Đã hoàn thành chương
+                    </span>
+                  ) : isCompleted ? (
+                    <span className="text-amber-300 font-bold flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      Đã ghi nhận học bài này
+                    </span>
+                  ) : null}
+                </div>
               </div>
             </div>
           </div>

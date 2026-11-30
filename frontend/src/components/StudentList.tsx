@@ -1,6 +1,6 @@
 import { PaginationFooter } from './common/PaginationFooter';
 import { SortableHeader } from './common/SortableHeader';
-import { getMediaUrl } from '../services/api';
+import { AvatarImage } from './AvatarImage';
 import React, { useState, useEffect } from 'react';
 import { api } from '../services/api';
 import { UserItem, PaginationMeta } from '../types';
@@ -396,17 +396,16 @@ export const StudentList: React.FC = () => {
                         className="flex items-center gap-3 cursor-pointer group/student hover:opacity-95 transition-opacity"
                         title="Nhấn để xem chi tiết các bài học và thời gian học của học viên"
                       >
-                        {student.AvatarUrl ? (
-                          <img
-                            src={getMediaUrl(student.AvatarUrl)}
-                            alt={student.HoVaTen}
-                            className="w-9 h-9 rounded-full object-cover shrink-0 border border-amber-300 group-hover/student:scale-105 group-hover/student:border-amber-400 group-hover/student:shadow-xs transition-all"
-                          />
-                        ) : (
-                          <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-800 font-bold flex items-center justify-center shrink-0 border border-amber-200 group-hover/student:scale-105 group-hover/student:border-amber-400 group-hover/student:shadow-xs transition-all">
-                            {student.HoVaTen ? student.HoVaTen.charAt(0).toUpperCase() : 'H'}
-                          </div>
-                        )}
+                        <AvatarImage
+                          src={student.AvatarUrl}
+                          alt={student.HoVaTen}
+                          className="w-9 h-9 rounded-full object-cover shrink-0 border border-amber-300 group-hover/student:scale-105 group-hover/student:border-amber-400 group-hover/student:shadow-xs transition-all"
+                          fallback={
+                            <div className="w-9 h-9 rounded-full bg-amber-100 text-amber-800 font-bold flex items-center justify-center shrink-0 border border-amber-200 group-hover/student:scale-105 group-hover/student:border-amber-400 group-hover/student:shadow-xs transition-all">
+                              {student.HoVaTen ? student.HoVaTen.charAt(0).toUpperCase() : 'H'}
+                            </div>
+                          }
+                        />
                         <div>
                           <div className="font-bold text-slate-800 text-sm group-hover/student:text-amber-600 group-hover/student:underline transition-colors flex items-center gap-1.5">
                             <span>{student.HoVaTen}</span>

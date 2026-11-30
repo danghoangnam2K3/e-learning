@@ -14,6 +14,7 @@ import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { Role } from '../../common/constants/roles.constant';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
 @ApiTags('7. Báo cáo & Thống kê (REPORT_MOD)')
 @ApiBearerAuth('JWT-auth')
@@ -24,6 +25,7 @@ export class ReportsController {
   constructor(private readonly reportsService: ReportsService) {}
 
   @Get('dashboard-stats')
+  @Roles(Role.ADMIN)
   @ApiOperation({
     summary: 'Thống kê tổng quan thời gian thực cho Admin Dashboard (KPIs thật, biểu đồ 6 tháng & hoạt động gần đây)',
   })
@@ -44,12 +46,15 @@ export class ReportsController {
   @ApiQuery({ name: 'classId', required: false, description: 'Lọc theo mã lớp học', type: Number })
   @ApiResponse({ status: 200, description: 'Báo cáo tổng quan khóa học.' })
   async getCourseOverview(
+    @CurrentUser('userId') userId: number,
+    @CurrentUser('role') role: string,
     @Query('courseId') courseId?: number,
     @Query('classId') classId?: number,
   ) {
     const data = await this.reportsService.getCourseOverviewReport(
       courseId ? Number(courseId) : undefined,
       classId ? Number(classId) : undefined,
+      { userId, role },
     );
     return {
       message: 'Xuất báo cáo tổng quan thành công.',
@@ -63,8 +68,12 @@ export class ReportsController {
   })
   @ApiParam({ name: 'classId', description: 'Mã lớp học (MaLopHoc)' })
   @ApiResponse({ status: 200, description: 'Chi tiết toàn bộ học viên theo 8 môn học.' })
-  async getCourseClassDetail(@Param('classId', ParseIntPipe) classId: number) {
-    const data = await this.reportsService.getCourseClassReport(classId);
+  async getCourseClassDetail(
+    @Param('classId', ParseIntPipe) classId: number,
+    @CurrentUser('userId') userId: number,
+    @CurrentUser('role') role: string,
+  ) {
+    const data = await this.reportsService.getCourseClassReport(classId, { userId, role });
     return {
       message: 'Lấy báo cáo chi tiết khóa học thành công.',
       data,
@@ -78,9 +87,11 @@ export class ReportsController {
   @ApiParam({ name: 'classId', description: 'Mã lớp học (MaLopHoc)' })
   async exportCourseExcel(
     @Param('classId', ParseIntPipe) classId: number,
+    @CurrentUser('userId') userId: number,
+    @CurrentUser('role') role: string,
     @Res() res: Response,
   ) {
-    const buffer = await this.reportsService.exportCourseReportExcel(classId);
+    const buffer = await this.reportsService.exportCourseReportExcel(classId, { userId, role });
     res.setHeader(
       'Content-Type',
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -98,8 +109,12 @@ export class ReportsController {
   })
   @ApiParam({ name: 'studentId', description: 'Mã học viên (MaNguoiDung)' })
   @ApiResponse({ status: 200, description: 'Báo cáo chi tiết các bài học và tổng giờ tích lũy của học viên.' })
-  async getStudentReport(@Param('studentId', ParseIntPipe) studentId: number) {
-    const data = await this.reportsService.getStudentDetailedReport(studentId);
+  async getStudentReport(
+    @Param('studentId', ParseIntPipe) studentId: number,
+    @CurrentUser('userId') userId: number,
+    @CurrentUser('role') role: string,
+  ) {
+    const data = await this.reportsService.getStudentDetailedReport(studentId, { userId, role });
     return {
       message: 'Xuất báo cáo chi tiết học viên thành công.',
       data,
@@ -113,9 +128,11 @@ export class ReportsController {
   @ApiParam({ name: 'studentId', description: 'Mã học viên (MaNguoiDung)' })
   async exportStudentDocx(
     @Param('studentId', ParseIntPipe) studentId: number,
+    @CurrentUser('userId') userId: number,
+    @CurrentUser('role') role: string,
     @Res() res: Response,
   ) {
-    const buffer = await this.reportsService.exportStudentReportDocx(studentId);
+    const buffer = await this.reportsService.exportStudentReportDocx(studentId, { userId, role });
     res.setHeader(
       'Content-Type',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',

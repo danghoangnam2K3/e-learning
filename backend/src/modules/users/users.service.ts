@@ -260,9 +260,8 @@ export class UsersService {
       fs.mkdirSync(uploadDir, { recursive: true });
     }
 
-    // 3. Tên file ngẫu nhiên an toàn theo quy chuẩn
-    const ext = metadata.format.toLowerCase() === 'jpeg' ? 'jpg' : metadata.format.toLowerCase();
-    const fileName = `avatar-${userId}-${Date.now()}-${Math.round(Math.random() * 1e6)}.${ext}`;
+    // 3. Tên file ngẫu nhiên an toàn (chuẩn hóa định dạng .jpg)
+    const fileName = `avatar-${userId}-${Date.now()}-${Math.round(Math.random() * 1e6)}.jpg`;
     const targetPath = path.join(uploadDir, fileName);
 
     // 4. Lấy thông tin avatar cũ để dọn dẹp sau khi lưu thành công
@@ -279,13 +278,12 @@ export class UsersService {
         .jpeg({ quality: 85 })
         .toBuffer();
 
-      // Lưu file vật lý làm backup
       await fs.promises.writeFile(targetPath, outputBuffer);
 
-      // Tạo Data URL Base64 để hiển thị NGAY LẬP TỨC 100% trên mọi môi trường (Vercel, ngrok, localhost)
-      const newAvatarUrl = `data:image/jpeg;base64,${outputBuffer.toString('base64')}`;
+      // Chỉ lưu đường dẫn tương đối gọn nhẹ vào CSDL (không lưu Base64 phình bảng NguoiDung)
+      const newAvatarUrl = `/uploads/avatars/${fileName}`;
 
-      // 6. Cập nhật đường dẫn trong CSDL (cột NVARCHAR(MAX))
+      // 6. Cập nhật đường dẫn trong CSDL (cột NVARCHAR(500))
       await this.dataSource.query(
         `UPDATE dbo.NguoiDung 
          SET AvatarUrl = @0, NgayCapNhat = GETDATE() 
@@ -294,7 +292,7 @@ export class UsersService {
       );
 
       // 7. Dọn dẹp avatar cũ nếu có trên đĩa
-      if (oldAvatarUrl && typeof oldAvatarUrl === 'string' && oldAvatarUrl.startsWith('/uploads/avatars/')) {
+      if (oldAvatarUrl && typeof oldAvatarUrl === 'string' && oldAvatarUrl.startsWith('/uploads/avatars/') && oldAvatarUrl !== newAvatarUrl) {
         const oldFile = path.join(process.cwd(), oldAvatarUrl);
         if (fs.existsSync(oldFile)) {
           try {

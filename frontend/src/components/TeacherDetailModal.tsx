@@ -1,4 +1,4 @@
-import { getMediaUrl } from '../services/api';
+import { AvatarImage } from './AvatarImage';
 import React, { useState, useEffect } from 'react';
 import {api } from '../services/api';
 import {
@@ -108,17 +108,16 @@ export const TeacherDetailModal: React.FC<TeacherDetailModalProps> = ({
         <div className="p-5 border-b border-slate-100 bg-slate-50/70 flex items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="relative group/modalAvatar shrink-0" title="Admin: Nhấn để đổi ảnh đại diện cho giáo viên này">
-            {teacher?.AvatarUrl ? (
-              <img
-                src={getMediaUrl(teacher.AvatarUrl)}
-                alt={teacher.HoVaTen}
-                className="w-12 h-12 rounded-2xl object-cover border border-blue-300 shadow-xs shrink-0"
-              />
-            ) : (
-              <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-lg border border-blue-200 shadow-xs shrink-0">
-                {teacher?.HoVaTen ? teacher.HoVaTen.charAt(0).toUpperCase() : <UserCheck className="w-6 h-6" />}
-              </div>
-            )}
+            <AvatarImage
+              src={teacher?.AvatarUrl}
+              alt={teacher?.HoVaTen || 'Giáo viên'}
+              className="w-12 h-12 rounded-2xl object-cover border border-blue-300 shadow-xs shrink-0"
+              fallback={
+                <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-lg border border-blue-200 shadow-xs shrink-0">
+                  {teacher?.HoVaTen ? teacher.HoVaTen.charAt(0).toUpperCase() : <UserCheck className="w-6 h-6" />}
+                </div>
+              }
+            />
             <label className="absolute inset-0 bg-slate-950/65 rounded-2xl flex items-center justify-center opacity-0 group-hover/modalAvatar:opacity-100 transition-opacity cursor-pointer shadow-md">
               {uploadingAvatar ? (
                 <Loader2 className="w-5 h-5 text-blue-400 animate-spin" />
@@ -341,17 +340,16 @@ export const TeacherDetailModal: React.FC<TeacherDetailModalProps> = ({
                               <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
                                 <td className="py-2.5 px-3">
                                   <div className="font-bold text-slate-800 flex items-center gap-2">
-                                    {item.AvatarUrl ? (
-                                      <img
-                                        src={getMediaUrl(item.AvatarUrl)}
-                                        alt={item.HoVaTen}
-                                        className="w-7 h-7 rounded-full object-cover shrink-0 border border-amber-300"
-                                      />
-                                    ) : (
-                                      <div className="w-7 h-7 rounded-full bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-[10px] shrink-0">
-                                        {item.HoVaTen ? item.HoVaTen.charAt(0).toUpperCase() : 'H'}
-                                      </div>
-                                    )}
+                                    <AvatarImage
+                                      src={item.AvatarUrl}
+                                      alt={item.HoVaTen}
+                                      className="w-7 h-7 rounded-full object-cover shrink-0 border border-amber-300"
+                                      fallback={
+                                        <div className="w-7 h-7 rounded-full bg-amber-100 text-amber-800 font-bold flex items-center justify-center text-[10px] shrink-0">
+                                          {item.HoVaTen ? item.HoVaTen.charAt(0).toUpperCase() : 'H'}
+                                        </div>
+                                      }
+                                    />
                                     <div>
                                       <div>{item.HoVaTen}</div>
                                       <div className="text-[10px] text-slate-400 font-mono">#{item.MaHocVien} • @{item.TenDangNhap}</div>

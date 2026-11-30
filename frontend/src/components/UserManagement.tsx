@@ -1,6 +1,6 @@
 import { PaginationFooter } from './common/PaginationFooter';
 import { SortableHeader } from './common/SortableHeader';
-import { getMediaUrl } from '../services/api';
+import { AvatarImage } from './AvatarImage';
 import React, { useState, useEffect } from 'react';
 import {api } from '../services/api';
 import { UserItem, PaginationMeta } from '../types';
@@ -619,25 +619,24 @@ export const UserManagement: React.FC = () => {
                         }
                       >
                         <div className="relative group/avatar shrink-0" title="Admin: Nhấn vào biểu tượng camera để đổi ảnh đại diện">
-  {u.AvatarUrl ? (
-    <img
-      src={getMediaUrl(u.AvatarUrl)}
-      alt={u.HoVaTen}
-      className="w-10 h-10 rounded-xl object-cover shrink-0 border border-slate-200 group-hover/avatar:ring-2 group-hover/avatar:ring-amber-400 transition-all shadow-xs"
-    />
-  ) : (
-    <div
-      className={`w-10 h-10 rounded-xl border flex items-center justify-center text-xs font-bold shrink-0 uppercase transition-all ${
-        u.MaVaiTro === 'TEACHER'
-          ? 'bg-blue-50 text-blue-700 border-blue-200'
-          : u.MaVaiTro === 'STUDENT'
-          ? 'bg-amber-50 text-amber-800 border-amber-200'
-          : 'bg-purple-50 text-purple-700 border-purple-200'
-      }`}
-    >
-      {u.HoVaTen ? u.HoVaTen.charAt(0) : 'U'}
-    </div>
-  )}
+  <AvatarImage
+    src={u.AvatarUrl}
+    alt={u.HoVaTen}
+    className="w-10 h-10 rounded-xl object-cover shrink-0 border border-slate-200 group-hover/avatar:ring-2 group-hover/avatar:ring-amber-400 transition-all shadow-xs"
+    fallback={
+      <div
+        className={`w-10 h-10 rounded-xl border flex items-center justify-center text-xs font-bold shrink-0 uppercase transition-all ${
+          u.MaVaiTro === 'TEACHER'
+            ? 'bg-blue-50 text-blue-700 border-blue-200'
+            : u.MaVaiTro === 'STUDENT'
+            ? 'bg-amber-50 text-amber-800 border-amber-200'
+            : 'bg-purple-50 text-purple-700 border-purple-200'
+        }`}
+      >
+        {u.HoVaTen ? u.HoVaTen.charAt(0) : 'U'}
+      </div>
+    }
+  />
 
   {/* Camera Overlay Badge cho Admin */}
   <label
@@ -847,17 +846,16 @@ export const UserManagement: React.FC = () => {
               {editingUser && (
                 <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 flex items-center gap-4">
                   <div className="relative shrink-0">
-                    {editingUser.AvatarUrl ? (
-                      <img
-                        src={getMediaUrl(editingUser.AvatarUrl)}
-                        alt={editingUser.HoVaTen}
-                        className="w-14 h-14 rounded-2xl object-cover border-2 border-amber-400 shadow-sm"
-                      />
-                    ) : (
-                      <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 font-black text-xl flex items-center justify-center border border-amber-300">
-                        {editingUser.HoVaTen ? editingUser.HoVaTen.charAt(0).toUpperCase() : 'U'}
-                      </div>
-                    )}
+                    <AvatarImage
+                      src={editingUser.AvatarUrl}
+                      alt={editingUser.HoVaTen}
+                      className="w-14 h-14 rounded-2xl object-cover border-2 border-amber-400 shadow-sm"
+                      fallback={
+                        <div className="w-14 h-14 rounded-2xl bg-amber-100 text-amber-800 font-black text-xl flex items-center justify-center border border-amber-300">
+                          {editingUser.HoVaTen ? editingUser.HoVaTen.charAt(0).toUpperCase() : 'U'}
+                        </div>
+                      }
+                    />
                     {uploadingAvatarUserId === editingUser.MaNguoiDung && (
                       <div className="absolute inset-0 bg-slate-900/60 rounded-2xl flex items-center justify-center">
                         <Loader2 className="w-5 h-5 text-amber-400 animate-spin" />

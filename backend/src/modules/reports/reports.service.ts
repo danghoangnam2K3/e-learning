@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ConfigService } from '@nestjs/config';
 import type { Cache } from 'cache-manager';
@@ -231,27 +231,99 @@ export class ReportsService {
     return payload;
   }
 
-  // 1. Báo cáo tổng quan khóa học & lớp học
-  async getCourseOverviewReport(courseId?: number, classId?: number) {
-    const cacheKey = `reports:overview:${courseId || 0}_${classId || 0}`;
+  // Kiểm tra phạm vi truy cập lớp học cho vai trò TEACHER (chỉ xem/xuất lớp phụ trách hoặc có học viên được phân công)
+  private async assertTeacherCanAccessClass(
+    classId: number,
+    teacherId: number,
+  ): Promise<{ isHomeroom: boolean }> {
+    const rows = await this.dataSource.query(
+      `SELECT
+          CASE WHEN l.MaGiaoVienPhuTrach = @1 THEN 1 ELSE 0 END AS isHomeroom,
+          (SELECT COUNT(1) FROM dbo.HocVienLopHoc hl
+           WHERE hl.MaLopHoc = l.MaLopHoc AND hl.MaGiaoVien = @1 AND hl.DaXoa = 0) AS assignedStudentCount
+       FROM dbo.LopHoc l
+       WHERE l.MaLopHoc = @0 AND l.DaXoa = 0`,
+      [classId, teacherId],
+    );
+    const r = rows?.[0];
+    if (!r || (Number(r.isHomeroom) !== 1 && Number(r.assignedStudentCount) <= 0)) {
+      throw new ForbiddenException(
+        'Bạn không có quyền xem hoặc xuất báo cáo của lớp học không thuộc phạm vi phụ trách.',
+      );
+    }
+    return { isHomeroom: Number(r.isHomeroom) === 1 };
+  }
+
+  // Kiểm tra phạm vi truy cập học viên cho vai trò TEACHER (khớp quy tắc users.service: chỉ xem/xuất học viên được phân công trực tiếp, hoặc học viên chưa gán GV riêng trong lớp mình làm GV chính)
+  private async assertTeacherCanAccessStudent(studentId: number, teacherId: number): Promise<void> {
+    const rows = await this.dataSource.query(
+      `SELECT TOP 1 hl.MaDangKy
+       FROM dbo.HocVienLopHoc hl
+       INNER JOIN dbo.LopHoc l ON hl.MaLopHoc = l.MaLopHoc AND l.DaXoa = 0
+       WHERE hl.MaHocVien = @0
+         AND hl.DaXoa = 0
+         AND (hl.MaGiaoVien = @1 OR (hl.MaGiaoVien IS NULL AND l.MaGiaoVienPhuTrach = @1))`,
+      [studentId, teacherId],
+    );
+    if (!rows || rows.length === 0) {
+      throw new ForbiddenException(
+        'Bạn không có quyền xem hoặc xuất báo cáo của học viên không thuộc phạm vi phụ trách.',
+      );
+    }
+  }
+
+  // 1. Báo cáo tổng quan khóa học & lớp học (có lọc phạm vi RBAC cho TEACHER)
+  async getCourseOverviewReport(
+    courseId?: number,
+    classId?: number,
+    actor?: { userId?: number; role?: string },
+  ) {
+    const isTeacher = actor?.role === 'TEACHER' && !!actor.userId;
+    if (isTeacher && classId) {
+      await this.assertTeacherCanAccessClass(classId, actor!.userId!);
+    }
+
+    const cacheKey = isTeacher
+      ? `reports:overview:T${actor!.userId}:${courseId || 0}_${classId || 0}`
+      : `reports:overview:A:${courseId || 0}_${classId || 0}`;
     const cached = await this.cacheManager.get(cacheKey);
     if (cached) {
       return cached;
     }
 
-    const data = await this.dataSource.query(
+    let data = await this.dataSource.query(
       `EXEC dbo.sp_BaoCaoTongQuanKhoaHoc 
         @MaKhoaHoc = @0, 
         @MaLopHoc = @1`,
       [courseId || null, classId || null],
     );
 
+    if (isTeacher && Array.isArray(data)) {
+      const allowedRows = await this.dataSource.query(
+        `SELECT DISTINCT l.MaLopHoc
+         FROM dbo.LopHoc l
+         LEFT JOIN dbo.HocVienLopHoc hl ON l.MaLopHoc = hl.MaLopHoc AND hl.DaXoa = 0
+         WHERE l.DaXoa = 0
+           AND (l.MaGiaoVienPhuTrach = @0 OR hl.MaGiaoVien = @0)`,
+        [actor!.userId!],
+      );
+      const allowedSet = new Set((allowedRows || []).map((r: any) => Number(r.MaLopHoc)));
+      data = data.filter((row: any) => allowedSet.has(Number(row.MaLopHoc)));
+    }
+
     await this.cacheManager.set(cacheKey, data, 60000);
     return data;
   }
 
-  // 2. Báo cáo chi tiết tiến trình học viên (Phục vụ xem trực tiếp & xuất Word .docx)
-  async getStudentDetailedReport(studentId: number) {
+  // 2. Báo cáo chi tiết tiến trình học viên (Phục vụ xem trực tiếp & xuất Word .docx, kiểm tra RBAC cho TEACHER)
+  async getStudentDetailedReport(
+    studentId: number,
+    actor?: { userId?: number; role?: string },
+  ) {
+    if (actor?.role === 'TEACHER' && actor.userId) {
+      await this.assertTeacherCanAccessStudent(studentId, actor.userId);
+    }
+
     const rawResult = await this.dataSource.query(
       `EXEC dbo.sp_BaoCaoChiTietHocVien @MaHocVien = @0`,
       [studentId],
@@ -354,8 +426,17 @@ export class ReportsService {
     };
   }
 
-  // 3. Báo cáo chi tiết theo lớp học (Phục vụ xem & xuất Excel .xlsx 14 cột chuẩn Sở GTVT)
-  async getCourseClassReport(classId: number) {
+  // 3. Báo cáo chi tiết theo lớp học (Phục vụ xem & xuất Excel .xlsx 14 cột chuẩn Sở GTVT, có RBAC cho TEACHER)
+  async getCourseClassReport(
+    classId: number,
+    actor?: { userId?: number; role?: string },
+  ) {
+    let restrictToTeacherId: number | null = null;
+    if (actor?.role === 'TEACHER' && actor.userId) {
+      await this.assertTeacherCanAccessClass(classId, actor.userId);
+      restrictToTeacherId = actor.userId;
+    }
+
     const classInfo = await this.dataSource.query(
       `SELECT 
           l.MaLopHoc,
@@ -381,7 +462,7 @@ export class ReportsService {
       MaHangGPLX: 'B2',
     };
 
-    // Lấy danh sách học viên trong lớp kèm NgaySinh, DiaChiThuongTru thật
+    // Lấy danh sách học viên trong lớp kèm NgaySinh, DiaChiThuongTru thật (với TEACHER chỉ trả học viên mình trực tiếp phụ trách hoặc chưa gán GV trong lớp mình làm GV chính)
     const students = await this.dataSource.query(
       `SELECT 
           u.MaNguoiDung AS MaHocVien,
@@ -391,10 +472,13 @@ export class ReportsService {
           u.DiaChiThuongTru,
           hl.TrangThaiHocTap
        FROM dbo.HocVienLopHoc hl
+       INNER JOIN dbo.LopHoc l ON hl.MaLopHoc = l.MaLopHoc AND l.DaXoa = 0
        INNER JOIN dbo.NguoiDung u ON hl.MaHocVien = u.MaNguoiDung AND u.DaXoa = 0
-       WHERE hl.MaLopHoc = @0 AND hl.DaXoa = 0
+       WHERE hl.MaLopHoc = @0
+         AND hl.DaXoa = 0
+         AND (@1 IS NULL OR hl.MaGiaoVien = @1 OR (hl.MaGiaoVien IS NULL AND l.MaGiaoVienPhuTrach = @1))
        ORDER BY u.HoVaTen ASC`,
-      [classId],
+      [classId, restrictToTeacherId],
     );
 
     // SỬA TRIỆT ĐỂ CARTESIAN JOIN: Join đúng qua LopHoc -> BaiGiang theo MaKhoaHoc & đọc Chuong.ThoiLuongChuanGiay
@@ -487,8 +571,11 @@ export class ReportsService {
   }
 
   // 4. Xuất file Excel (.xlsx) chuẩn theo mẫu Báo cáo khóa học.xlsx
-  async exportCourseReportExcel(classId: number): Promise<Buffer> {
-    const report = await this.getCourseClassReport(classId);
+  async exportCourseReportExcel(
+    classId: number,
+    actor?: { userId?: number; role?: string },
+  ): Promise<Buffer> {
+    const report = await this.getCourseClassReport(classId, actor);
 
     const rows: any[][] = [];
 
@@ -552,8 +639,11 @@ export class ReportsService {
   }
 
   // 5. Xuất file Word (.docx) chuẩn theo mẫu báo cáo chi tiết học viên.docx
-  async exportStudentReportDocx(studentId: number): Promise<Buffer> {
-    const report = await this.getStudentDetailedReport(studentId);
+  async exportStudentReportDocx(
+    studentId: number,
+    actor?: { userId?: number; role?: string },
+  ): Promise<Buffer> {
+    const report = await this.getStudentDetailedReport(studentId, actor);
     const info = report.tongQuanHocVien;
     const subjects = report.bangMonHoc;
 

@@ -21,8 +21,8 @@ export class LmsService {
     }, 15 * 60 * 1000);
   }
 
-  // 1. Cập nhật tiến độ học tập (Heartbeat đếm giờ theo giây có Rate Limiting & Concurrency Protection)
-  async updateProgress(studentId: number, dto: UpdateProgressDto) {
+  // 1. Cập nhật tiến độ học tập (Heartbeat chống gian lận theo elapsedSec thực tế + Rate Limiting + ghi IP phiên học)
+  async updateProgress(studentId: number, dto: UpdateProgressDto, clientIp?: string | null) {
     const key = `${studentId}_${dto.maBaiGiang}`;
     const now = Date.now();
     const lastRecord = this.heartbeatMap.get(key);
@@ -37,18 +37,30 @@ export class LmsService {
       );
     }
 
-    // Bảo vệ tính toàn vẹn: Không cho phép cộng dồn quá 60 giây / nhịp heartbeat
-    const safeIncrement = Math.min(Math.max(Number(dto.thoiGianCongThemGiay) || 5, 1), 60);
+    const requested = Math.max(Math.floor(Number(dto.thoiGianCongThemGiay) || 15), 1);
+
+    // Chống tua nhanh / giả mạo thời gian: giới hạn số giây cộng thêm không vượt quá thời gian thực đã trôi qua (+2s dung sai mạng)
+    let maxAllowed = 30;
+    if (lastRecord) {
+      const elapsedSec = Math.floor((now - lastRecord.timestamp) / 1000);
+      maxAllowed = Math.min(Math.max(elapsedSec + 2, 1), 60);
+    }
+    const safeIncrement = Math.min(requested, maxAllowed);
 
     const result = await this.dataSource.query(
       `EXEC dbo.sp_CapNhatTienDoHocTap 
         @MaHocVien = @0, 
         @MaBaiGiang = @1, 
-        @ThoiGianCongThemGiay = @2`,
-      [studentId, dto.maBaiGiang, safeIncrement],
+        @ThoiGianCongThemGiay = @2,
+        @DiaChiIP = @3`,
+      [studentId, dto.maBaiGiang, safeIncrement, clientIp || null],
     );
 
-    const response = result?.[0] || { message: 'Đã cập nhật tiến độ.' };
+    const response = {
+      ...(result?.[0] || { message: 'Đã cập nhật tiến độ.' }),
+      soGiayGhiNhan: safeIncrement,
+      biGioiHanChongGianLan: safeIncrement < requested,
+    };
     this.heartbeatMap.set(key, { timestamp: now, lastResult: response });
 
     return response;

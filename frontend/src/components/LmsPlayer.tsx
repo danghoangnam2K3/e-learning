@@ -24,6 +24,9 @@ export const LmsPlayer: React.FC<LmsPlayerProps> = ({ user }) => {
   const [summary, setSummary] = useState<StudentProgressSummary | null>(null);
   const [currentLesson, setCurrentLesson] = useState<StudentProgressItem | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isTabActive, setIsTabActive] = useState<boolean>(
+    typeof document !== 'undefined' ? document.visibilityState === 'visible' : true
+  );
   const [sessionSeconds, setSessionSeconds] = useState(0);
   const [loading, setLoading] = useState(false);
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
@@ -31,6 +34,7 @@ export const LmsPlayer: React.FC<LmsPlayerProps> = ({ user }) => {
   // Heartbeat interval timer
   const heartbeatTimerRef = useRef<any>(null);
   const secondTimerRef = useRef<any>(null);
+  const pendingSecondsRef = useRef<number>(0);
 
   const fetchProgress = async () => {
     setLoading(true);
@@ -56,23 +60,70 @@ export const LmsPlayer: React.FC<LmsPlayerProps> = ({ user }) => {
     fetchProgress();
   }, []);
 
-  // Heartbeat mechanism - sends progress every 5 seconds when isPlaying is true
+  // Chống gian lận chuyển tab / mất tiêu điểm
   useEffect(() => {
-    if (isPlaying && currentLesson) {
+    const onVis = () => setIsTabActive(document.visibilityState === 'visible');
+    const onBlur = () => setIsTabActive(false);
+    const onFocus = () => setIsTabActive(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, []);
+
+  // Heartbeat mechanism - sends progress every 15 seconds when playing AND tab visible (không gọi lặp fetchProgress())
+  useEffect(() => {
+    if (isPlaying && isTabActive && currentLesson) {
       // 1. Đồng hồ đếm giây thực tế hiển thị
       secondTimerRef.current = setInterval(() => {
         setSessionSeconds((prev) => prev + 1);
+        pendingSecondsRef.current += 1;
       }, 1000);
 
-      // 2. Gửi Heartbeat lên Backend mỗi 5 giây để cập nhật DB
+      // 2. Gửi Heartbeat lên Backend mỗi 15 giây & cập nhật state cục bộ trực tiếp từ response
       heartbeatTimerRef.current = setInterval(async () => {
+        const toSend = Math.min(Math.max(pendingSecondsRef.current, 0), 30);
+        if (toSend <= 0) return;
         try {
-          await api.heartbeatProgress(currentLesson.MaBaiGiang, 5);
-          fetchProgress();
+          const res: any = await api.heartbeatProgress(currentLesson.MaBaiGiang, toSend);
+          pendingSecondsRef.current = Math.max(0, pendingSecondsRef.current - toSend);
+          const payload = res?.data || res;
+          const credited = Number(payload?.soGiayGhiNhan ?? toSend);
+          const daXong = payload?.DaHoanThanh === 1 || payload?.DaHoanThanh === true;
+          const newTotalSec = Number(payload?.ThoiGianHocGiay ?? (currentLesson.ThoiGianHocGiay || 0) + credited);
+
+          setLessons((prev) =>
+            prev.map((item) =>
+              item.MaBaiGiang === currentLesson.MaBaiGiang
+                ? {
+                    ...item,
+                    ThoiGianHocGiay: newTotalSec,
+                    ThoiGianHocPhut: Math.round((newTotalSec / 60) * 10) / 10,
+                    DaHoanThanh: item.DaHoanThanh || daXong,
+                    LanHocCuoi: new Date().toISOString(),
+                  }
+                : item,
+            ),
+          );
+          setCurrentLesson((prev) =>
+            prev && prev.MaBaiGiang === currentLesson.MaBaiGiang
+              ? {
+                  ...prev,
+                  ThoiGianHocGiay: newTotalSec,
+                  ThoiGianHocPhut: Math.round((newTotalSec / 60) * 10) / 10,
+                  DaHoanThanh: prev.DaHoanThanh || daXong,
+                  LanHocCuoi: new Date().toISOString(),
+                }
+              : prev,
+          );
         } catch (e) {
           console.error('Lỗi gửi heartbeat:', e);
         }
-      }, 5000);
+      }, 15000);
     } else {
       if (secondTimerRef.current) clearInterval(secondTimerRef.current);
       if (heartbeatTimerRef.current) clearInterval(heartbeatTimerRef.current);
@@ -82,7 +133,7 @@ export const LmsPlayer: React.FC<LmsPlayerProps> = ({ user }) => {
       if (secondTimerRef.current) clearInterval(secondTimerRef.current);
       if (heartbeatTimerRef.current) clearInterval(heartbeatTimerRef.current);
     };
-  }, [isPlaying, currentLesson]);
+  }, [isPlaying, isTabActive, currentLesson?.MaBaiGiang]);
 
   const togglePlay = () => {
     setIsPlaying(!isPlaying);
@@ -92,6 +143,7 @@ export const LmsPlayer: React.FC<LmsPlayerProps> = ({ user }) => {
     if (isPlaying) {
       setIsPlaying(false);
     }
+    pendingSecondsRef.current = 0;
     setCurrentLesson(l);
     setSessionSeconds(0);
   };
@@ -228,8 +280,8 @@ export const LmsPlayer: React.FC<LmsPlayerProps> = ({ user }) => {
                     </button>
 
                     <div className="text-xs text-slate-300 flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                      <span>Heartbeat đồng bộ mỗi 5s</span>
+                      <span className={`w-2 h-2 rounded-full ${isPlaying && isTabActive ? 'bg-emerald-400 animate-ping' : 'bg-slate-500'}`}></span>
+                      <span>{!isTabActive ? 'Tạm dừng (Rời tab)' : 'Heartbeat đồng bộ mỗi 15s'}</span>
                     </div>
                   </div>
                 </div>

@@ -5,8 +5,10 @@ import {
   Body,
   Query,
   Param,
+  Req,
   UseGuards,
 } from '@nestjs/common';
+import type { Request } from 'express';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth, ApiQuery } from '@nestjs/swagger';
 import { LmsService } from './lms.service';
 import { UpdateProgressDto } from './dto/update-progress.dto';
@@ -27,14 +29,23 @@ export class LmsController {
   @Post('heartbeat-progress')
   @Roles(Role.STUDENT)
   @ApiOperation({
-    summary: 'fn_access_lms_lessons - Ghi nhận thời gian học tích lũy (Heartbeat mỗi 30-60s khi xem video lý thuyết)',
+    summary: 'fn_access_lms_lessons - Ghi nhận thời gian học tích lũy (Heartbeat mỗi 15 giây kèm chống gian lận & ghi IP)',
   })
   @ApiResponse({ status: 200, description: 'Cập nhật tiến độ học tập thành công.' })
   async updateProgress(
     @CurrentUser('userId') studentId: number,
     @Body() dto: UpdateProgressDto,
+    @Req() req: Request,
   ) {
-    const data = await this.lmsService.updateProgress(studentId, dto);
+    const forwarded = req.headers['x-forwarded-for'];
+    const rawIp = Array.isArray(forwarded)
+      ? forwarded[0]
+      : typeof forwarded === 'string'
+        ? forwarded.split(',')[0].trim()
+        : req.ip || req.socket?.remoteAddress || '';
+    const clientIp = rawIp ? rawIp.slice(0, 50) : null;
+
+    const data = await this.lmsService.updateProgress(studentId, dto, clientIp);
     return {
       message: 'Cập nhật tiến độ học tập thành công.',
       data,

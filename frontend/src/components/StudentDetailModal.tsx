@@ -1,4 +1,4 @@
-import { getMediaUrl } from '../services/api';
+import { AvatarImage } from './AvatarImage';
 import React, { useState, useEffect } from 'react';
 import {api } from '../services/api';
 import {
@@ -112,17 +112,16 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
         <div className="p-5 border-b border-slate-100 bg-slate-50/70 flex items-start justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="relative group/modalAvatar shrink-0" title="Admin: Nhấn để đổi ảnh đại diện cho học viên này">
-            {tongQuan?.AvatarUrl ? (
-              <img
-                src={getMediaUrl(tongQuan.AvatarUrl)}
-                alt={tongQuan.HoVaTen}
-                className="w-14 h-14 rounded-2xl object-cover border-2 border-amber-400 shadow-md shrink-0"
-              />
-            ) : (
-              <div className="w-14 h-14 rounded-2xl bg-amber-400/20 text-amber-700 flex items-center justify-center font-bold text-lg border border-amber-200 shadow-xs shrink-0">
-                {tongQuan?.HoVaTen ? tongQuan.HoVaTen.charAt(0).toUpperCase() : <GraduationCap className="w-6 h-6" />}
-              </div>
-            )}
+            <AvatarImage
+              src={tongQuan?.AvatarUrl}
+              alt={tongQuan?.HoVaTen || 'Học viên'}
+              className="w-14 h-14 rounded-2xl object-cover border-2 border-amber-400 shadow-md shrink-0"
+              fallback={
+                <div className="w-14 h-14 rounded-2xl bg-amber-400/20 text-amber-700 flex items-center justify-center font-bold text-lg border border-amber-200 shadow-xs shrink-0">
+                  {tongQuan?.HoVaTen ? tongQuan.HoVaTen.charAt(0).toUpperCase() : <GraduationCap className="w-6 h-6" />}
+                </div>
+              }
+            />
             <label className="absolute inset-0 bg-slate-950/65 rounded-2xl flex items-center justify-center opacity-0 group-hover/modalAvatar:opacity-100 transition-opacity cursor-pointer shadow-md">
               {uploadingAvatar ? (
                 <Loader2 className="w-5 h-5 text-amber-400 animate-spin" />

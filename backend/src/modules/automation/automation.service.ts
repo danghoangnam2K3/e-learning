@@ -335,16 +335,29 @@ export class AutomationService {
       [JSON.stringify(khoaHocInfo), JSON.stringify(hocVienList), executorId],
     );
 
-    // Đồng bộ đường dẫn AvatarUrl vào CSDL dbo.NguoiDung
+    // Đồng bộ đường dẫn AvatarUrl vào CSDL dbo.NguoiDung và dọn file ảnh cũ nếu thay thế
     for (const hv of hocVienList) {
       if (hv.AvatarUrl) {
         try {
+          const prevRows = await this.dataSource.query(
+            `SELECT TOP 1 AvatarUrl FROM dbo.NguoiDung WHERE (SoCCCD = @0 OR TenDangNhap = @0) AND DaXoa = 0`,
+            [hv.SoCCCD],
+          );
+          const oldUrl = prevRows?.[0]?.AvatarUrl;
           await this.dataSource.query(
             `UPDATE dbo.NguoiDung 
              SET AvatarUrl = @0, NgayCapNhat = GETDATE() 
              WHERE (SoCCCD = @1 OR TenDangNhap = @1) AND DaXoa = 0`,
             [hv.AvatarUrl, hv.SoCCCD],
           );
+          if (oldUrl && typeof oldUrl === 'string' && oldUrl.startsWith('/uploads/avatars/') && oldUrl !== hv.AvatarUrl) {
+            const oldFile = path.join(process.cwd(), oldUrl);
+            if (fs.existsSync(oldFile)) {
+              try {
+                fs.unlinkSync(oldFile);
+              } catch {}
+            }
+          }
         } catch (dbErr: any) {
           this.logger.warn(`Lỗi cập nhật AvatarUrl cho học viên ${hv.SoCCCD}: ${dbErr?.message}`);
         }

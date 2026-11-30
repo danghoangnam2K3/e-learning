@@ -1,20 +1,35 @@
+const fs = require('fs');
+const path = require('path');
 const { DataSource } = require('typeorm');
 
+const envPath = path.join(__dirname, '.env');
+const env = {};
+if (fs.existsSync(envPath)) {
+  fs.readFileSync(envPath, 'utf8')
+    .split(/\r?\n/)
+    .forEach((line) => {
+      const m = line.match(/^\s*([^#=]+?)\s*=\s*(.*)\s*$/);
+      if (m) env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+    });
+}
+
+const port = env.DB_PORT ? parseInt(env.DB_PORT, 10) : 1433;
 const AppDataSource = new DataSource({
   type: 'mssql',
-  host: '127.0.0.1',
-  port: 58222,
-  username: 'sa',
-  password: 'Nam@07112003',
-  database: 'QL_DaoTaoLaiXe',
+  host: env.DB_HOST || '127.0.0.1',
+  port,
+  username: env.DB_USERNAME || 'sa',
+  password: env.DB_PASSWORD,
+  database: env.DB_NAME || 'QL_DaoTaoLaiXe',
   options: {
-    encrypt: false,
+    encrypt: env.DB_ENCRYPT === 'true',
     trustServerCertificate: true,
+    instanceName: env.DB_PORT ? undefined : env.DB_INSTANCE,
   },
   extra: {
     pool: {
-      max: 1,
-      min: 1,
+      max: parseInt(env.DB_POOL_MAX || '5', 10),
+      min: parseInt(env.DB_POOL_MIN || '1', 10),
     },
   },
 });
