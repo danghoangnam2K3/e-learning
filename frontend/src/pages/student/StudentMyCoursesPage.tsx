@@ -69,10 +69,9 @@ export const StudentMyCoursesPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. Header Banner */}
-      <div className="bg-gradient-to-r from-[#0c1322] via-[#162035] to-[#1e293b] rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-slate-700/50">
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-radial from-amber-400/10 via-transparent to-transparent pointer-events-none"></div>
+      <div className="bg-[#1e4e8c] rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden border border-[#163b6b]">
         <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 font-bold text-xs mb-3 border border-amber-400/30">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-white font-bold text-xs mb-3 border border-white/25">
             <Award className="w-3.5 h-3.5" />
             <span>Chương Trình Đào Tạo Lý Thuyết Chuẩn Quốc Gia</span>
           </div>
@@ -94,7 +93,7 @@ export const StudentMyCoursesPage: React.FC = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Tìm theo tên khóa, lớp học, hạng GPLX..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400 transition-all placeholder:text-slate-400 font-medium"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e4e8c]/15 focus:border-[#1e4e8c] transition-all placeholder:text-slate-400 font-medium"
           />
         </div>
 
@@ -116,7 +115,7 @@ export const StudentMyCoursesPage: React.FC = () => {
       {/* 3. Loading & Error States */}
       {loading && (
         <div className="py-20 flex flex-col items-center justify-center space-y-3">
-          <div className="w-10 h-10 border-4 border-amber-400/20 border-t-amber-400 rounded-full animate-spin"></div>
+          <div className="w-10 h-10 border-4 border-[#1e4e8c]/15 border-t-[#1e4e8c] rounded-full animate-spin"></div>
           <span className="text-xs font-semibold text-slate-500">Đang đồng bộ dữ liệu khóa học...</span>
         </div>
       )}
@@ -140,7 +139,7 @@ export const StudentMyCoursesPage: React.FC = () => {
       {/* 4. Course Cards Grid */}
       {!loading && !error && totalCoursesCount === 0 && (
         <div className="bg-white rounded-3xl p-12 text-center border border-slate-200/80 shadow-sm max-w-lg mx-auto">
-          <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 rounded-2xl bg-amber-50 text-[#1e4e8c] flex items-center justify-center mx-auto mb-4">
             <BookOpen className="w-8 h-8" />
           </div>
           <h3 className="text-base font-bold text-slate-800 mb-1">
@@ -171,13 +170,13 @@ export const StudentMyCoursesPage: React.FC = () => {
             return (
               <div
                 key={course.maLopHoc}
-                className="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-amber-300 transition-all duration-300 flex flex-col overflow-hidden group"
+                className="bg-white rounded-3xl border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-[#c7daf4] transition-all duration-300 flex flex-col overflow-hidden group"
               >
                 {/* Card Header */}
-                <div className="p-6 border-b border-slate-100 bg-gradient-to-br from-slate-50/80 to-white">
+                <div className="p-6 border-b border-slate-100 bg-[#f8f9fb]">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="flex items-center gap-2">
-                      <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shadow-sm">
+                      <span className="px-3 py-1 rounded-xl bg-[#fef6e8] text-[#9a4d0c] border border-[#f2d6a7] font-extrabold text-xs">
                         Hạng {course.maHangGPLX}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-bold text-[11px] border border-slate-200">
@@ -201,7 +200,7 @@ export const StudentMyCoursesPage: React.FC = () => {
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-heading font-black text-slate-900 group-hover:text-amber-600 transition-colors">
+                  <h3 className="text-lg font-heading font-black text-slate-900 group-hover:text-[#1e4e8c] transition-colors">
                     {course.tenKhoaHoc}
                   </h3>
                   <p className="text-xs font-semibold text-slate-500 mt-0.5">
@@ -218,7 +217,7 @@ export const StudentMyCoursesPage: React.FC = () => {
                         Giáo viên hướng dẫn
                       </span>
                       <div className="font-bold text-slate-800 flex items-center gap-1.5 truncate">
-                        <UserCheck className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                        <UserCheck className="w-3.5 h-3.5 text-[#1e4e8c] shrink-0" />
                         <span className="truncate">{course.tenGiaoVien || 'Chưa phân công'}</span>
                       </div>
                       {course.soDienThoaiGiaoVien && (
@@ -254,10 +253,10 @@ export const StudentMyCoursesPage: React.FC = () => {
                   <div className="p-4 rounded-2xl bg-amber-50/40 border border-amber-200/60 space-y-2.5">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-slate-700 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-4 h-4 text-amber-500" />
+                        <CheckCircle2 className="w-4 h-4 text-[#1e4e8c]" />
                         Tiến độ hoàn thành bài giảng
                       </span>
-                      <span className="font-heading font-black text-amber-600 text-sm">
+                      <span className="font-heading font-black text-[#1e4e8c] text-sm">
                         {course.tiLeHoanThanh}%
                       </span>
                     </div>
@@ -265,7 +264,7 @@ export const StudentMyCoursesPage: React.FC = () => {
                     {/* Progress Bar */}
                     <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
                       <div
-                        className="bg-gradient-to-r from-amber-500 to-amber-400 h-full rounded-full transition-all duration-700 ease-out"
+                        className="bg-[#1e4e8c] h-full rounded-full transition-all duration-700 ease-out"
                         style={{ width: `${Math.min(100, course.tiLeHoanThanh)}%` }}
                       ></div>
                     </div>
@@ -290,7 +289,7 @@ export const StudentMyCoursesPage: React.FC = () => {
 
                   <button
                     onClick={() => navigate(`/hoc/khoahoc/${course.maLopHoc}`)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 hover:shadow-lg hover:shadow-amber-400/20 transition-all cursor-pointer group-hover:scale-102"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1e4e8c] text-white font-bold text-xs hover:bg-[#163b6b] transition-all cursor-pointer group-hover:scale-102"
                   >
                     <span>Vào học ngay</span>
                     <ArrowRight className="w-4 h-4" />

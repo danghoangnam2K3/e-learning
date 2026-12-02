@@ -77,7 +77,7 @@ export const StudentCourseDetailPage: React.FC = () => {
   if (loading) {
     return (
       <div className="py-24 flex flex-col items-center justify-center space-y-3">
-        <div className="w-10 h-10 border-4 border-amber-400/20 border-t-amber-400 rounded-full animate-spin"></div>
+        <div className="w-10 h-10 border-4 border-[#1e4e8c]/15 border-t-[#1e4e8c] rounded-full animate-spin"></div>
         <span className="text-xs font-semibold text-slate-500">Đang chuẩn bị đề cương học tập...</span>
       </div>
     );
@@ -95,7 +95,7 @@ export const StudentCourseDetailPage: React.FC = () => {
         </p>
         <button
           onClick={() => navigate('/hoc/khoahoc')}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 transition-colors"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1e4e8c] text-white font-bold text-xs hover:bg-[#163b6b] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Quay lại Khóa học của tôi</span>
@@ -112,9 +112,9 @@ export const StudentCourseDetailPage: React.FC = () => {
       <div className="flex items-center justify-between gap-4">
         <button
           onClick={() => navigate('/hoc/khoahoc')}
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-amber-600 transition-colors cursor-pointer group"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#1e4e8c] transition-colors cursor-pointer group"
         >
-          <div className="p-2 rounded-xl bg-white border border-slate-200 group-hover:border-amber-300 group-hover:bg-amber-50 transition-colors">
+          <div className="p-2 rounded-xl bg-white border border-slate-200 group-hover:border-[#c7daf4] group-hover:bg-amber-50 transition-colors">
             <ArrowLeft className="w-4 h-4" />
           </div>
           <span>Quay lại danh sách khóa học</span>
@@ -130,11 +130,11 @@ export const StudentCourseDetailPage: React.FC = () => {
       </div>
 
       {/* 2. Course Hero Banner */}
-      <div className="bg-gradient-to-br from-[#0c1322] via-[#162035] to-[#1e293b] rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-slate-700/50 relative overflow-hidden">
+      <div className="bg-[#1e4e8c] rounded-3xl p-6 sm:p-8 text-white border border-[#163b6b] relative overflow-hidden">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-xs shadow-sm">
+              <span className="px-3 py-1 rounded-xl bg-[#fef6e8] text-[#9a4d0c] border border-[#f2d6a7] font-extrabold text-xs">
                 Hạng {thongTinKhoaHoc.maHangGPLX}
               </span>
               <span className="px-2.5 py-0.5 rounded-lg bg-white/10 text-slate-300 font-bold text-xs border border-white/10">
@@ -154,14 +154,14 @@ export const StudentCourseDetailPage: React.FC = () => {
             {/* Teacher Info */}
             <div className="pt-2 flex flex-wrap items-center gap-4 text-xs">
               <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl border border-white/10">
-                <UserCheck className="w-4 h-4 text-amber-400" />
+                <UserCheck className="w-4 h-4 text-blue-200" />
                 <span className="text-slate-300">
                   Giáo viên: <strong className="text-white">{thongTinLop.tenGiaoVien}</strong>
                 </span>
               </div>
               {thongTinLop.soDienThoaiGiaoVien && (
                 <div className="flex items-center gap-1.5 text-slate-300">
-                  <Phone className="w-3.5 h-3.5 text-amber-400" />
+                  <Phone className="w-3.5 h-3.5 text-blue-200" />
                   <span>{thongTinLop.soDienThoaiGiaoVien}</span>
                 </div>
               )}
@@ -172,14 +172,14 @@ export const StudentCourseDetailPage: React.FC = () => {
           <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/15 min-w-[280px] space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-300">Tiến độ hoàn thành</span>
-              <span className="text-xl font-heading font-black text-amber-400">
+              <span className="text-xl font-heading font-extrabold text-white">
                 {tienDoTongHop.tiLeHoanThanh}%
               </span>
             </div>
 
-            <div className="w-full bg-slate-900/60 h-2.5 rounded-full overflow-hidden">
+            <div className="w-full bg-white/20 h-2.5 rounded-full overflow-hidden">
               <div
-                className="bg-gradient-to-r from-amber-500 to-amber-300 h-full rounded-full transition-all duration-700"
+                className="bg-white h-full rounded-full transition-all duration-700"
                 style={{ width: `${Math.min(100, tienDoTongHop.tiLeHoanThanh)}%` }}
               ></div>
             </div>
@@ -193,7 +193,7 @@ export const StudentCourseDetailPage: React.FC = () => {
               </div>
               <div className="p-2 rounded-xl bg-black/20">
                 <span className="text-slate-400 block text-[10px]">Thời gian học</span>
-                <span className="font-bold text-amber-300 text-sm">
+                <span className="font-bold text-blue-100 text-sm">
                   {tienDoTongHop.tongThoiGianHocGio}h / {thongTinKhoaHoc.tongSoGioLyThuyet}h
                 </span>
               </div>
@@ -206,7 +206,7 @@ export const StudentCourseDetailPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-heading font-black text-slate-900 flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-amber-500" />
+            <BookOpen className="w-5 h-5 text-[#1e4e8c]" />
             <span>Chương Trình Đào Tạo & Danh Sách Bài Học</span>
           </h2>
           <p className="text-xs text-slate-500">
@@ -251,7 +251,7 @@ export const StudentCourseDetailPage: React.FC = () => {
                     className={`w-9 h-9 rounded-2xl flex items-center justify-center font-bold text-sm shrink-0 ${
                       isChapterComplete
                         ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
-                        : 'bg-amber-50 text-amber-600 border border-amber-200'
+                        : 'bg-amber-50 text-[#1e4e8c] border border-amber-200'
                     }`}
                   >
                     {isChapterComplete ? (
@@ -324,7 +324,7 @@ export const StudentCourseDetailPage: React.FC = () => {
                           onClick={() =>
                             navigate(`/hoc/khoahoc/${thongTinLop.maLopHoc}/baihoc/${lesson.maBaiGiang}`)
                           }
-                          className="bg-white p-4 rounded-2xl border border-slate-200/80 hover:border-amber-400 hover:shadow-md transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
+                          className="bg-white p-4 rounded-2xl border border-[#e2e5ec] hover:border-[#1e4e8c] hover:shadow-sm transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
                         >
                           <div className="flex items-center gap-3.5 flex-1 min-w-0">
                             <div
@@ -332,7 +332,7 @@ export const StudentCourseDetailPage: React.FC = () => {
                                 isLessonDone
                                   ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
                                   : isLessonActive
-                                  ? 'bg-amber-400 text-slate-950 font-bold shadow-sm'
+                                  ? 'bg-[#1e4e8c] text-white font-bold'
                                   : 'bg-slate-100 text-slate-400 border border-slate-200'
                               }`}
                             >
@@ -356,7 +356,7 @@ export const StudentCourseDetailPage: React.FC = () => {
                                   </span>
                                 )}
                               </div>
-                              <h4 className="text-sm font-bold text-slate-900 group-hover:text-amber-600 transition-colors truncate">
+                              <h4 className="text-sm font-bold text-slate-900 group-hover:text-[#1e4e8c] transition-colors truncate">
                                 {lesson.tenBaiGiang}
                               </h4>
                             </div>
@@ -393,9 +393,9 @@ export const StudentCourseDetailPage: React.FC = () => {
 
                   {/* Mục Kiểm tra lý thuyết cuối chương */}
                   {chapter.kiemTraLyThuyet && (
-                    <div className="mt-4 p-4 rounded-2xl bg-gradient-to-r from-amber-500/10 via-amber-400/5 to-transparent border border-amber-300/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="mt-4 p-4 rounded-2xl bg-[#eef4fc] border border-[#c7daf4] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-bold shrink-0 shadow-sm">
+                        <div className="w-10 h-10 rounded-xl bg-[#1e4e8c] text-white flex items-center justify-center font-bold shrink-0 shadow-sm">
                           <FileQuestion className="w-5 h-5 stroke-[2.5]" />
                         </div>
                         <div>
@@ -419,7 +419,7 @@ export const StudentCourseDetailPage: React.FC = () => {
                             `Hệ thống thi thử trắc nghiệm ${chapter.kiemTraLyThuyet.tieuDe} đang được kết nối với ngân hàng 600 câu hỏi sát hạch!`
                           );
                         }}
-                        className="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 hover:bg-slate-800 text-xs font-bold transition-all cursor-pointer shrink-0 shadow-sm"
+                        className="px-4 py-2 rounded-xl bg-[#1e4e8c] text-white hover:bg-[#163b6b] text-xs font-bold transition-all cursor-pointer shrink-0 shadow-sm"
                       >
                         Làm bài kiểm tra
                       </button>

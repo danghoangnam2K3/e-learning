@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react';
 
 export interface PaginationFooterProps {
@@ -73,7 +73,7 @@ export const PaginationFooter: React.FC<PaginationFooterProps> = ({
             {endItem}
           </strong>{' '}
           của tổng số{' '}
-          <strong className={isDark ? 'text-amber-400 font-bold' : 'text-amber-600 font-bold'}>
+          <strong className={isDark ? 'text-blue-400 font-bold' : 'text-[#1e4e8c] font-bold'}>
             {totalItems}
           </strong>{' '}
           {itemName}
@@ -93,8 +93,8 @@ export const PaginationFooter: React.FC<PaginationFooterProps> = ({
             }}
             className={`px-2 py-1 rounded-lg border text-xs font-semibold focus:outline-none transition-colors cursor-pointer ${
               isDark
-                ? 'bg-slate-900 border-slate-700 text-slate-200 focus:border-amber-400'
-                : 'bg-slate-50 border-slate-200 text-slate-800 focus:border-amber-400 focus:bg-white'
+                ? 'bg-slate-900 border-slate-700 text-slate-200 focus:border-[#1e4e8c]'
+                : 'bg-[#f8f9fb] border-[#e2e5ec] text-slate-800 focus:border-[#1e4e8c] focus:bg-white'
             }`}
           >
             {pageSizeOptions.map((opt) => (
@@ -157,7 +157,7 @@ export const PaginationFooter: React.FC<PaginationFooterProps> = ({
                 onClick={() => onPageChange(item)}
                 className={`min-w-7 h-7 px-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-amber-400 text-slate-950 shadow-sm shadow-amber-400/30'
+                    ? 'bg-[#1e4e8c] text-white'
                     : isDark
                     ? 'text-slate-400 hover:text-slate-100 hover:bg-slate-800'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'

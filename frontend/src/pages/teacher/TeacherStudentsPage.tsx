@@ -107,9 +107,9 @@ export const TeacherStudentsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. Header Banner */}
-      <div className="bg-gradient-to-r from-[#0c1322] via-[#162035] to-[#1e293b] rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-slate-700/50">
+      <div className="bg-[#1e4e8c] rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden border border-[#163b6b]">
         <div className="relative z-10 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 font-bold text-xs mb-3 border border-amber-400/30">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-white font-bold text-xs mb-3 border border-white/25">
             <Award className="w-3.5 h-3.5" />
             <span>Phân Hệ Quản Lý & Giám Sát Học Viên</span>
           </div>
@@ -132,7 +132,7 @@ export const TeacherStudentsPage: React.FC = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Tìm theo tên học viên, CCCD, số điện thoại..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400 transition-all font-medium"
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs focus:outline-none focus:ring-2 focus:ring-[#1e4e8c]/15 focus:border-[#1e4e8c] transition-all font-medium"
           />
         </div>
 
@@ -146,7 +146,7 @@ export const TeacherStudentsPage: React.FC = () => {
                 setSelectedClassId(e.target.value);
                 setSearchParams(e.target.value ? { lopId: e.target.value } : {});
               }}
-              className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400/30 transition-all cursor-pointer"
+              className="px-3.5 py-2.5 rounded-xl border border-[#e2e5ec] bg-[#f8f9fb] text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#1e4e8c]/15 focus:border-[#1e4e8c] transition-all cursor-pointer"
             >
               <option value="">-- Tất cả các lớp phụ trách ({classes.length}) --</option>
               {classes.map((c) => (
@@ -171,7 +171,7 @@ export const TeacherStudentsPage: React.FC = () => {
       {/* 3. Loading & Error States */}
       {loading && (
         <div className="py-20 flex flex-col items-center justify-center space-y-3">
-          <div className="w-10 h-10 border-4 border-amber-400/20 border-t-amber-400 rounded-full animate-spin"></div>
+          <div className="w-10 h-10 border-4 border-[#1e4e8c]/15 border-t-[#1e4e8c] rounded-full animate-spin"></div>
           <span className="text-xs font-semibold text-slate-500">Đang đồng bộ danh sách học viên...</span>
         </div>
       )}
@@ -197,7 +197,7 @@ export const TeacherStudentsPage: React.FC = () => {
         <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
           <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-amber-500" />
+              <Users className="w-4 h-4 text-[#1e4e8c]" />
               <h3 className="text-xs font-heading font-black text-slate-800 uppercase tracking-wider">
                 Danh sách học viên ({filteredStudents.length} / {students.length})
               </h3>
@@ -269,7 +269,7 @@ export const TeacherStudentsPage: React.FC = () => {
                   {paginatedStudents.map((s) => (
                     <tr
                       key={s.MaHocVien}
-                      className="hover:bg-amber-50/30 transition-colors group"
+                      className="hover:bg-[#f8f9fb] transition-colors group"
                     >
                       {/* Name & Avatar */}
                       <td className="py-3 px-4">
@@ -288,15 +288,15 @@ export const TeacherStudentsPage: React.FC = () => {
                             <img
                               src={getMediaUrl(s.AvatarUrl)}
                               alt={s.HoVaTen}
-                              className="w-8 h-8 rounded-xl object-cover border border-amber-300 shadow-sm shrink-0 group-hover:scale-105 transition-transform"
+                              className="w-8 h-8 rounded-xl object-cover border border-[#c7daf4] shrink-0 transition-transform"
                             />
                           ) : (
-                            <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-bold flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                            <div className="w-8 h-8 rounded-xl bg-[#eef4fc] text-[#1e4e8c] border border-[#c7daf4] font-bold flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
                               {s.HoVaTen ? s.HoVaTen.charAt(0).toUpperCase() : 'H'}
                             </div>
                           )}
                           <div>
-                            <span className="font-bold text-slate-900 group-hover:text-amber-600 transition-colors block">
+                            <span className="font-bold text-slate-900 group-hover:text-[#1e4e8c] transition-colors block">
                               {s.HoVaTen}
                             </span>
                             <span className="text-[10px] text-slate-400 font-mono">
@@ -316,7 +316,7 @@ export const TeacherStudentsPage: React.FC = () => {
                         {s.SoDienThoai ? (
                           <a
                             href={`tel:${s.SoDienThoai}`}
-                            className="inline-flex items-center gap-1 font-mono text-slate-600 hover:text-amber-600 transition-colors"
+                            className="inline-flex items-center gap-1 font-mono text-slate-600 hover:text-[#1e4e8c] transition-colors"
                           >
                             <Phone className="w-3 h-3 text-slate-400" />
                             <span>{s.SoDienThoai}</span>

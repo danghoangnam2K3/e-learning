@@ -253,7 +253,7 @@ export const CourseList: React.FC<CourseListProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-xl font-black font-heading tracking-tight text-slate-800 uppercase flex items-center gap-2.5">
-            <BookOpen className="w-6 h-6 text-amber-500" />
+            <BookOpen className="w-6 h-6 text-[#1e4e8c]" />
             <span>Danh Sách Toàn Bộ Khóa Học</span>
           </h2>
           <p className="text-xs text-slate-500 font-medium">
@@ -273,7 +273,7 @@ export const CourseList: React.FC<CourseListProps> = ({
           {/* Nút Thêm Khóa Học Mới Thủ Công */}
           <button
             onClick={handleOpenCreateModal}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#042954] hover:bg-[#031e3e] text-amber-400 font-bold text-xs shadow-md transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-[#eef4fc] text-[#1e4e8c] border border-[#c7daf4] font-bold text-xs transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>+ Thêm khóa học</span>
@@ -283,7 +283,7 @@ export const CourseList: React.FC<CourseListProps> = ({
           {onNavigateToReport1 && (
             <button
               onClick={onNavigateToReport1}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-400/20 transition-all cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold text-xs transition-all cursor-pointer"
             >
               <FileCode2 className="w-4 h-4" />
               <span>+ Nạp từ Báo cáo 1 (.XML)</span>
@@ -293,13 +293,13 @@ export const CourseList: React.FC<CourseListProps> = ({
       </div>
 
       {/* 2. Banner giải thích nghiệp vụ & quy tắc liên kết */}
-      <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-3 text-xs text-amber-950 shadow-xs">
-        <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shrink-0 mt-0.5">
+      <div className="p-4 rounded-2xl bg-[#eef4fc] border border-[#c7daf4] flex items-start gap-3 text-xs text-slate-800">
+        <div className="w-8 h-8 rounded-xl bg-[#1e4e8c] text-white flex items-center justify-center font-bold shrink-0 mt-0.5">
           💡
         </div>
         <div>
-          <strong className="font-bold">Quy tắc liên kết giữa Khóa học và Bài giảng:</strong>
-          <p className="text-[11px] text-amber-900/80 mt-0.5 leading-relaxed">
+          <strong className="font-bold text-[#1e4e8c]">Quy tắc liên kết giữa Khóa học và Bài giảng:</strong>
+          <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
             - <strong>Khóa học thực tế</strong>: Là khóa đào tạo đang vận hành với danh sách học viên thật (ví dụ: <em>B số sàn KHÓA 01/2026, Khóa 45 Nhóm 01...</em>). Bạn có thể thêm thủ công hoặc tự động nạp từ Báo cáo 1.
             <br />
             - <strong>Khung bài giảng mẫu</strong>: Là mẫu chương trình học lý thuyết chuẩn (<em>B số sàn, B số tự động, C1</em>) gồm 8 chương, 30-32 bài giảng và tổng số giờ yêu cầu. Khi tạo khóa học, bạn chỉ cần liên kết với khung bài giảng mẫu tương ứng.
@@ -318,7 +318,7 @@ export const CourseList: React.FC<CourseListProps> = ({
               placeholder="Tìm theo tên khóa học (B số sàn khóa 1...), mã khóa hoặc hạng GPLX..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white transition-all font-medium"
+              className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all font-medium"
             />
           </div>
 
@@ -326,7 +326,7 @@ export const CourseList: React.FC<CourseListProps> = ({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-amber-400"
+            className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#1e4e8c]"
           >
             <option value="ALL">Tất cả trạng thái</option>
             <option value="Đang đào tạo">Đang đào tạo</option>
@@ -372,7 +372,7 @@ export const CourseList: React.FC<CourseListProps> = ({
               <p>{loading ? 'Đang tải danh sách khóa học thực tế...' : 'Không tìm thấy khóa học nào phù hợp.'}</p>
               <button
                 onClick={handleOpenCreateModal}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-amber-400 text-slate-950 font-bold text-xs rounded-xl shadow-sm hover:bg-amber-500 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-[#1e4e8c] text-white font-bold text-xs rounded-xl hover:bg-[#163b6b] cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Thêm Khóa Học Mới Ngay</span>
@@ -382,7 +382,7 @@ export const CourseList: React.FC<CourseListProps> = ({
             paginatedCourses.map((c) => (
               <div
                 key={c.MaLopHoc}
-                className="akkhor-card p-5 flex flex-col justify-between space-y-4 hover:border-amber-400/60 group transition-all relative"
+                className="akkhor-card p-5 flex flex-col justify-between space-y-4 hover:border-[#1e4e8c]/60 group transition-all relative"
               >
                 <div className="space-y-3">
                   {/* Badge & Quick Action Menu */}
@@ -400,7 +400,7 @@ export const CourseList: React.FC<CourseListProps> = ({
                       <button
                         onClick={() => handleOpenEditModal(c)}
                         title="Chỉnh sửa khóa học"
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-[#1e4e8c] hover:bg-[#eef4fc] transition-colors cursor-pointer"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
@@ -418,13 +418,13 @@ export const CourseList: React.FC<CourseListProps> = ({
 
                   {/* Title & Code */}
                   <div>
-                    <h3 className="font-heading font-bold text-base text-slate-800 group-hover:text-amber-600 transition-colors">
+                    <h3 className="font-heading font-bold text-base text-slate-800 group-hover:text-[#1e4e8c] transition-colors">
                       {c.TenLopHoc}
                     </h3>
                     <div className="text-[11px] text-slate-400 font-mono mt-0.5 flex items-center gap-2">
                       <span>Mã: {c.MaLopHocCode}</span>
                       {c.TenGiaoVien && (
-                        <span className="text-indigo-600 font-semibold">• GV: {c.TenGiaoVien}</span>
+                        <span className="text-[#1e4e8c] font-semibold">• GV: {c.TenGiaoVien}</span>
                       )}
                     </div>
                   </div>
@@ -468,7 +468,7 @@ export const CourseList: React.FC<CourseListProps> = ({
 
                   <button
                     onClick={() => onNavigateToLessons(c.MaKhoaHoc)}
-                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold transition-colors cursor-pointer"
+                    className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold transition-colors cursor-pointer"
                   >
                     <Layers className="w-3.5 h-3.5" />
                     <span>Khung bài giảng</span>
@@ -552,7 +552,7 @@ export const CourseList: React.FC<CourseListProps> = ({
                     <tr key={c.MaLopHoc} className="hover:bg-slate-50/80 transition-colors group">
                       <td className="py-3.5 px-4 font-mono font-bold text-slate-700">{c.MaLopHocCode}</td>
                       <td className="py-3.5 px-4">
-                        <div className="font-bold text-slate-800 text-sm group-hover:text-amber-600 transition-colors">
+                        <div className="font-bold text-slate-800 text-sm group-hover:text-[#1e4e8c] transition-colors">
                           {c.TenLopHoc}
                         </div>
                         {c.TenGiaoVien && (
@@ -636,9 +636,9 @@ export const CourseList: React.FC<CourseListProps> = ({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
             {/* Modal Header */}
-            <div className="px-6 py-4 bg-[#042954] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#1e4e8c] text-white flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-bold">
+                <div className="w-8 h-8 rounded-lg bg-white/15 text-white flex items-center justify-center font-bold">
                   {isEditMode ? <Edit2 className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
                 </div>
                 <div>
@@ -678,7 +678,7 @@ export const CourseList: React.FC<CourseListProps> = ({
                   placeholder="Ví dụ: B số sàn KHÓA 02/2026 hoặc Lớp B2 Khóa 46"
                   value={formData.tenLopHoc}
                   onChange={(e) => setFormData({ ...formData, tenLopHoc: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-amber-400 focus:bg-white transition-colors"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-colors"
                 />
               </div>
 
@@ -694,7 +694,7 @@ export const CourseList: React.FC<CourseListProps> = ({
                     placeholder="K26-B2-02"
                     value={formData.maLopHocCode}
                     onChange={(e) => setFormData({ ...formData, maLopHocCode: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 uppercase focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 uppercase focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
 
@@ -706,7 +706,7 @@ export const CourseList: React.FC<CourseListProps> = ({
                     required
                     value={formData.maKhoaHoc}
                     onChange={(e) => setFormData({ ...formData, maKhoaHoc: parseInt(e.target.value, 10) })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   >
                     <option value={0}>-- Chọn khung bài giảng --</option>
                     {templates.map((t) => (
@@ -732,7 +732,7 @@ export const CourseList: React.FC<CourseListProps> = ({
                         maGiaoVienPhuTrach: e.target.value ? parseInt(e.target.value, 10) : undefined,
                       })
                     }
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   >
                     <option value="">-- Chưa phân công --</option>
                     {teachers.map((gv) => (
@@ -750,7 +750,7 @@ export const CourseList: React.FC<CourseListProps> = ({
                   <select
                     value={formData.trangThai}
                     onChange={(e) => setFormData({ ...formData, trangThai: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   >
                     <option value="Đang đào tạo">Đang đào tạo</option>
                     <option value="Sắp khai giảng">Sắp khai giảng</option>
@@ -770,7 +770,7 @@ export const CourseList: React.FC<CourseListProps> = ({
                     required
                     value={formData.ngayKhaiGiang}
                     onChange={(e) => setFormData({ ...formData, ngayKhaiGiang: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
 
@@ -783,7 +783,7 @@ export const CourseList: React.FC<CourseListProps> = ({
                     required
                     value={formData.ngayBeGiang}
                     onChange={(e) => setFormData({ ...formData, ngayBeGiang: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
               </div>
@@ -800,7 +800,7 @@ export const CourseList: React.FC<CourseListProps> = ({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 rounded-xl bg-[#042954] hover:bg-[#031e3e] text-amber-400 font-bold transition-colors cursor-pointer shadow-md disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold transition-colors cursor-pointer shadow-md disabled:opacity-50"
                 >
                   {submitting ? 'Đang lưu...' : isEditMode ? 'Lưu cập nhật' : 'Tạo khóa học'}
                 </button>

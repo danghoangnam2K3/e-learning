@@ -256,7 +256,7 @@ export const CourseReportView: React.FC = () => {
               </button>
             )}
             <h2 className="text-xl font-black font-heading tracking-tight text-slate-800 uppercase flex items-center gap-2.5">
-              <FileBarChart className="w-6 h-6 text-amber-500" />
+              <FileBarChart className="w-6 h-6 text-[#1e4e8c]" />
               <span>
                 {viewMode === 'overview'
                   ? 'Báo Cáo Khóa Học & Lớp Đào Tạo'
@@ -335,7 +335,7 @@ export const CourseReportView: React.FC = () => {
               <select
                 value={selectedCourseFilter}
                 onChange={(e) => handleFilterChange(Number(e.target.value))}
-                className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-400"
+                className="px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#1e4e8c]"
               >
                 <option value={0}>Tất cả khóa học</option>
                 {courses.map((c) => (
@@ -421,7 +421,7 @@ export const CourseReportView: React.FC = () => {
                           : 0;
 
                       return (
-                        <tr key={idx} className="hover:bg-amber-50/20 transition-colors">
+                        <tr key={idx} className="hover:bg-[#f8f9fb] transition-colors">
                           <td className="py-3.5 px-4">
                             <div className="font-bold text-slate-800 text-sm">
                               {item.TenKhoaHoc}
@@ -459,7 +459,7 @@ export const CourseReportView: React.FC = () => {
                             <div className="w-32 mx-auto space-y-1">
                               <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
                                 <div
-                                  className="bg-amber-500 h-2 rounded-full transition-all"
+                                  className="bg-[#1e4e8c] h-2 rounded-full transition-all"
                                   style={{ width: `${Math.min(rate, 100)}%` }}
                                 ></div>
                               </div>
@@ -525,24 +525,24 @@ export const CourseReportView: React.FC = () => {
         <div className="space-y-6">
           {/* Banner Thông Tin Lớp Học Chuẩn */}
           {classReport && (
-            <div className="akkhor-card p-5 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent border border-amber-200/80">
+            <div className="akkhor-card p-5 bg-[#eef4fc]/70 border border-[#c7daf4]">
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-2 text-xs font-bold text-amber-800 tracking-wider uppercase">
-                    <Building2 className="w-4 h-4 text-amber-600" />
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#1e4e8c] tracking-wider uppercase">
+                    <Building2 className="w-4 h-4 text-[#1e4e8c]" />
                     <span>Cơ Sở Đào Tạo Và Sát Hạch Lái Xe</span>
                   </div>
-                  <h3 className="text-lg lg:text-xl font-black text-slate-800 font-heading">
+                  <h3 className="text-lg lg:text-xl font-extrabold text-slate-900 font-heading">
                     {classReport.lopHoc.TenLopHoc} ({classReport.lopHoc.MaLopHocCode})
                   </h3>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
                     <div>
-                      Khóa: <strong className="text-slate-800">{classReport.lopHoc.TenKhoaHoc}</strong>
+                      Khóa: <strong className="text-slate-900">{classReport.lopHoc.TenKhoaHoc}</strong>
                     </div>
                     <div>•</div>
                     <div>
                       Hạng GPLX:{' '}
-                      <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold text-[11px]">
+                      <span className="px-2 py-0.5 rounded bg-[#fef6e8] text-[#9a4d0c] border border-[#f2d6a7] font-bold text-[11px]">
                         Hạng {classReport.lopHoc.MaHangGPLX}
                       </span>
                     </div>
@@ -599,7 +599,7 @@ export const CourseReportView: React.FC = () => {
                   placeholder="Tìm học viên theo họ tên, CCCD, nơi cư trú..."
                   value={studentSearch}
                   onChange={(e) => setStudentSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-400"
+                  className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#1e4e8c]"
                 />
               </div>
 
@@ -609,7 +609,7 @@ export const CourseReportView: React.FC = () => {
                 <select
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as any)}
-                  className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-amber-400"
+                  className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#1e4e8c]"
                 >
                   <option value="ALL">Tất cả đánh giá</option>
                   <option value="QUALIFIED">Đủ điều kiện</option>
@@ -627,7 +627,7 @@ export const CourseReportView: React.FC = () => {
                   const newClassId = Number(e.target.value);
                   if (newClassId > 0) handleSelectClass(newClassId);
                 }}
-                className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-400"
+                className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#1e4e8c]"
               >
                 {reports.map((r) => (
                   <option key={r.MaLopHoc} value={r.MaLopHoc}>
@@ -642,7 +642,7 @@ export const CourseReportView: React.FC = () => {
           <div className="akkhor-card overflow-hidden">
             <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-amber-500" />
+                <Layers className="w-4 h-4 text-[#1e4e8c]" />
                 <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
                   Bảng Chi Tiết 14 Cột Môn Học Lý Thuyết & Đánh Giá
                 </span>
@@ -727,15 +727,15 @@ export const CourseReportView: React.FC = () => {
                       return (
                         <tr
                           key={item.stt}
-                          className="hover:bg-amber-50/30 transition-colors group"
+                          className="hover:bg-[#f8f9fb] transition-colors group"
                         >
                           {/* STT */}
-                          <td className="py-3 px-2 text-center font-bold text-slate-600 sticky left-0 bg-white group-hover:bg-amber-50/50 z-10 border-r border-slate-100">
+                          <td className="py-3 px-2 text-center font-bold text-slate-600 sticky left-0 bg-white group-hover:bg-[#eef4fc]/60 z-10 border-r border-slate-100">
                             {item.stt}
                           </td>
 
                           {/* Họ và tên */}
-                          <td className="py-3 px-3 sticky left-12 bg-white group-hover:bg-amber-50/50 z-10 border-r border-slate-100">
+                          <td className="py-3 px-3 sticky left-12 bg-white group-hover:bg-[#eef4fc]/60 z-10 border-r border-slate-100">
                             <div className="font-bold text-slate-800 text-[13px]">
                               {item.hoVaTen}
                             </div>

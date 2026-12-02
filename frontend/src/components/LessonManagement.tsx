@@ -1,5 +1,6 @@
 import { formatVideoEmbedUrl, isYouTubeUrl } from '../utils/videoHelper';
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { api } from '../services/api';
 import { CurriculumSummaryItem, CurriculumDetailResponse, ChapterItem, LessonItem } from '../types';
 import { useDebounce } from '../hooks/useDebounce';
@@ -40,9 +41,11 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
   const [searchTerm, setSearchTerm] = useState('');
   const debouncedSearch = useDebounce(searchTerm, 300);
 
-  // Dropdown "..." menu đang mở ở hàng nào
+  // Dropdown "..." menu đang mở ở hàng nào + tọa độ fixed (Portal chống bị cắt bởi overflow-hidden)
   const [openActionDropdownId, setOpenActionDropdownId] = useState<number | null>(null);
+  const [dropdownPos, setDropdownPos] = useState<{ top: number; left: number } | null>(null);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const triggerBtnRef = useRef<HTMLButtonElement | null>(null);
 
   // Dữ liệu chi tiết của Khóa đang chỉnh sửa
   const [selectedCourseId, setSelectedCourseId] = useState<number | null>(initialCourseId || null);
@@ -161,16 +164,30 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
     }
   }, [initialCourseId]);
 
-  // Xử lý đóng dropdown "..." khi click bên ngoài
+  // Xử lý đóng dropdown "..." khi click bên ngoài, cuộn trang hoặc đổi kích thước cửa sổ
   useEffect(() => {
+    if (openActionDropdownId === null) return;
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(target) &&
+        (!triggerBtnRef.current || !triggerBtnRef.current.contains(target))
+      ) {
         setOpenActionDropdownId(null);
       }
     };
+    const handleCloseOnScrollOrResize = () => setOpenActionDropdownId(null);
+
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    window.addEventListener('scroll', handleCloseOnScrollOrResize, true);
+    window.addEventListener('resize', handleCloseOnScrollOrResize);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('scroll', handleCloseOnScrollOrResize, true);
+      window.removeEventListener('resize', handleCloseOnScrollOrResize);
+    };
+  }, [openActionDropdownId]);
 
   // 2. Tải chi tiết Khóa học khi vào chế độ 'detail'
   const loadCurriculumDetail = async (courseId: number) => {
@@ -477,7 +494,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <h2 className="text-xl font-black font-heading tracking-tight text-slate-800 uppercase flex items-center gap-2.5">
-                <BookOpen className="w-6 h-6 text-amber-500" />
+                <BookOpen className="w-6 h-6 text-[#1e4e8c]" />
                 <span>Khung Đào Tạo & Bài Giảng Theo Khóa Học</span>
               </h2>
               <p className="text-xs text-slate-500 font-medium">
@@ -487,13 +504,13 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
 
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2 text-xs text-slate-500 font-semibold bg-white border border-slate-200 px-3.5 py-2.5 rounded-xl shadow-sm">
-                <Sparkles className="w-4 h-4 text-amber-500" />
+                <Sparkles className="w-4 h-4 text-[#1e4e8c]" />
                 <span>Tổng số khung mẫu: <strong className="text-slate-800">{summaryList.length}</strong></span>
               </div>
 
               <button
                 onClick={() => setCourseModalState((prev) => ({ ...prev, isOpen: true }))}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-400/20 transition-all cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>+ Thêm Khung Mẫu Mới</span>
@@ -502,13 +519,13 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
           </div>
 
           {/* Banner hướng dẫn nghiệp vụ */}
-          <div className="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-3 text-xs text-amber-950">
-            <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 flex items-center justify-center font-black shrink-0 mt-0.5">
+          <div className="p-4 rounded-2xl bg-[#eef4fc] border border-[#c7daf4] flex items-start gap-3 text-xs text-slate-800">
+            <div className="w-8 h-8 rounded-xl bg-[#1e4e8c] text-white flex items-center justify-center font-bold shrink-0 mt-0.5">
               💡
             </div>
             <div>
-              <strong className="font-bold">Khung bài giảng mẫu dùng để làm gì?</strong>
-              <p className="text-[11px] text-amber-900/80 mt-0.5 leading-relaxed">
+              <strong className="font-bold text-[#1e4e8c]">Khung bài giảng mẫu dùng để làm gì?</strong>
+              <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">
                 Đây là bài giảng mẫu chuẩn (ví dụ: <strong>B số sàn</strong>, <strong>B số tự động</strong>, <strong>C1</strong>). Khi add tệp <strong>Báo cáo 1 (.XML)</strong>, hệ thống sẽ tự động đối chiếu: nếu khóa tạo ra là <em>B số sàn</em> thì tự động lấy khung bài giảng B số sàn; nếu là <em>B số tự động</em> thì tự động lấy khung bài giảng B số tự động và khởi tạo cho học viên.
               </p>
             </div>
@@ -523,7 +540,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                 placeholder="Tìm theo hạng GPLX (B2, B1, C1...) hoặc tên khóa..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white transition-all font-medium"
+                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all font-medium"
               />
             </div>
           </div>
@@ -558,16 +575,16 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                     filteredSummary.map((item) => (
                       <tr
                         key={item.MaKhoaHoc}
-                        className="hover:bg-amber-50/20 transition-colors group"
+                        className="hover:bg-[#f8f9fb] transition-colors group"
                       >
                         {/* Cột 1: Khóa */}
                         <td className="py-4 px-6">
                           <div className="flex items-center gap-3">
-                            <span className="w-10 h-10 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-sm shadow-sm">
+                            <span className="w-10 h-10 rounded-xl bg-[#fef6e8] text-[#9a4d0c] border border-[#f2d6a7] font-extrabold flex items-center justify-center text-sm">
                               {item.MaHangGPLX}
                             </span>
                             <div>
-                              <div className="font-bold text-slate-800 text-sm group-hover:text-amber-600 transition-colors">
+                              <div className="font-bold text-slate-900 text-sm group-hover:text-[#1e4e8c] transition-colors">
                                 {item.TenKhoaHoc}
                               </div>
                               <div className="text-[11px] text-slate-400">
@@ -579,58 +596,80 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
 
                         {/* Cột 2: Chương */}
                         <td className="py-4 px-6 text-center">
-                          <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-xs border border-indigo-100">
+                          <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-[#f5f6f8] text-slate-800 font-bold text-xs border border-[#e2e5ec]">
                             {item.SoChuong}
                           </span>
                         </td>
 
                         {/* Cột 3: Bài giảng */}
                         <td className="py-4 px-6 text-center">
-                          <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 font-bold text-xs border border-blue-100">
+                          <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-[#f5f6f8] text-slate-800 font-bold text-xs border border-[#e2e5ec]">
                             {item.SoBaiGiang}
                           </span>
                         </td>
 
                         {/* Cột 4: Giờ */}
                         <td className="py-4 px-6 text-center">
-                          <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-xs border border-emerald-100">
+                          <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-[#eef4fc] text-[#1e4e8c] font-bold text-xs border border-[#c7daf4]">
                             {item.TongSoGio}
                           </span>
                         </td>
 
-                        {/* Cột 5: Nút "..." Dropdown với 2 lựa chọn [Chỉnh sửa] & [Xóa] */}
-                        <td className="py-4 px-6 text-right relative">
-                          <div className="inline-block text-left" ref={openActionDropdownId === item.MaKhoaHoc ? dropdownRef : null}>
+                        {/* Cột 5: Nút "..." Dropdown với 2 lựa chọn [Chỉnh sửa] & [Xóa] (Portal fixed chống bị che/cắt) */}
+                        <td className="py-4 px-6 text-right">
+                          <div className="inline-block text-left">
                             <button
-                              onClick={() =>
-                                setOpenActionDropdownId((prev) =>
-                                  prev === item.MaKhoaHoc ? null : item.MaKhoaHoc
-                                )
-                              }
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (openActionDropdownId === item.MaKhoaHoc) {
+                                  setOpenActionDropdownId(null);
+                                  return;
+                                }
+                                const rect = e.currentTarget.getBoundingClientRect();
+                                triggerBtnRef.current = e.currentTarget;
+                                const menuWidth = 176;
+                                const menuHeight = 96;
+                                const openUpwards = window.innerHeight - rect.bottom < menuHeight + 16;
+                                setDropdownPos({
+                                  top: openUpwards ? Math.max(8, rect.top - menuHeight - 6) : rect.bottom + 6,
+                                  left: Math.max(8, rect.right - menuWidth),
+                                });
+                                setOpenActionDropdownId(item.MaKhoaHoc);
+                              }}
                               className="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all cursor-pointer"
                               title="Thao tác"
                             >
                               <MoreVertical className="w-5 h-5" />
                             </button>
 
-                            {openActionDropdownId === item.MaKhoaHoc && (
-                              <div className="absolute right-6 top-12 z-40 w-44 bg-white rounded-xl shadow-xl border border-slate-200 py-1.5 text-xs text-left animate-in fade-in zoom-in-95 duration-150">
-                                <button
-                                  onClick={() => handleOpenEdit(item.MaKhoaHoc)}
-                                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-amber-50 hover:text-amber-800 font-semibold cursor-pointer transition-colors"
+                            {openActionDropdownId === item.MaKhoaHoc &&
+                              dropdownPos &&
+                              createPortal(
+                                <div
+                                  ref={dropdownRef}
+                                  style={{ top: dropdownPos.top, left: dropdownPos.left }}
+                                  className="fixed z-[9999] w-44 bg-white rounded-xl shadow-2xl border border-slate-200 py-1.5 text-xs text-left animate-in fade-in zoom-in-95 duration-150"
                                 >
-                                  <Edit2 className="w-4 h-4 text-amber-500" />
-                                  <span>Chỉnh sửa</span>
-                                </button>
-                                <button
-                                  onClick={() => handleDeleteCourse(item)}
-                                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-rose-600 hover:bg-rose-50 font-semibold cursor-pointer transition-colors"
-                                >
-                                  <Trash2 className="w-4 h-4 text-rose-500" />
-                                  <span>Xóa</span>
-                                </button>
-                              </div>
-                            )}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleOpenEdit(item.MaKhoaHoc)}
+                                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-slate-700 hover:bg-[#eef4fc] hover:text-[#1e4e8c] font-semibold cursor-pointer transition-colors"
+                                  >
+                                    <Edit2 className="w-4 h-4 text-[#1e4e8c]" />
+                                    <span>Chỉnh sửa</span>
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteCourse(item)}
+                                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-rose-600 hover:bg-rose-50 font-semibold cursor-pointer transition-colors"
+                                  >
+                                    <Trash2 className="w-4 h-4 text-rose-500" />
+                                    <span>Xóa</span>
+                                  </button>
+                                </div>,
+                                document.body
+                              )}
                           </div>
                         </td>
                       </tr>
@@ -664,7 +703,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
 
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 font-black text-xs">
+                  <span className="px-2 py-0.5 rounded-md bg-[#fef6e8] text-[#9a4d0c] border border-[#f2d6a7] font-extrabold text-xs">
                     Hạng {curriculumDetail?.khoaHoc?.MaHangGPLX}
                   </span>
                   <h2 className="text-xl font-black font-heading tracking-tight text-slate-800">
@@ -680,7 +719,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
             <div className="flex items-center gap-2.5">
               <button
                 onClick={handleOpenAddChapter}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-400/20 transition-all cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>+ Thêm chương mới</span>
@@ -691,7 +730,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
           {/* 1. KHUNG ĐIỀU CHỈNH YÊU CẦU CỦA KHÓA HỌC */}
           <div className="akkhor-card p-5">
             <div className="flex items-center gap-2 pb-3 mb-4 border-b border-slate-100">
-              <Settings className="w-4 h-4 text-amber-500" />
+              <Settings className="w-4 h-4 text-[#1e4e8c]" />
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                 1. Cấu hình yêu cầu chuẩn của Khóa học
               </h3>
@@ -716,7 +755,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                         tongSoGioLyThuyet: Number(e.target.value),
                       }))
                     }
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-400"
+                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#1e4e8c]"
                     required
                   />
                 </div>
@@ -736,7 +775,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                       moTa: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1e4e8c]"
                 />
               </div>
 
@@ -757,7 +796,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-amber-500" />
+                <Layers className="w-4 h-4 text-[#1e4e8c]" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
                   2. Danh sách các Chương & Bài giảng ({curriculumDetail?.danhSachChuong?.length || 0} chương)
                 </h3>
@@ -776,7 +815,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                 <p>Khóa học này hiện chưa có chương nào.</p>
                 <button
                   onClick={handleOpenAddChapter}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-amber-400 text-slate-950 rounded-xl text-xs font-bold cursor-pointer hover:bg-amber-500"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#1e4e8c] text-white rounded-xl text-xs font-bold cursor-pointer hover:bg-[#163b6b]"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Tạo Chương Đầu Tiên</span>
@@ -790,7 +829,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                 return (
                   <div
                     key={chapter.MaChuong}
-                    className="akkhor-card overflow-hidden border border-slate-200 transition-all hover:border-amber-300"
+                    className="akkhor-card overflow-hidden border border-slate-200 transition-all hover:border-[#c7daf4]"
                   >
                     {/* Header của Chương */}
                     <div className="p-4 bg-slate-50/70 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -800,7 +839,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                       >
                         <button className="text-slate-400 hover:text-slate-700">
                           {isExpanded ? (
-                            <ChevronUp className="w-5 h-5 text-amber-500" />
+                            <ChevronUp className="w-5 h-5 text-[#1e4e8c]" />
                           ) : (
                             <ChevronDown className="w-5 h-5" />
                           )}
@@ -819,7 +858,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                           {/* Quy định số giờ và % hoàn thành */}
                           <div className="flex flex-wrap items-center gap-3 mt-1.5 text-xs">
                             <span className="inline-flex items-center gap-1 text-slate-600">
-                              <Clock className="w-3.5 h-3.5 text-amber-500" />
+                              <Clock className="w-3.5 h-3.5 text-[#1e4e8c]" />
                               Thời lượng chuẩn chương:{' '}
                               <strong className="text-slate-800 font-mono">
                                 {formatChapterDuration(chapter.ThoiLuongChuanGiay, chapter.SoGioChuan)}
@@ -842,7 +881,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                       <div className="flex items-center gap-2 self-end md:self-center">
                         <button
                           onClick={() => handleOpenAddLesson(chapter)}
-                          className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer"
+                          className="flex items-center gap-1.5 px-3 py-1.5 bg-[#1e4e8c] hover:bg-[#163b6b] text-white rounded-lg text-xs font-bold transition-all shadow-sm cursor-pointer"
                           title="Thêm bài giảng vào chương này"
                         >
                           <Plus className="w-3.5 h-3.5" />
@@ -851,7 +890,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
 
                         <button
                           onClick={() => handleOpenEditChapter(chapter)}
-                          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:text-[#1e4e8c] hover:bg-[#eef4fc] transition-colors cursor-pointer"
                           title="Chỉnh sửa chương"
                         >
                           <Edit2 className="w-4 h-4" />
@@ -875,7 +914,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                             <p>Chương này chưa có bài giảng nào.</p>
                             <button
                               onClick={() => handleOpenAddLesson(chapter)}
-                              className="text-amber-600 hover:text-amber-700 font-bold underline cursor-pointer"
+                              className="text-[#1e4e8c] hover:text-amber-700 font-bold underline cursor-pointer"
                             >
                               + Thêm bài giảng ngay
                             </button>
@@ -942,7 +981,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                                       <div className="flex items-center justify-end gap-1.5">
                                         <button
                                           onClick={() => handleOpenEditLesson(lesson, chapter.MaChuong)}
-                                          className="p-1 rounded text-slate-400 hover:text-amber-600 hover:bg-amber-50 cursor-pointer"
+                                          className="p-1 rounded text-slate-400 hover:text-[#1e4e8c] hover:bg-[#eef4fc] cursor-pointer"
                                           title="Sửa bài giảng"
                                         >
                                           <Edit2 className="w-3.5 h-3.5" />
@@ -980,7 +1019,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
           <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
               <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
-                <Layers className="w-4 h-4 text-amber-500" />
+                <Layers className="w-4 h-4 text-[#1e4e8c]" />
                 <span>
                   {chapterModalState.mode === 'add' ? 'Thêm Chương Mới' : 'Chỉnh Sửa Chương'}
                 </span>
@@ -1004,7 +1043,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                     onChange={(e) =>
                       setChapterModalState((prev) => ({ ...prev, soThuTu: Number(e.target.value) }))
                     }
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-[#1e4e8c]"
                     required
                   />
                 </div>
@@ -1018,7 +1057,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                     onChange={(e) =>
                       setChapterModalState((prev) => ({ ...prev, tenChuong: e.target.value }))
                     }
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#1e4e8c]"
                     required
                   />
                 </div>
@@ -1042,7 +1081,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                             soGio: Math.max(0, Number(e.target.value)),
                           }))
                         }
-                        className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center focus:outline-none focus:border-amber-400"
+                        className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center focus:outline-none focus:border-[#1e4e8c]"
                         required
                       />
                       <span className="block text-[10px] text-center text-slate-400 mt-0.5">Giờ</span>
@@ -1059,7 +1098,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                             soPhut: Math.min(59, Math.max(0, Number(e.target.value))),
                           }))
                         }
-                        className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center focus:outline-none focus:border-amber-400"
+                        className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center focus:outline-none focus:border-[#1e4e8c]"
                         required
                       />
                       <span className="block text-[10px] text-center text-slate-400 mt-0.5">Phút</span>
@@ -1076,7 +1115,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                             soGiay: Math.min(59, Math.max(0, Number(e.target.value))),
                           }))
                         }
-                        className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center focus:outline-none focus:border-amber-400"
+                        className="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold text-center focus:outline-none focus:border-[#1e4e8c]"
                         required
                       />
                       <span className="block text-[10px] text-center text-slate-400 mt-0.5">Giây</span>
@@ -1101,7 +1140,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                           phanTramYeuCau: Number(e.target.value),
                         }))
                       }
-                      className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-amber-400"
+                      className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-[#1e4e8c]"
                       required
                     />
                   </div>
@@ -1134,7 +1173,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold transition-all shadow-sm cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold transition-all shadow-sm cursor-pointer"
                 >
                   {chapterModalState.mode === 'add' ? 'Tạo chương' : 'Lưu thay đổi'}
                 </button>
@@ -1152,7 +1191,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
           <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
               <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
-                <FileText className="w-4 h-4 text-amber-500" />
+                <FileText className="w-4 h-4 text-[#1e4e8c]" />
                 <span>
                   {lessonModalState.mode === 'add' ? 'Thêm Bài Giảng Vào Chương' : 'Chỉnh Sửa Bài Giảng'}
                 </span>
@@ -1175,7 +1214,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                   onChange={(e) =>
                     setLessonModalState((prev) => ({ ...prev, tenBaiGiang: e.target.value }))
                   }
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-amber-400 font-medium"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#1e4e8c] font-medium"
                   required
                 />
               </div>
@@ -1189,7 +1228,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                   onChange={(e) =>
                     setLessonModalState((prev) => ({ ...prev, soThuTu: Number(e.target.value) }))
                   }
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-[#1e4e8c]"
                   required
                 />
               </div>
@@ -1219,7 +1258,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                       }));
                     }
                   }}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-[11px] focus:outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-mono text-[11px] focus:outline-none focus:border-[#1e4e8c]"
                 />
                 {isYouTubeUrl(lessonModalState.duongDanVideo) && (
                   <p className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1 mt-1">
@@ -1240,7 +1279,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                       taiLieuDinhKem: e.target.value,
                     }))
                   }
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[11px] focus:outline-none focus:border-amber-400"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-[11px] focus:outline-none focus:border-[#1e4e8c]"
                 />
               </div>
 
@@ -1254,7 +1293,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold transition-all shadow-sm cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold transition-all shadow-sm cursor-pointer"
                 >
                   {lessonModalState.mode === 'add' ? 'Thêm bài giảng' : 'Lưu thay đổi'}
                 </button>
@@ -1272,7 +1311,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
           <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="px-6 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
               <h3 className="text-sm font-bold text-slate-800 uppercase flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-amber-500" />
+                <BookOpen className="w-4 h-4 text-[#1e4e8c]" />
                 <span>Tạo Khung Bài Giảng Mẫu Mới</span>
               </h3>
               <button
@@ -1292,7 +1331,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                     onChange={(e) =>
                       setCourseModalState((prev) => ({ ...prev, maHangGPLX: e.target.value }))
                     }
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-amber-400"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-[#1e4e8c]"
                   >
                     <option value="B1">Hạng B1</option>
                     <option value="B2">Hạng B2</option>
@@ -1313,7 +1352,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                     onChange={(e) =>
                       setCourseModalState((prev) => ({ ...prev, tenKhoaHoc: e.target.value }))
                     }
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-amber-400 font-medium"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#1e4e8c] font-medium"
                     required
                   />
                 </div>
@@ -1335,7 +1374,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                         tongSoGioLyThuyet: Number(e.target.value),
                       }))
                     }
-                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-amber-400"
+                    className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl font-bold focus:outline-none focus:border-[#1e4e8c]"
                     required
                   />
                 </div>
@@ -1350,7 +1389,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                   onChange={(e) =>
                     setCourseModalState((prev) => ({ ...prev, moTa: e.target.value }))
                   }
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-amber-400 text-xs"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#1e4e8c] text-xs"
                 />
               </div>
 
@@ -1368,7 +1407,7 @@ export const LessonManagement: React.FC<LessonManagementProps> = ({ initialCours
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold transition-all shadow-sm cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold transition-all shadow-sm cursor-pointer"
                 >
                   Tạo Khung Mẫu
                 </button>

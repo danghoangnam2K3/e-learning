@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { ArrowUpDown, ArrowUp, ArrowDown } from 'lucide-react';
 
 export type SortDirection = 'ASC' | 'DESC' | null;
@@ -70,14 +70,14 @@ export const SortableHeader: React.FC<SortableHeaderProps> = ({
       }
     >
       <div className={`inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-[11px] ${alignClass}`}>
-        <span className={isCurrent && normalizedDirection ? 'text-amber-500 font-extrabold' : ''}>
+        <span className={isCurrent && normalizedDirection ? 'text-[#1e4e8c] font-extrabold' : ''}>
           {children}
         </span>
         <span className="inline-flex items-center">
           {normalizedDirection === 'ASC' ? (
-            <ArrowUp className="w-3.5 h-3.5 text-amber-500 stroke-[2.5]" />
+            <ArrowUp className="w-3.5 h-3.5 text-[#1e4e8c] stroke-[2.5]" />
           ) : normalizedDirection === 'DESC' ? (
-            <ArrowDown className="w-3.5 h-3.5 text-amber-500 stroke-[2.5]" />
+            <ArrowDown className="w-3.5 h-3.5 text-[#1e4e8c] stroke-[2.5]" />
           ) : (
             <ArrowUpDown
               className={`w-3.5 h-3.5 opacity-40 group-hover:opacity-100 transition-opacity ${

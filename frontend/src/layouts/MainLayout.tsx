@@ -6,11 +6,11 @@ import { Header } from '../components/Header';
 import { ChangePasswordModal } from '../components/ChangePasswordModal';
 import { AccountInfoModal } from '../components/AccountInfoModal';
 
-// Loading Spinner phong cách Akkhor
+// Loading Spinner
 const PageLoadingFallback = () => (
   <div className="flex flex-col items-center justify-center py-28 space-y-4">
-    <div className="w-10 h-10 border-4 border-amber-400/20 border-t-amber-400 rounded-full animate-spin"></div>
-    <div className="text-xs text-slate-500 font-semibold animate-pulse">
+    <div className="w-10 h-10 border-4 border-[#1e4e8c]/15 border-t-[#1e4e8c] rounded-full animate-spin"></div>
+    <div className="text-xs text-slate-500 font-semibold">
       Đang tải dữ liệu trang...
     </div>
   </div>
@@ -32,7 +32,7 @@ export const MainLayout: React.FC = () => {
   // Đang kiểm tra token / profile
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#f0f3f8] flex items-center justify-center">
+      <div className="min-h-screen bg-[#f5f6f8] flex items-center justify-center">
         <PageLoadingFallback />
       </div>
     );
@@ -54,7 +54,7 @@ export const MainLayout: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#f0f3f8] text-slate-800 flex">
+    <div className="min-h-screen bg-[#f5f6f8] text-slate-900 flex">
       {/* 1. SIDEBAR CỐ ĐỊNH BÊN TRÁI */}
       <Sidebar />
 
@@ -75,12 +75,12 @@ export const MainLayout: React.FC = () => {
         </main>
 
         {/* FOOTER BẢN QUYỀN */}
-        <footer className="py-4 px-6 border-t border-slate-200/80 bg-white text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <footer className="py-4 px-6 border-t border-[#e2e5ec] bg-white text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            © 2026 Hệ thống Quản trị & E-Learning Trung tâm Đào tạo Lái xe. All rights reserved.
+            © 2026 Hệ thống Quản trị &amp; E-Learning Trung tâm Đào tạo Lái xe.
           </div>
-          <div className="font-semibold text-slate-500">
-            Phiên bản 2.0 (Akkhor Dashboard Edition - Modular Architecture)
+          <div className="font-medium text-slate-500">
+            Phiên bản 2.0 — Hệ thống Quản lý Đào tạo &amp; Sát hạch GPLX
           </div>
         </footer>
       </div>

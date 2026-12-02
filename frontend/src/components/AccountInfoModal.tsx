@@ -71,8 +71,8 @@ export const AccountInfoModal: React.FC<AccountInfoModalProps> = ({
       <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-5 animate-in fade-in zoom-in-95 duration-200">
         {/* Header Modal */}
         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-          <h3 className="font-heading font-bold text-base text-slate-800 flex items-center gap-2">
-            <User className="w-5 h-5 text-amber-500" />
+          <h3 className="font-heading font-bold text-base text-slate-900 flex items-center gap-2">
+            <User className="w-5 h-5 text-[#1e4e8c]" />
             <span>Thông Tin Tài Khoản Cá Nhân</span>
           </h3>
           <button
@@ -84,14 +84,14 @@ export const AccountInfoModal: React.FC<AccountInfoModalProps> = ({
         </div>
 
         {/* User Profile Card with Avatar Upload */}
-        <div className="flex items-center gap-4 p-4 rounded-2xl bg-amber-50/60 border border-amber-200/60">
+        <div className="flex items-center gap-4 p-4 rounded-2xl bg-[#f8f9fb] border border-[#e2e5ec]">
           <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
             <AvatarImage
               src={user.avatarUrl}
               alt={user.hoVaTen}
-              className="w-16 h-16 rounded-2xl object-cover border-2 border-amber-400 shadow-md transition-all group-hover:brightness-75"
+              className="w-16 h-16 rounded-2xl object-cover border border-[#c7daf4] transition-all group-hover:brightness-75"
               fallback={
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#042954] to-indigo-700 text-white font-black text-2xl flex items-center justify-center shadow-md transition-all group-hover:brightness-75">
+                <div className="w-16 h-16 rounded-2xl bg-[#1e4e8c] text-white font-extrabold text-2xl flex items-center justify-center transition-all group-hover:brightness-90">
                   {user.hoVaTen ? user.hoVaTen.charAt(0).toUpperCase() : 'A'}
                 </div>
               }
@@ -117,10 +117,10 @@ export const AccountInfoModal: React.FC<AccountInfoModalProps> = ({
           </div>
 
           <div className="flex-1">
-            <div className="font-heading font-bold text-base text-slate-800">
+            <div className="font-heading font-bold text-base text-slate-900">
               {user.hoVaTen || user.tenDangNhap}
             </div>
-            <div className="inline-flex items-center gap-1.5 mt-0.5 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 mt-0.5 px-2.5 py-0.5 rounded-full bg-[#eef4fc] text-[#1e4e8c] border border-[#c7daf4] font-bold text-[10px] uppercase tracking-wider">
               <ShieldCheck className="w-3 h-3" />
               <span>{user.tenVaiTro || user.maVaiTro}</span>
             </div>
@@ -129,7 +129,7 @@ export const AccountInfoModal: React.FC<AccountInfoModalProps> = ({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
               >
                 {uploading ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -227,7 +227,7 @@ export const AccountInfoModal: React.FC<AccountInfoModalProps> = ({
               onClose();
               onOpenChangePassword();
             }}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-amber-700 hover:bg-amber-50 font-bold text-xs transition-colors cursor-pointer"
+            className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-[#1e4e8c] hover:bg-[#eef4fc] font-bold text-xs transition-colors cursor-pointer"
           >
             <KeyRound className="w-4 h-4" />
             <span>Đổi mật khẩu</span>
@@ -235,7 +235,7 @@ export const AccountInfoModal: React.FC<AccountInfoModalProps> = ({
 
           <button
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs hover:bg-slate-700 transition-colors cursor-pointer"
           >
             Đóng
           </button>

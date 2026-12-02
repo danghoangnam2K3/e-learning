@@ -31,8 +31,8 @@ const TeacherProfilePage = lazy(() => import('./pages/teacher/TeacherProfilePage
 
 const PageFallback = () => (
   <div className="flex flex-col items-center justify-center py-28 space-y-4">
-    <div className="w-10 h-10 border-4 border-amber-400/20 border-t-amber-400 rounded-full animate-spin"></div>
-    <div className="text-xs text-slate-500 font-semibold animate-pulse">
+    <div className="w-10 h-10 border-4 border-[#1e4e8c]/15 border-t-[#1e4e8c] rounded-full animate-spin"></div>
+    <div className="text-xs text-slate-500 font-semibold">
       Đang tải trang...
     </div>
   </div>

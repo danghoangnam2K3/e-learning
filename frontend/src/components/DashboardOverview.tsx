@@ -16,14 +16,14 @@ import {
 } from 'lucide-react';
 
 const ACTION_LABELS: Record<string, { title: string; color: string }> = {
-  TIEP_NHAN_BAO_CAO_1: { title: 'Tiếp nhận Báo cáo 1 XML', color: 'bg-amber-100 text-amber-800' },
-  PHAN_CONG_GIAO_VIEN_EXCEL: { title: 'Phân công giáo viên Excel', color: 'bg-blue-100 text-blue-800' },
-  DU_DIEU_KIEN_THI: { title: 'Học viên đạt Đủ điều kiện thi', color: 'bg-emerald-100 text-emerald-800' },
-  THEM_NGUOI_DUNG: { title: 'Tạo tài khoản mới', color: 'bg-indigo-100 text-indigo-800' },
-  XOA_NGUOI_DUNG: { title: 'Xóa mềm tài khoản', color: 'bg-rose-100 text-rose-800' },
-  XOA_LOP_HOC: { title: 'Xóa mềm lớp học', color: 'bg-rose-100 text-rose-800' },
-  KHOA_TAI_KHOAN: { title: 'Tạm khóa tài khoản', color: 'bg-slate-200 text-slate-700' },
-  MO_KHOA_TAI_KHOAN: { title: 'Mở khóa tài khoản', color: 'bg-emerald-100 text-emerald-800' },
+  TIEP_NHAN_BAO_CAO_1: { title: 'Tiếp nhận Báo cáo 1 XML', color: 'bg-[#eef4fc] text-[#1e4e8c]' },
+  PHAN_CONG_GIAO_VIEN_EXCEL: { title: 'Phân công giáo viên Excel', color: 'bg-[#eef4fc] text-[#1e4e8c]' },
+  DU_DIEU_KIEN_THI: { title: 'Học viên đạt Đủ điều kiện thi', color: 'bg-emerald-50 text-emerald-700' },
+  THEM_NGUOI_DUNG: { title: 'Tạo tài khoản mới', color: 'bg-slate-100 text-slate-700' },
+  XOA_NGUOI_DUNG: { title: 'Xóa mềm tài khoản', color: 'bg-red-50 text-red-700' },
+  XOA_LOP_HOC: { title: 'Xóa mềm lớp học', color: 'bg-red-50 text-red-700' },
+  KHOA_TAI_KHOAN: { title: 'Tạm khóa tài khoản', color: 'bg-slate-100 text-slate-700' },
+  MO_KHOA_TAI_KHOAN: { title: 'Mở khóa tài khoản', color: 'bg-emerald-50 text-emerald-700' },
 };
 
 export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: string) => void }> = ({
@@ -123,10 +123,10 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
             Số liệu thời gian thực từ Cơ sở dữ liệu Hệ thống Quản lý &amp; LMS Đào tạo Lái xe
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200/80 shadow-xs">
+        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 bg-white px-3.5 py-1.5 rounded-xl border border-[#e2e5ec]">
           <span>Trang chủ</span>
           <span>/</span>
-          <span className="text-amber-500 font-bold">Admin Dashboard</span>
+          <span className="text-[#1e4e8c] font-bold">Admin Dashboard</span>
         </div>
       </div>
 
@@ -135,61 +135,61 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
         {/* CARD 1: TỔNG HỌC VIÊN */}
         <div
           onClick={() => onNavigate('students')}
-          className="akkhor-card p-5 cursor-pointer flex items-center justify-between group hover:border-emerald-300"
+          className="akkhor-card p-5 cursor-pointer flex items-center justify-between group hover:border-[#c7daf4]"
         >
           <div className="space-y-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Tổng Học viên
             </span>
-            <div className="text-2xl font-black font-heading text-slate-800">
+            <div className="text-2xl font-extrabold font-heading text-slate-900">
               {loading ? '...' : kpis.totalStudents.toLocaleString('vi-VN')}
             </div>
-            <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{kpis.activeStudents} đang hoạt động</span>
             </div>
           </div>
-          <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
-            <GraduationCap className="w-7 h-7 stroke-[2.2]" />
+          <div className="w-14 h-14 rounded-2xl bg-[#eef4fc] text-[#1e4e8c] border border-[#dce8f8] flex items-center justify-center transition-colors group-hover:bg-[#1e4e8c] group-hover:text-white">
+            <GraduationCap className="w-7 h-7 stroke-[2]" />
           </div>
         </div>
 
         {/* CARD 2: GIÁO VIÊN */}
         <div
           onClick={() => onNavigate('teachers')}
-          className="akkhor-card p-5 cursor-pointer flex items-center justify-between group hover:border-blue-300"
+          className="akkhor-card p-5 cursor-pointer flex items-center justify-between group hover:border-[#c7daf4]"
         >
           <div className="space-y-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Giáo viên Đào tạo
             </span>
-            <div className="text-2xl font-black font-heading text-slate-800">
+            <div className="text-2xl font-extrabold font-heading text-slate-900">
               {loading ? '...' : kpis.totalTeachers.toLocaleString('vi-VN')}
             </div>
-            <div className="flex items-center gap-1 text-[11px] font-semibold text-blue-600">
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-[#1e4e8c]">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{activeTeacherRate}% đang công tác</span>
             </div>
           </div>
-          <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
-            <UserCheck className="w-7 h-7 stroke-[2.2]" />
+          <div className="w-14 h-14 rounded-2xl bg-[#eef4fc] text-[#1e4e8c] border border-[#dce8f8] flex items-center justify-center transition-colors group-hover:bg-[#1e4e8c] group-hover:text-white">
+            <UserCheck className="w-7 h-7 stroke-[2]" />
           </div>
         </div>
 
         {/* CARD 3: SỐ LỚP ĐANG MỞ */}
         <div
           onClick={() => onNavigate('courses', 'course-list')}
-          className="akkhor-card p-5 cursor-pointer flex items-center justify-between group hover:border-amber-300"
+          className="akkhor-card p-5 cursor-pointer flex items-center justify-between group hover:border-[#c7daf4]"
         >
           <div className="space-y-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Số Lớp đang mở
             </span>
-            <div className="text-2xl font-black font-heading text-slate-800">
+            <div className="text-2xl font-extrabold font-heading text-slate-900">
               {loading ? '...' : kpis.totalClasses.toLocaleString('vi-VN')}
             </div>
-            <div className="flex items-center gap-1 text-[11px] font-semibold text-amber-600">
-              <Clock className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+              <Clock className="w-3.5 h-3.5 text-[#1e4e8c]" />
               <span>
                 {kpis.courseRanks.length > 0
                   ? `Hạng ${kpis.courseRanks.join(', ')}`
@@ -197,32 +197,32 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
               </span>
             </div>
           </div>
-          <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
-            <Building className="w-7 h-7 stroke-[2.2]" />
+          <div className="w-14 h-14 rounded-2xl bg-[#eef4fc] text-[#1e4e8c] border border-[#dce8f8] flex items-center justify-center transition-colors group-hover:bg-[#1e4e8c] group-hover:text-white">
+            <Building className="w-7 h-7 stroke-[2]" />
           </div>
         </div>
 
         {/* CARD 4: TỶ LỆ HOÀN THÀNH */}
         <div
           onClick={() => onNavigate('reports', 'course-report')}
-          className="akkhor-card p-5 cursor-pointer flex items-center justify-between group hover:border-rose-300"
+          className="akkhor-card p-5 cursor-pointer flex items-center justify-between group hover:border-[#c7daf4]"
         >
           <div className="space-y-1">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
               Tỷ lệ Đủ điều kiện
             </span>
-            <div className="text-2xl font-black font-heading text-slate-800">
+            <div className="text-2xl font-extrabold font-heading text-slate-900">
               {loading ? '...' : `${kpis.completionRate}%`}
             </div>
-            <div className="flex items-center gap-1 text-[11px] font-semibold text-rose-600">
-              <Award className="w-3.5 h-3.5" />
+            <div className="flex items-center gap-1 text-[11px] font-semibold text-slate-600">
+              <Award className="w-3.5 h-3.5 text-emerald-700" />
               <span>
                 Tổng {kpis.totalStudyHoursAll.toLocaleString('vi-VN')} giờ học tích lũy
               </span>
             </div>
           </div>
-          <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xs">
-            <Award className="w-7 h-7 stroke-[2.2]" />
+          <div className="w-14 h-14 rounded-2xl bg-[#eef4fc] text-[#1e4e8c] border border-[#dce8f8] flex items-center justify-center transition-colors group-hover:bg-[#1e4e8c] group-hover:text-white">
+            <Award className="w-7 h-7 stroke-[2]" />
           </div>
         </div>
       </div>
@@ -233,20 +233,20 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
         <div className="lg:col-span-8 akkhor-card p-6 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
             <div>
-              <h3 className="text-base font-bold text-slate-800 font-heading flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-amber-500" />
+              <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-[#1e4e8c]" />
                 <span>Biểu đồ Tiến độ Học tập Lý thuyết (6 tháng gần nhất)</span>
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Tổng hợp thời lượng học thực tế (giờ) và lượt hoàn thành bài giảng từ CSDL
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Giờ học tích lũy
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-[#f5f6f8] border border-[#e2e5ec] px-3 py-1.5 rounded-lg">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#1e4e8c]"></span> Giờ học tích lũy
               </span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">
-                <span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Lượt hoàn thành bài
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 bg-[#f5f6f8] border border-[#e2e5ec] px-3 py-1.5 rounded-lg">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#64748b]"></span> Lượt hoàn thành bài
               </span>
             </div>
           </div>
@@ -259,9 +259,9 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
             ) : (
               <svg viewBox="0 0 700 235" className="w-full h-full overflow-visible">
                 <defs>
-                  <linearGradient id="amberGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.3" />
-                    <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.0" />
+                  <linearGradient id="cobaltGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#1e4e8c" stopOpacity="0.16" />
+                    <stop offset="100%" stopColor="#1e4e8c" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
 
@@ -270,21 +270,21 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
                   const val = Math.round(maxHours * ratio * 10) / 10;
                   return (
                     <g key={idx}>
-                      <line x1="45" y1={y} x2="680" y2={y} stroke="#f1f5f9" strokeWidth="1" />
-                      <text x="5" y={y + 4} fontSize="10" fill="#94a3b8">
+                      <line x1="45" y1={y} x2="680" y2={y} stroke="#eef0f5" strokeWidth="1" />
+                      <text x="5" y={y + 4} fontSize="10" fill="#7c8596">
                         {val}h
                       </text>
                     </g>
                   );
                 })}
 
-                {hoursAreaPath && <path d={hoursAreaPath} fill="url(#amberGrad)" />}
+                {hoursAreaPath && <path d={hoursAreaPath} fill="url(#cobaltGrad)" />}
                 {hoursLinePath && (
                   <path
                     d={hoursLinePath}
                     fill="none"
-                    stroke="#f59e0b"
-                    strokeWidth="3"
+                    stroke="#1e4e8c"
+                    strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -293,8 +293,8 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
                   <path
                     d={compLinePath}
                     fill="none"
-                    stroke="#3b82f6"
-                    strokeWidth="2.5"
+                    stroke="#64748b"
+                    strokeWidth="2"
                     strokeDasharray="5 4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -308,7 +308,7 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
                       cy={p.y}
                       r="4.5"
                       fill="#ffffff"
-                      stroke="#f59e0b"
+                      stroke="#1e4e8c"
                       strokeWidth="2.5"
                     >
                       <title>{`${p.label}/${p.year}: ${p.totalHours} giờ (${p.totalSeconds}s)`}</title>
@@ -320,7 +320,7 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
                         textAnchor="middle"
                         fontSize="10"
                         fontWeight="700"
-                        fill="#b45309"
+                        fill="#1e4e8c"
                       >
                         {p.totalHours}h
                       </text>
@@ -330,7 +330,7 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
                       y="218"
                       textAnchor="middle"
                       fontSize="11"
-                      fill={idx === pointsHours.length - 1 ? '#042954' : '#64748b'}
+                      fill={idx === pointsHours.length - 1 ? '#111827' : '#64748b'}
                       fontWeight={idx === pointsHours.length - 1 ? '700' : '600'}
                     >
                       {p.label}
@@ -344,7 +344,7 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
                     cx={p.x}
                     cy={p.y}
                     r="3.5"
-                    fill="#3b82f6"
+                    fill="#64748b"
                     stroke="#ffffff"
                     strokeWidth="1.5"
                   >
@@ -359,10 +359,10 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
         {/* BIỂU ĐỒ 2: TỈ LỆ HOÀN THÀNH & CHƯA HOÀN THÀNH KHÓA HỌC */}
         <div className="lg:col-span-4 akkhor-card p-6 flex flex-col justify-between">
           <div className="border-b border-slate-100 pb-3">
-            <h3 className="text-base font-bold text-slate-800 font-heading">
+            <h3 className="text-base font-bold text-slate-900 font-heading">
               Tỷ lệ Đủ điều kiện Dự thi
             </h3>
-            <p className="text-xs text-slate-400">Theo trạng thái thực tế trong HocVienLopHoc</p>
+            <p className="text-xs text-slate-500">Theo trạng thái thực tế trong HocVienLopHoc</p>
           </div>
 
           <div className="relative flex items-center justify-center my-4">
@@ -372,42 +372,42 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
                 cy="80"
                 r="60"
                 fill="none"
-                stroke="#ffe4e6"
-                strokeWidth="18"
+                stroke="#e5e9f0"
+                strokeWidth="16"
               />
               <circle
                 cx="80"
                 cy="80"
                 r="60"
                 fill="none"
-                stroke="#10b981"
-                strokeWidth="18"
+                stroke="#15803d"
+                strokeWidth="16"
                 strokeDasharray={`${(kpis.completionRate / 100) * 377} 377`}
                 strokeLinecap="round"
                 className="transition-all duration-1000 ease-out"
               />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span className="text-2xl font-black font-heading text-slate-800">
+              <span className="text-2xl font-extrabold font-heading text-slate-900">
                 {loading ? '...' : `${kpis.completionRate}%`}
               </span>
-              <span className="text-[10px] uppercase font-bold text-slate-400">
+              <span className="text-[10px] uppercase font-bold text-slate-500">
                 Đủ điều kiện
               </span>
             </div>
           </div>
 
           <div className="space-y-2 pt-2 border-t border-slate-100 text-xs">
-            <div className="flex items-center justify-between p-2 rounded-xl bg-emerald-50 text-emerald-800">
+            <div className="flex items-center justify-between p-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-100">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-700"></span>
                 <span className="font-semibold">Đã hoàn thành (Đủ ĐK)</span>
               </div>
               <span className="font-bold">{kpis.completedStudents} HV</span>
             </div>
-            <div className="flex items-center justify-between p-2 rounded-xl bg-rose-50 text-rose-800">
+            <div className="flex items-center justify-between p-2 rounded-xl bg-[#f5f6f8] text-slate-700 border border-[#e2e5ec]">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-rose-400"></span>
+                <span className="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
                 <span className="font-semibold">Đang đào tạo / Chưa đạt</span>
               </div>
               <span className="font-bold">{kpis.incompleteStudents} HV</span>
@@ -420,11 +420,11 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-8 akkhor-card p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="text-base font-bold text-slate-800 font-heading flex items-center gap-2">
-              <Bell className="w-5 h-5 text-amber-500" />
+            <h3 className="text-base font-bold text-slate-900 font-heading flex items-center gap-2">
+              <Bell className="w-5 h-5 text-[#1e4e8c]" />
               <span>Nhật ký Hoạt động Hệ thống gần nhất</span>
             </h3>
-            <span className="text-[11px] font-semibold text-slate-400 flex items-center gap-1">
+            <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1">
               <Activity className="w-3.5 h-3.5" /> Dữ liệu thực từ NhatKyHeThong
             </span>
           </div>
@@ -446,15 +446,15 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
                 return (
                   <div
                     key={act.MaNhatKy}
-                    className="p-3.5 rounded-xl border border-slate-100 hover:border-amber-200 transition-colors flex items-start gap-3.5"
+                    className="p-3.5 rounded-xl border border-[#eef0f5] hover:border-[#c7daf4] transition-colors flex items-start gap-3.5"
                   >
                     <div className={`px-2.5 py-1.5 rounded-xl font-bold text-[10px] shrink-0 text-center ${meta.color}`}>
                       <div>{d ? String(d.getDate()).padStart(2, '0') : '--'}</div>
                       <div className="uppercase">T{d ? d.getMonth() + 1 : '--'}</div>
                     </div>
                     <div className="space-y-0.5 flex-1 min-w-0">
-                      <h4 className="font-bold text-xs text-slate-800">{meta.title}</h4>
-                      <p className="text-xs text-slate-500 truncate" title={act.ChiTiet}>
+                      <h4 className="font-bold text-xs text-slate-900">{meta.title}</h4>
+                      <p className="text-xs text-slate-600 truncate" title={act.ChiTiet}>
                         {act.ChiTiet || `${act.HanhDong} trên ${act.DoiTuong}`}
                       </p>
                       <div className="text-[10px] text-slate-400 font-medium">
@@ -472,17 +472,17 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
         {/* Quick Actions Shortcuts */}
         <div className="lg:col-span-4 akkhor-card p-6 space-y-4">
           <div className="border-b border-slate-100 pb-3">
-            <h3 className="text-base font-bold text-slate-800 font-heading">Thao Tác Nhanh</h3>
-            <p className="text-xs text-slate-400">Các lối tắt quản trị thường dùng</p>
+            <h3 className="text-base font-bold text-slate-900 font-heading">Thao Tác Nhanh</h3>
+            <p className="text-xs text-slate-500">Các lối tắt quản trị thường dùng</p>
           </div>
 
           <div className="space-y-2.5">
             <button
               onClick={() => onNavigate('automation', 'report1')}
-              className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-amber-50 hover:text-amber-900 border border-slate-200/60 transition-colors cursor-pointer text-left text-xs font-bold text-slate-700"
+              className="w-full flex items-center justify-between p-3 rounded-xl bg-[#f8f9fb] hover:bg-[#eef4fc] hover:text-[#1e4e8c] border border-[#e2e5ec] hover:border-[#c7daf4] transition-colors cursor-pointer text-left text-xs font-bold text-slate-700"
             >
               <div className="flex items-center gap-3">
-                <FileCheck className="w-4 h-4 text-amber-500" />
+                <FileCheck className="w-4 h-4 text-[#1e4e8c]" />
                 <span>Nạp file .XML (Tạo khóa &amp; tài khoản)</span>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -490,10 +490,10 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
 
             <button
               onClick={() => onNavigate('automation', 'assign')}
-              className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-blue-50 hover:text-blue-900 border border-slate-200/60 transition-colors cursor-pointer text-left text-xs font-bold text-slate-700"
+              className="w-full flex items-center justify-between p-3 rounded-xl bg-[#f8f9fb] hover:bg-[#eef4fc] hover:text-[#1e4e8c] border border-[#e2e5ec] hover:border-[#c7daf4] transition-colors cursor-pointer text-left text-xs font-bold text-slate-700"
             >
               <div className="flex items-center gap-3">
-                <UserCheck className="w-4 h-4 text-blue-500" />
+                <UserCheck className="w-4 h-4 text-[#1e4e8c]" />
                 <span>Phân công Giáo viên qua Excel</span>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-400" />
@@ -501,10 +501,10 @@ export const DashboardOverview: React.FC<{ onNavigate: (tab: string, subTab?: st
 
             <button
               onClick={() => onNavigate('reports', 'student-report')}
-              className="w-full flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-emerald-50 hover:text-emerald-900 border border-slate-200/60 transition-colors cursor-pointer text-left text-xs font-bold text-slate-700"
+              className="w-full flex items-center justify-between p-3 rounded-xl bg-[#f8f9fb] hover:bg-[#eef4fc] hover:text-[#1e4e8c] border border-[#e2e5ec] hover:border-[#c7daf4] transition-colors cursor-pointer text-left text-xs font-bold text-slate-700"
             >
               <div className="flex items-center gap-3">
-                <GraduationCap className="w-4 h-4 text-emerald-500" />
+                <GraduationCap className="w-4 h-4 text-[#1e4e8c]" />
                 <span>Kiểm tra Điều kiện Xét Tốt nghiệp</span>
               </div>
               <ChevronRight className="w-4 h-4 text-slate-400" />

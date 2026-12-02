@@ -117,7 +117,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
               alt={tongQuan?.HoVaTen || 'Học viên'}
               className="w-14 h-14 rounded-2xl object-cover border-2 border-amber-400 shadow-md shrink-0"
               fallback={
-                <div className="w-14 h-14 rounded-2xl bg-amber-400/20 text-amber-700 flex items-center justify-center font-bold text-lg border border-amber-200 shadow-xs shrink-0">
+                <div className="w-14 h-14 rounded-2xl bg-[#eef4fc] text-[#1e4e8c] flex items-center justify-center font-bold text-lg border border-amber-200 shadow-xs shrink-0">
                   {tongQuan?.HoVaTen ? tongQuan.HoVaTen.charAt(0).toUpperCase() : <GraduationCap className="w-6 h-6" />}
                 </div>
               }
@@ -241,7 +241,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
               <div className="space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-2">
-                    <BookOpen className="w-4 h-4 text-amber-500" />
+                    <BookOpen className="w-4 h-4 text-[#1e4e8c]" />
                     <span>Danh sách bài giảng & thời gian học thực tế ({filteredLessons.length} bài)</span>
                   </div>
 
@@ -252,7 +252,7 @@ export const StudentDetailModal: React.FC<StudentDetailModalProps> = ({
                       placeholder="Tìm theo bài học, môn học..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-amber-400"
+                      className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1e4e8c]"
                     />
                   </div>
                 </div>

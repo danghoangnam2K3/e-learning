@@ -42,25 +42,25 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="glass-panel w-full max-w-md rounded-2xl border border-slate-700 p-6 shadow-2xl relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs">
+      <div className="bg-white w-full max-w-md rounded-2xl border border-[#e2e5ec] p-6 shadow-xl relative">
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 text-slate-400 hover:text-white p-1 rounded-lg"
+          className="absolute right-4 top-4 text-slate-400 hover:text-slate-700 hover:bg-slate-100 p-1 rounded-lg transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
-        <h3 className="text-lg font-bold font-heading text-white flex items-center gap-2 mb-4">
-          <KeyRound className="w-5 h-5 text-indigo-400" /> Đổi Mật Khẩu Tài Khoản
+        <h3 className="text-lg font-bold font-heading text-slate-900 flex items-center gap-2 mb-4">
+          <KeyRound className="w-5 h-5 text-[#1e4e8c]" /> Đổi Mật Khẩu Tài Khoản
         </h3>
 
         {msg && (
           <div
             className={`flex items-center gap-2 p-3 rounded-xl text-xs font-medium border mb-4 ${
               msg.type === 'success'
-                ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-                : 'bg-rose-500/10 text-rose-300 border-rose-500/30'
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                : 'bg-red-50 text-red-700 border-red-200'
             }`}
           >
             {msg.type === 'success' ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
@@ -70,35 +70,35 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
 
         <form onSubmit={handleSubmit} className="space-y-4 text-sm">
           <div>
-            <label className="block text-slate-300 font-medium mb-1">Mật khẩu hiện tại *</label>
+            <label className="block text-slate-700 font-semibold text-xs mb-1">Mật khẩu hiện tại *</label>
             <input
               type="password"
               required
               value={oldPass}
               onChange={(e) => setOldPass(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 bg-[#f8f9fb] border border-[#e2e5ec] rounded-xl text-slate-900 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-colors"
             />
           </div>
           <div>
-            <label className="block text-slate-300 font-medium mb-1">Mật khẩu mới (Tối thiểu 6 ký tự) *</label>
+            <label className="block text-slate-700 font-semibold text-xs mb-1">Mật khẩu mới (Tối thiểu 6 ký tự) *</label>
             <input
               type="password"
               required
               minLength={6}
               value={newPass}
               onChange={(e) => setNewPass(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 bg-[#f8f9fb] border border-[#e2e5ec] rounded-xl text-slate-900 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-colors"
             />
           </div>
           <div>
-            <label className="block text-slate-300 font-medium mb-1">Xác nhận mật khẩu mới *</label>
+            <label className="block text-slate-700 font-semibold text-xs mb-1">Xác nhận mật khẩu mới *</label>
             <input
               type="password"
               required
               minLength={6}
               value={confirmPass}
               onChange={(e) => setConfirmPass(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-indigo-500"
+              className="w-full px-3 py-2 bg-[#f8f9fb] border border-[#e2e5ec] rounded-xl text-slate-900 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-colors"
             />
           </div>
 
@@ -106,14 +106,14 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800"
+              className="px-4 py-2 rounded-xl border border-[#e2e5ec] text-slate-600 hover:bg-slate-100 font-semibold text-xs cursor-pointer transition-colors"
             >
               Hủy
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-medium shadow-lg shadow-indigo-600/30"
+              className="px-4 py-2 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold text-xs cursor-pointer transition-colors disabled:opacity-50"
             >
               {loading ? 'Đang cập nhật...' : 'Cập nhật mật khẩu'}
             </button>

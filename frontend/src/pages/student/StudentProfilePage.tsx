@@ -135,7 +135,7 @@ export const StudentProfilePage: React.FC = () => {
   if (loading) {
     return (
       <div className="py-24 flex flex-col items-center justify-center space-y-3">
-        <div className="w-10 h-10 border-4 border-amber-400/20 border-t-amber-400 rounded-full animate-spin"></div>
+        <div className="w-10 h-10 border-4 border-[#1e4e8c]/15 border-t-[#1e4e8c] rounded-full animate-spin"></div>
         <span className="text-xs font-semibold text-slate-500">Đang tải hồ sơ học viên...</span>
       </div>
     );
@@ -151,7 +151,7 @@ export const StudentProfilePage: React.FC = () => {
         <p className="text-xs text-slate-500 leading-relaxed">{error}</p>
         <button
           onClick={loadProfile}
-          className="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 transition-colors"
+          className="px-4 py-2 rounded-xl bg-[#1e4e8c] text-white font-bold text-xs hover:bg-[#163b6b] transition-colors"
         >
           Thử lại
         </button>
@@ -164,7 +164,7 @@ export const StudentProfilePage: React.FC = () => {
   return (
     <div className="space-y-6 max-w-5xl mx-auto">
       {/* 1. Header Hero Card */}
-      <div className="bg-gradient-to-r from-[#0c1322] via-[#162035] to-[#1e293b] rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-slate-700/50">
+      <div className="bg-[#1e4e8c] rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden border border-[#163b6b]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 relative z-10">
           <div className="flex items-center gap-4">
             {/* Clickable Avatar with Camera Overlay */}
@@ -176,19 +176,19 @@ export const StudentProfilePage: React.FC = () => {
               <AvatarImage
                 src={user?.avatarUrl || thongTinCaNhan.avatarUrl}
                 alt={thongTinCaNhan.hoVaTen}
-                className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl object-cover border-2 border-amber-400 shadow-lg shadow-amber-400/20 transition-all group-hover:brightness-75"
+                className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl object-cover border-2 border-white/40 transition-all group-hover:brightness-75"
                 fallback={
-                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 font-black text-2xl flex items-center justify-center shadow-lg shadow-amber-400/20 transition-all group-hover:brightness-75">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-3xl bg-white/15 text-white border border-white/25 font-extrabold text-2xl flex items-center justify-center transition-all group-hover:brightness-75">
                     {thongTinCaNhan.hoVaTen ? thongTinCaNhan.hoVaTen.charAt(0).toUpperCase() : 'H'}
                   </div>
                 }
               />
               <div className="absolute inset-0 rounded-3xl flex flex-col items-center justify-center text-white opacity-0 group-hover:opacity-100 transition-opacity bg-black/40 pointer-events-none">
                 {uploadingAvatar ? (
-                  <Loader2 className="w-6 h-6 animate-spin text-amber-400" />
+                  <Loader2 className="w-6 h-6 animate-spin text-white" />
                 ) : (
                   <>
-                    <Camera className="w-5 h-5 text-amber-300" />
+                    <Camera className="w-5 h-5 text-white" />
                     <span className="text-[10px] font-bold mt-1">Đổi ảnh</span>
                   </>
                 )}
@@ -205,7 +205,7 @@ export const StudentProfilePage: React.FC = () => {
 
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-bold border border-amber-400/30 uppercase">
+                <span className="px-2.5 py-0.5 rounded-full bg-white/15 text-white text-[10px] font-bold border border-white/25 uppercase">
                   Hồ sơ học viên chính thức
                 </span>
                 <span className="text-xs text-slate-400">•</span>
@@ -224,7 +224,7 @@ export const StudentProfilePage: React.FC = () => {
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploadingAvatar}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition-all shadow-md shadow-amber-400/20 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white hover:bg-blue-50 text-[#1e4e8c] text-xs font-bold transition-all cursor-pointer disabled:opacity-50"
                 >
                   {uploadingAvatar ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -265,7 +265,7 @@ export const StudentProfilePage: React.FC = () => {
 
       {/* 2. Official Notice Banner (Read-only GTVT warning) */}
       <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-start gap-3.5 text-amber-900 shadow-sm">
-        <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <Info className="w-5 h-5 text-[#1e4e8c] shrink-0 mt-0.5" />
         <div className="text-xs leading-relaxed flex-1">
           <strong className="block text-amber-950 font-bold mb-0.5">
             Quy định bảo mật và chuẩn hóa thông tin dữ liệu Sở GTVT:
@@ -281,7 +281,7 @@ export const StudentProfilePage: React.FC = () => {
         <div className="lg:col-span-7 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-5">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <h3 className="font-heading font-black text-slate-900 text-base flex items-center gap-2">
-              <UserCheck className="w-5 h-5 text-amber-500" />
+              <UserCheck className="w-5 h-5 text-[#1e4e8c]" />
               <span>Thông Tin Cá Nhân (Read-Only)</span>
             </h3>
             <span className="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500">
@@ -357,7 +357,7 @@ export const StudentProfilePage: React.FC = () => {
           {/* Enrolled Classes List */}
           <div className="pt-2">
             <h4 className="text-xs font-heading font-black text-slate-800 uppercase tracking-wider mb-3 flex items-center gap-2">
-              <Building className="w-4 h-4 text-amber-500" />
+              <Building className="w-4 h-4 text-[#1e4e8c]" />
               <span>Lớp học đã ghi danh ({danhSachLopHoc.length})</span>
             </h4>
 
@@ -370,7 +370,7 @@ export const StudentProfilePage: React.FC = () => {
                   <div>
                     <div className="flex items-center gap-2 mb-0.5">
                       <span className="font-bold text-slate-900">{lop.TenLopHoc}</span>
-                      <span className="px-2 py-0.5 rounded bg-amber-400/20 text-amber-700 font-bold text-[10px]">
+                      <span className="px-2 py-0.5 rounded bg-[#eef4fc] text-[#1e4e8c] font-bold text-[10px]">
                         Hạng {lop.MaHangGPLX}
                       </span>
                     </div>
@@ -395,7 +395,7 @@ export const StudentProfilePage: React.FC = () => {
         <div className="lg:col-span-5 bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-5">
           <div className="border-b border-slate-100 pb-4">
             <h3 className="font-heading font-black text-slate-900 text-base flex items-center gap-2">
-              <KeyRound className="w-5 h-5 text-amber-500" />
+              <KeyRound className="w-5 h-5 text-[#1e4e8c]" />
               <span>Đổi Mật Khẩu Cá Nhân</span>
             </h3>
             <p className="text-xs text-slate-400 mt-0.5">
@@ -427,7 +427,7 @@ export const StudentProfilePage: React.FC = () => {
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Nhập mật khẩu đang dùng"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400 transition-all font-medium"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs focus:outline-none focus:ring-2 focus:ring-[#1e4e8c]/15 focus:border-[#1e4e8c] transition-all font-medium"
               />
             </div>
 
@@ -440,7 +440,7 @@ export const StudentProfilePage: React.FC = () => {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Tối thiểu 6 ký tự"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400 transition-all font-medium"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs focus:outline-none focus:ring-2 focus:ring-[#1e4e8c]/15 focus:border-[#1e4e8c] transition-all font-medium"
               />
             </div>
 
@@ -453,14 +453,14 @@ export const StudentProfilePage: React.FC = () => {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Nhập lại mật khẩu mới"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs focus:outline-none focus:ring-2 focus:ring-amber-400/30 focus:border-amber-400 transition-all font-medium"
+                className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs focus:outline-none focus:ring-2 focus:ring-[#1e4e8c]/15 focus:border-[#1e4e8c] transition-all font-medium"
               />
             </div>
 
             <button
               type="submit"
               disabled={pwLoading}
-              className="w-full py-3 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs hover:bg-amber-300 transition-all shadow-md shadow-amber-400/20 disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl bg-[#1e4e8c] text-white font-bold text-xs hover:bg-[#163b6b] transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
             >
               <Lock className="w-4 h-4" />
               <span>{pwLoading ? 'Đang cập nhật...' : 'Cập nhật mật khẩu'}</span>

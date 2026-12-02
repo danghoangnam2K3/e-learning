@@ -165,7 +165,7 @@ export const StudentProgressReportView: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-xl font-black font-heading tracking-tight text-slate-800 uppercase flex items-center gap-2.5">
-            <GraduationCap className="w-6 h-6 text-amber-500" />
+            <GraduationCap className="w-6 h-6 text-[#1e4e8c]" />
             <span>Báo Cáo Chi Tiết Quá Trình Đào Tạo Học Viên</span>
           </h2>
           <p className="text-xs text-slate-500 font-medium">
@@ -195,7 +195,7 @@ export const StudentProgressReportView: React.FC = () => {
           <button
             onClick={handleExportWord}
             disabled={exportingDocx || !selectedStudentId}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all cursor-pointer shadow-md shadow-blue-500/20 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs transition-all cursor-pointer shadow-md disabled:opacity-50"
             title="Tải về tệp Word (.docx) chuẩn theo biểu mẫu quy định"
           >
             <FileDown className={`w-4 h-4 ${exportingDocx ? 'animate-bounce' : ''}`} />
@@ -221,7 +221,7 @@ export const StudentProgressReportView: React.FC = () => {
               placeholder="Tìm tên, CCCD..."
               value={studentSearch}
               onChange={(e) => setStudentSearch(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-amber-400"
+              className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1e4e8c]"
             />
           </div>
 
@@ -240,15 +240,15 @@ export const StudentProgressReportView: React.FC = () => {
                   }}
                   className={`p-3 rounded-xl cursor-pointer transition-all flex items-center gap-3 ${
                     selectedStudentId === s.MaNguoiDung
-                      ? 'bg-amber-400 text-slate-950 font-bold shadow-md shadow-amber-400/20'
-                      : 'hover:bg-slate-50 text-slate-700'
+                      ? 'bg-[#1e4e8c] text-white font-bold'
+                      : 'hover:bg-[#f5f6f8] text-slate-700'
                   }`}
                 >
                   <div
                     className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 ${
                       selectedStudentId === s.MaNguoiDung
-                        ? 'bg-slate-950 text-amber-400'
-                        : 'bg-amber-100 text-amber-700'
+                        ? 'bg-white/20 text-white'
+                        : 'bg-[#eef4fc] text-[#1e4e8c]'
                     }`}
                   >
                     {s.HoVaTen ? s.HoVaTen.charAt(0).toUpperCase() : 'H'}
@@ -257,7 +257,7 @@ export const StudentProgressReportView: React.FC = () => {
                     <div className="text-xs truncate">{s.HoVaTen}</div>
                     <div
                       className={`text-[10px] font-mono truncate ${
-                        selectedStudentId === s.MaNguoiDung ? 'text-slate-800' : 'text-slate-400'
+                        selectedStudentId === s.MaNguoiDung ? 'text-blue-100' : 'text-slate-400'
                       }`}
                     >
                       CCCD: {s.SoCCCD || 'Chưa có'}

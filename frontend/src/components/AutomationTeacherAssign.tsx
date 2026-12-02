@@ -248,10 +248,10 @@ export const AutomationTeacherAssign: React.FC = () => {
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
             <span>Tự động hóa</span>
             <span>/</span>
-            <span className="text-amber-500">Phân công giáo viên (Excel)</span>
+            <span className="text-[#1e4e8c]">Phân công giáo viên (Excel)</span>
           </div>
           <h1 className="text-2xl font-black font-heading text-slate-900 tracking-tight flex items-center gap-2.5">
-            <FileSpreadsheet className="w-7 h-7 text-amber-500" />
+            <FileSpreadsheet className="w-7 h-7 text-[#1e4e8c]" />
             <span>Tự Động Hóa - Phân Công Giáo Viên Qua Excel</span>
           </h1>
           <p className="text-xs text-slate-500 mt-1">
@@ -267,7 +267,7 @@ export const AutomationTeacherAssign: React.FC = () => {
           disabled={loading || previewLoading}
           className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-sm transition-all cursor-pointer self-start sm:self-auto"
         >
-          <RefreshCw className={`w-4 h-4 ${previewLoading ? 'animate-spin text-amber-500' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${previewLoading ? 'animate-spin text-[#1e4e8c]' : ''}`} />
           <span>Làm mới đối soát</span>
         </button>
       </div>
@@ -352,7 +352,7 @@ export const AutomationTeacherAssign: React.FC = () => {
                 <select
                   value={selectedClassId}
                   onChange={(e) => setSelectedClassId(Number(e.target.value))}
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white transition-all cursor-pointer"
+                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all cursor-pointer"
                 >
                   {classes.map((c) => (
                     <option key={c.MaLopHoc} value={c.MaLopHoc}>
@@ -368,7 +368,7 @@ export const AutomationTeacherAssign: React.FC = () => {
                     </span>
                     <span>
                       GV phụ trách chính:{' '}
-                      <strong className="text-amber-600">{selectedClass.TenGiaoVien || 'Chưa gán'}</strong>
+                      <strong className="text-[#1e4e8c]">{selectedClass.TenGiaoVien || 'Chưa gán'}</strong>
                     </span>
                   </div>
                 )}
@@ -427,7 +427,7 @@ export const AutomationTeacherAssign: React.FC = () => {
                       ? 'border-amber-500 bg-amber-100/60 ring-4 ring-amber-400/20 scale-[1.01]'
                       : file
                       ? 'border-emerald-300 bg-emerald-50/30 hover:border-emerald-400'
-                      : 'border-slate-300 hover:border-amber-400 bg-slate-50/50 hover:bg-amber-50/20'
+                      : 'border-slate-300 hover:border-[#1e4e8c] bg-slate-50/50 hover:bg-[#f8f9fb]'
                   }`}
                 >
                   <input
@@ -445,7 +445,7 @@ export const AutomationTeacherAssign: React.FC = () => {
                           ? 'bg-emerald-100 text-emerald-700'
                           : isDragging
                           ? 'bg-amber-300 text-amber-900 animate-bounce'
-                          : 'bg-amber-100 text-amber-600'
+                          : 'bg-amber-100 text-[#1e4e8c]'
                       }`}
                     >
                       {file ? (
@@ -489,7 +489,7 @@ export const AutomationTeacherAssign: React.FC = () => {
                         handleAnalyzeFile(file, selectedClassId, nextSheet);
                       }
                     }}
-                    className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-400 cursor-pointer"
+                    className="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none focus:border-[#1e4e8c] cursor-pointer"
                   >
                     {previewData.sheetNames.map((sh) => (
                       <option key={sh.name} value={sh.name}>
@@ -563,7 +563,7 @@ export const AutomationTeacherAssign: React.FC = () => {
                 className={`w-full py-3 px-4 rounded-xl font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer ${
                   previewData && !previewData.hopLe
                     ? 'bg-slate-300 text-slate-500 cursor-not-allowed'
-                    : 'bg-amber-400 hover:bg-amber-500 text-slate-950 shadow-amber-400/20'
+                    : 'bg-[#1e4e8c] hover:bg-[#163b6b] text-white'
                 }`}
               >
                 {loading ? (
@@ -588,7 +588,7 @@ export const AutomationTeacherAssign: React.FC = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <h3 className="font-heading font-bold text-sm text-slate-900 flex items-center gap-2">
-                  <UserCheck className="w-4 h-4 text-amber-500" />
+                  <UserCheck className="w-4 h-4 text-[#1e4e8c]" />
                   <span>Bản Xem Trước Phân Công (Preview)</span>
                 </h3>
                 <p className="text-[11px] text-slate-400 mt-0.5">
@@ -629,7 +629,7 @@ export const AutomationTeacherAssign: React.FC = () => {
                     placeholder="Tìm theo học viên, CCCD, giáo viên..."
                     value={previewSearch}
                     onChange={(e) => setPreviewSearch(e.target.value)}
-                    className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-amber-400"
+                    className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1e4e8c]"
                   />
                 </div>
 
@@ -678,7 +678,7 @@ export const AutomationTeacherAssign: React.FC = () => {
                     >
                       {/* Học viên */}
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-700 font-bold flex items-center justify-center text-xs shrink-0">
+                        <div className="w-8 h-8 rounded-xl bg-[#eef4fc] text-[#1e4e8c] font-bold flex items-center justify-center text-xs shrink-0">
                           {idx + 1}
                         </div>
                         <div>
@@ -693,7 +693,7 @@ export const AutomationTeacherAssign: React.FC = () => {
                                 Khớp {item.phuongThucKhop === 'CCCD' ? 'CCCD' : item.phuongThucKhop === 'NAME_DOB' ? 'Tên+NS' : item.phuongThucKhop === 'PHONE' ? 'SĐT' : 'Tên'}
                               </span>
                             ) : (
-                              <span className="text-[10px] font-semibold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">
+                              <span className="text-[10px] font-semibold text-[#1e4e8c] bg-amber-50 px-1.5 py-0.5 rounded">
                                 Chưa trong lớp
                               </span>
                             )}

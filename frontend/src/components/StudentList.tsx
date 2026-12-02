@@ -258,7 +258,7 @@ export const StudentList: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 className="text-xl font-black font-heading tracking-tight text-slate-800 uppercase flex items-center gap-2.5">
-            <GraduationCap className="w-6 h-6 text-amber-500" />
+            <GraduationCap className="w-6 h-6 text-[#1e4e8c]" />
             <span>Danh Sách Toàn Bộ Học Viên</span>
           </h2>
           <p className="text-xs text-slate-500 font-medium">
@@ -277,7 +277,7 @@ export const StudentList: React.FC = () => {
 
           <button
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-400/20 transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>+ Thêm học viên mới</span>
@@ -295,14 +295,14 @@ export const StudentList: React.FC = () => {
               placeholder="Tìm kiếm theo họ tên, CCCD, tên đăng nhập, SĐT..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white transition-all font-medium"
+              className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all font-medium"
             />
           </div>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-amber-400"
+            className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-[#1e4e8c]"
           >
             <option value="ALL">Tất cả trạng thái</option>
             <option value="ACTIVE">Đang học (Hoạt động)</option>
@@ -403,11 +403,11 @@ export const StudentList: React.FC = () => {
                           }
                         />
                         <div>
-                          <div className="font-bold text-slate-800 text-sm group-hover/student:text-amber-600 group-hover/student:underline transition-colors flex items-center gap-1.5">
+                          <div className="font-bold text-slate-800 text-sm group-hover/student:text-[#1e4e8c] group-hover/student:underline transition-colors flex items-center gap-1.5">
                             <span>{student.HoVaTen}</span>
                           </div>
                           <div className="text-[10px] text-slate-400 font-medium">
-                            Mã số: #{student.MaNguoiDung} • <span className="text-amber-600/80 font-semibold">Xem chi tiết bài học</span>
+                            Mã số: #{student.MaNguoiDung} • <span className="text-[#1e4e8c]/80 font-semibold">Xem chi tiết bài học</span>
                           </div>
                         </div>
                       </div>
@@ -478,7 +478,7 @@ export const StudentList: React.FC = () => {
                             setResetPassStudent(student);
                             setNewResetPassword('123456');
                           }}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-[#1e4e8c] hover:bg-[#eef4fc] transition-colors cursor-pointer"
                           title="Reset / Đổi mật khẩu đăng nhập"
                         >
                           <KeyRound className="w-4 h-4" />
@@ -487,7 +487,7 @@ export const StudentList: React.FC = () => {
                         {/* Nút Khóa / Mở khóa nhanh */}
                         <button
                           onClick={() => handleToggleStatus(student)}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-[#1e4e8c] hover:bg-[#eef4fc] transition-colors cursor-pointer"
                           title={student.TrangThai ? 'Tạm khóa tài khoản' : 'Mở khóa tài khoản'}
                         >
                           {student.TrangThai ? (
@@ -532,10 +532,10 @@ export const StudentList: React.FC = () => {
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
-            <div className="px-6 py-4 bg-[#042954] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#1e4e8c] text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <GraduationCap className="w-5 h-5 text-amber-400" />
-                <h3 className="font-heading font-black text-sm uppercase">Thêm Học Viên Mới</h3>
+                <GraduationCap className="w-5 h-5 text-blue-200" />
+                <h3 className="font-heading font-bold text-sm uppercase">Thêm Học Viên Mới</h3>
               </div>
               <button
                 onClick={() => setIsAddModalOpen(false)}
@@ -556,7 +556,7 @@ export const StudentList: React.FC = () => {
                   placeholder="Nguyễn Văn A"
                   value={formData.hoVaTen}
                   onChange={(e) => setFormData({ ...formData, hoVaTen: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-amber-400 focus:bg-white"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                 />
               </div>
 
@@ -571,7 +571,7 @@ export const StudentList: React.FC = () => {
                     placeholder="hv_nguyenvana"
                     value={formData.tenDangNhap}
                     onChange={(e) => setFormData({ ...formData, tenDangNhap: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
                 <div>
@@ -583,7 +583,7 @@ export const StudentList: React.FC = () => {
                     required
                     value={formData.matKhau}
                     onChange={(e) => setFormData({ ...formData, matKhau: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
               </div>
@@ -597,7 +597,7 @@ export const StudentList: React.FC = () => {
                   placeholder="079201001234"
                   value={formData.soCCCD}
                   onChange={(e) => setFormData({ ...formData, soCCCD: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                 />
               </div>
 
@@ -611,7 +611,7 @@ export const StudentList: React.FC = () => {
                     placeholder="0901234567"
                     value={formData.soDienThoai}
                     onChange={(e) => setFormData({ ...formData, soDienThoai: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
                 <div>
@@ -623,7 +623,7 @@ export const StudentList: React.FC = () => {
                     placeholder="hocvien@gmail.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
               </div>
@@ -637,7 +637,7 @@ export const StudentList: React.FC = () => {
                     type="date"
                     value={formData.ngaySinh}
                     onChange={(e) => setFormData({ ...formData, ngaySinh: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
                 <div>
@@ -647,7 +647,7 @@ export const StudentList: React.FC = () => {
                   <select
                     value={formData.gioiTinh}
                     onChange={(e) => setFormData({ ...formData, gioiTinh: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   >
                     <option value="">-- Chọn --</option>
                     <option value="Nam">Nam</option>
@@ -665,7 +665,7 @@ export const StudentList: React.FC = () => {
                   placeholder="Tân Đông, Đồng Tháp"
                   value={formData.diaChiThuongTru}
                   onChange={(e) => setFormData({ ...formData, diaChiThuongTru: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                 />
               </div>
 
@@ -680,7 +680,7 @@ export const StudentList: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold transition-colors cursor-pointer shadow-md disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold transition-colors cursor-pointer shadow-md disabled:opacity-50"
                 >
                   {submitting ? 'Đang tạo...' : 'Tạo Học Viên'}
                 </button>
@@ -696,12 +696,12 @@ export const StudentList: React.FC = () => {
       {editingStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
-            <div className="px-6 py-4 bg-[#042954] text-white flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#1e4e8c] text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Edit2 className="w-5 h-5 text-amber-400" />
+                <Edit2 className="w-5 h-5 text-blue-200" />
                 <div>
-                  <h3 className="font-heading font-black text-sm uppercase">Cập Nhật Thông Tin Học Viên</h3>
-                  <p className="text-[10px] text-amber-300">Admin toàn quyền sửa Họ tên, Username, CCCD, Mật khẩu & Trạng thái</p>
+                  <h3 className="font-heading font-bold text-sm uppercase">Cập Nhật Thông Tin Học Viên</h3>
+                  <p className="text-[10px] text-blue-100">Admin toàn quyền sửa Họ tên, Username, CCCD, Mật khẩu & Trạng thái</p>
                 </div>
               </div>
               <button
@@ -724,7 +724,7 @@ export const StudentList: React.FC = () => {
                     required
                     value={editFormData.hoVaTen}
                     onChange={(e) => setEditFormData({ ...editFormData, hoVaTen: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
 
@@ -738,7 +738,7 @@ export const StudentList: React.FC = () => {
                     required
                     value={editFormData.tenDangNhap}
                     onChange={(e) => setEditFormData({ ...editFormData, tenDangNhap: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 font-semibold focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 font-semibold focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
               </div>
@@ -746,7 +746,7 @@ export const StudentList: React.FC = () => {
               {/* Mật khẩu mới / Đổi mật khẩu */}
               <div className="p-3 bg-amber-50/60 border border-amber-200/60 rounded-xl space-y-1.5">
                 <label className="block font-bold text-amber-950 uppercase tracking-wider flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-amber-600" />
+                  <KeyRound className="w-3.5 h-3.5 text-[#1e4e8c]" />
                   <span>Đổi mật khẩu mới (Nếu có nhu cầu)</span>
                 </label>
                 <input
@@ -754,7 +754,7 @@ export const StudentList: React.FC = () => {
                   placeholder="Để trống nếu muốn giữ nguyên mật khẩu hiện tại"
                   value={editFormData.matKhau}
                   onChange={(e) => setEditFormData({ ...editFormData, matKhau: e.target.value })}
-                  className="w-full px-3 py-2 bg-white border border-amber-300 rounded-lg font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500"
+                  className="w-full px-3 py-2 bg-white border border-amber-300 rounded-lg font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#1e4e8c]"
                 />
                 <span className="text-[10px] text-amber-800/80">Nhập mật khẩu mới vào ô trên nếu học viên yêu cầu đặt lại mật khẩu.</span>
               </div>
@@ -768,7 +768,7 @@ export const StudentList: React.FC = () => {
                   type="text"
                   value={editFormData.soCCCD}
                   onChange={(e) => setEditFormData({ ...editFormData, soCCCD: e.target.value })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                 />
               </div>
 
@@ -782,7 +782,7 @@ export const StudentList: React.FC = () => {
                     type="tel"
                     value={editFormData.soDienThoai}
                     onChange={(e) => setEditFormData({ ...editFormData, soDienThoai: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
                 <div>
@@ -793,7 +793,7 @@ export const StudentList: React.FC = () => {
                     type="email"
                     value={editFormData.email}
                     onChange={(e) => setEditFormData({ ...editFormData, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
               </div>
@@ -808,7 +808,7 @@ export const StudentList: React.FC = () => {
                     type="date"
                     value={editFormData.ngaySinh}
                     onChange={(e) => setEditFormData({ ...editFormData, ngaySinh: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   />
                 </div>
                 <div>
@@ -818,7 +818,7 @@ export const StudentList: React.FC = () => {
                   <select
                     value={editFormData.gioiTinh}
                     onChange={(e) => setEditFormData({ ...editFormData, gioiTinh: e.target.value })}
-                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                    className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                   >
                     <option value="">-- Chưa chọn --</option>
                     <option value="Nam">Nam</option>
@@ -836,7 +836,7 @@ export const StudentList: React.FC = () => {
                   value={editFormData.diaChiThuongTru}
                   onChange={(e) => setEditFormData({ ...editFormData, diaChiThuongTru: e.target.value })}
                   placeholder="Ví dụ: Tân Đông, Đồng Tháp"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-amber-400 focus:bg-white"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                 />
               </div>
 
@@ -848,7 +848,7 @@ export const StudentList: React.FC = () => {
                 <select
                   value={editFormData.trangThai ? 'ACTIVE' : 'LOCKED'}
                   onChange={(e) => setEditFormData({ ...editFormData, trangThai: e.target.value === 'ACTIVE' })}
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-amber-400 focus:bg-white"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                 >
                   <option value="ACTIVE">Đang học (Hoạt động bình thường)</option>
                   <option value="LOCKED">Tạm khóa tài khoản</option>
@@ -866,7 +866,7 @@ export const StudentList: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 rounded-xl bg-[#042954] hover:bg-[#031e3e] text-amber-400 font-bold transition-colors cursor-pointer shadow-md disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold transition-colors cursor-pointer shadow-md disabled:opacity-50"
                 >
                   {submitting ? 'Đang lưu...' : 'Lưu Cập Nhật'}
                 </button>
@@ -882,7 +882,7 @@ export const StudentList: React.FC = () => {
       {resetPassStudent && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-amber-300">
-            <div className="px-6 py-4 bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 flex items-center justify-between">
+            <div className="px-6 py-4 bg-[#1e4e8c] text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-5 h-5" />
                 <h3 className="font-heading font-black text-sm uppercase">Đặt Lại Mật Khẩu Học Viên</h3>
@@ -911,7 +911,7 @@ export const StudentList: React.FC = () => {
                   value={newResetPassword}
                   onChange={(e) => setNewResetPassword(e.target.value)}
                   placeholder="123456"
-                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500 focus:bg-white"
+                  className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-sm font-bold text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                 />
                 <span className="text-[10px] text-slate-400 mt-1 block">
                   Gợi ý: Mặc định là <code>123456</code>. Học viên có thể tự đổi lại sau khi đăng nhập.
@@ -929,7 +929,7 @@ export const StudentList: React.FC = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold transition-colors cursor-pointer shadow-md disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold transition-colors cursor-pointer shadow-md disabled:opacity-50"
                 >
                   {submitting ? 'Đang cấp...' : 'Xác Nhận Đổi Mật Khẩu'}
                 </button>

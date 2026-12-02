@@ -1,10 +1,27 @@
 @import "tailwindcss";
 
+:root {
+  --color-bg-canvas: #f5f6f8;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #f8f9fb;
+  --color-border: #e2e5ec;
+  --color-border-strong: #cbd2de;
+  --color-primary: #1e4e8c;
+  --color-primary-hover: #163b6b;
+  --color-primary-soft: #eef4fc;
+  --color-primary-border: #c7daf4;
+  --color-accent: #b45309;
+  --color-accent-soft: #fef6e8;
+  --color-text-primary: #111827;
+  --color-text-secondary: #525b6b;
+  --color-text-muted: #7c8596;
+}
+
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-    background-color: #f0f3f8;
-    color: #1e293b;
+    background-color: var(--color-bg-canvas);
+    color: var(--color-text-primary);
     min-height: 100vh;
     margin: 0;
   }
@@ -14,17 +31,18 @@
   }
 }
 
-/* Akkhor Card & Box Styles */
+/* Enterprise Flat Card Styles */
 .akkhor-card {
-  background-color: #ffffff;
-  border-radius: 16px;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
-  border: 1px solid #eef2f6;
-  transition: all 0.2s ease-in-out;
+  background-color: var(--color-surface);
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.02);
+  border: 1px solid var(--color-border);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .akkhor-card:hover {
-  box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.08), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  border-color: var(--color-border-strong);
 }
 
 /* Accordion transition */
@@ -38,12 +56,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: #f1f3f6;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #cbd2de;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #9aa3b4;
 }

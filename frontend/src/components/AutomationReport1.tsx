@@ -151,7 +151,7 @@ export const AutomationReport1: React.FC<AutomationReport1Props> = ({
       {/* 1. Header */}
       <div>
         <h2 className="text-xl font-black font-heading tracking-tight text-slate-800 uppercase flex items-center gap-2.5">
-          <FileCode2 className="w-6 h-6 text-amber-500" />
+          <FileCode2 className="w-6 h-6 text-[#1e4e8c]" />
           <span>Tự Động Hóa - Báo Cáo 1 (.XML)</span>
         </h2>
         <p className="text-xs text-slate-500 font-medium">
@@ -233,7 +233,7 @@ export const AutomationReport1: React.FC<AutomationReport1Props> = ({
                     ? 'border-amber-500 bg-amber-100/60 ring-4 ring-amber-400/20 scale-[1.01]'
                     : file
                     ? 'border-emerald-300 bg-emerald-50/30 hover:border-emerald-400'
-                    : 'border-slate-300 hover:border-amber-400 bg-slate-50/60 hover:bg-amber-50/20'
+                    : 'border-slate-300 hover:border-[#1e4e8c] bg-slate-50/60 hover:bg-[#f8f9fb]'
                 }`}
               >
                 <input
@@ -284,10 +284,10 @@ export const AutomationReport1: React.FC<AutomationReport1Props> = ({
               <div className="p-4 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2.5 text-xs animate-in fade-in duration-200">
                 <div className="font-bold text-slate-800 flex items-center justify-between border-b border-amber-200/80 pb-2">
                   <span className="flex items-center gap-1.5 text-amber-900">
-                    <BookOpen className="w-4 h-4 text-amber-600" />
+                    <BookOpen className="w-4 h-4 text-[#1e4e8c]" />
                     <span>Thông tin phát hiện trong tệp XML:</span>
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[11px]">
+                  <span className="px-2 py-0.5 rounded bg-[#fef6e8] text-[#9a4d0c] border border-[#f2d6a7] font-extrabold text-[11px]">
                     Hạng {xmlPreview.hangGPLX}
                   </span>
                 </div>
@@ -303,7 +303,7 @@ export const AutomationReport1: React.FC<AutomationReport1Props> = ({
                   </div>
                   <div>
                     <span className="text-slate-400">Khung bài giảng tự động ghép:</span>{' '}
-                    <strong className="text-indigo-700 font-bold block text-xs">{xmlPreview.khungBaiGiangDuKien}</strong>
+                    <strong className="text-[#1e4e8c] font-bold block text-xs">{xmlPreview.khungBaiGiangDuKien}</strong>
                   </div>
                   <div>
                     <span className="text-slate-400">Số lượng học viên:</span>{' '}
@@ -320,7 +320,7 @@ export const AutomationReport1: React.FC<AutomationReport1Props> = ({
             <button
               type="submit"
               disabled={loading || !file}
-              className="w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 disabled:opacity-50 text-slate-950 font-bold text-xs shadow-md shadow-amber-400/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-3 px-4 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] disabled:opacity-50 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               {loading ? (
                 <>
@@ -341,13 +341,13 @@ export const AutomationReport1: React.FC<AutomationReport1Props> = ({
         <div className="lg:col-span-5 space-y-5">
           <div className="akkhor-card p-6 space-y-4">
             <h3 className="font-heading font-bold text-sm text-slate-800 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-500" />
+              <Sparkles className="w-4 h-4 text-[#1e4e8c]" />
               <span>Quy Trình Tự Động Hóa Nghiệp Vụ</span>
             </h3>
 
             <div className="space-y-3 text-xs text-slate-600">
               <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200/60 flex items-start gap-3">
-                <BookOpen className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <BookOpen className="w-4 h-4 text-[#1e4e8c] shrink-0 mt-0.5" />
                 <div>
                   <strong className="text-slate-800">1. Tạo Khóa học trong Danh sách khóa học:</strong>
                   <p className="text-[11px] text-slate-500 mt-0.5">
@@ -356,8 +356,8 @@ export const AutomationReport1: React.FC<AutomationReport1Props> = ({
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/60 flex items-start gap-3">
-                <Layers className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+              <div className="p-3 rounded-xl bg-[#eef4fc] border border-[#c7daf4] flex items-start gap-3">
+                <Layers className="w-4 h-4 text-[#1e4e8c] shrink-0 mt-0.5" />
                 <div>
                   <strong className="text-slate-800">2. Tự động ghép Khung bài giảng mẫu:</strong>
                   <p className="text-[11px] text-slate-500 mt-0.5">
@@ -398,7 +398,7 @@ export const AutomationReport1: React.FC<AutomationReport1Props> = ({
                   </div>
                   <div className="flex justify-between">
                     <span>Khung bài giảng đã gán:</span>
-                    <strong className="text-indigo-700">
+                    <strong className="text-[#1e4e8c]">
                       {result.chiTietKhoaHoc.khungBaiGiangMau?.tenKhung} ({result.chiTietKhoaHoc.khungBaiGiangMau?.tongSoBaiGiang} bài)
                     </strong>
                   </div>
@@ -434,7 +434,7 @@ export const AutomationReport1: React.FC<AutomationReport1Props> = ({
                 {onNavigateToCourses && (
                   <button
                     onClick={onNavigateToCourses}
-                    className="w-full sm:w-auto flex-1 flex items-center justify-center gap-1.5 py-2 px-3 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
+                    className="w-full sm:w-auto flex-1 flex items-center justify-center gap-1.5 py-2 px-3 bg-[#1e4e8c] hover:bg-[#163b6b] text-white rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
                   >
                     <span>Xem Danh Sách Khóa Học</span>
                     <ArrowRight className="w-3.5 h-3.5" />

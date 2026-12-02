@@ -49,7 +49,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <div className="pt-2 flex items-center justify-center gap-3">
               <button
                 onClick={this.handleReset}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-400/20 transition-all cursor-pointer"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold text-xs transition-colors cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>Tải lại trang</span>

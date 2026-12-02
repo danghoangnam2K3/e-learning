@@ -220,7 +220,7 @@ export const TeacherDetailModal: React.FC<TeacherDetailModalProps> = ({
                   onClick={() => setActiveTab('CLASSES')}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     activeTab === 'CLASSES'
-                      ? 'bg-amber-400 text-slate-950 shadow-xs'
+                      ? 'bg-[#1e4e8c] text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -232,7 +232,7 @@ export const TeacherDetailModal: React.FC<TeacherDetailModalProps> = ({
                   onClick={() => setActiveTab('STUDENTS')}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     activeTab === 'STUDENTS'
-                      ? 'bg-amber-400 text-slate-950 shadow-xs'
+                      ? 'bg-[#1e4e8c] text-white'
                       : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
@@ -257,7 +257,7 @@ export const TeacherDetailModal: React.FC<TeacherDetailModalProps> = ({
                       {classes.map((cls, idx) => (
                         <div
                           key={idx}
-                          className="p-4 rounded-xl border border-slate-200 bg-white hover:border-amber-400 hover:shadow-xs transition-all space-y-2.5"
+                          className="p-4 rounded-xl border border-slate-200 bg-white hover:border-[#1e4e8c] hover:shadow-xs transition-all space-y-2.5"
                         >
                           <div className="flex items-start justify-between gap-2">
                             <div>
@@ -308,7 +308,7 @@ export const TeacherDetailModal: React.FC<TeacherDetailModalProps> = ({
                         placeholder="Tìm học viên, CCCD, lớp..."
                         value={studentSearch}
                         onChange={(e) => setStudentSearch(e.target.value)}
-                        className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-amber-400"
+                        className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:border-[#1e4e8c]"
                       />
                     </div>
                   </div>

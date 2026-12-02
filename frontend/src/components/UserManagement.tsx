@@ -278,7 +278,7 @@ export const UserManagement: React.FC = () => {
     switch (maVaiTro) {
       case 'ADMIN':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-purple-50 text-purple-700 border border-purple-200">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#eef4fc] text-[#1e4e8c] border border-[#c7daf4]">
             <Shield className="w-3.5 h-3.5" />
             {tenVaiTro || 'Quản trị viên'}
           </span>
@@ -336,10 +336,10 @@ export const UserManagement: React.FC = () => {
           <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
             <span>Tài khoản</span>
             <span>/</span>
-            <span className="text-amber-500">Quản lý tài khoản</span>
+            <span className="text-[#1e4e8c]">Quản lý tài khoản</span>
           </div>
           <h1 className="text-2xl font-black text-slate-900 font-heading flex items-center gap-2.5">
-            <ShieldCheck className="w-7 h-7 text-amber-500" />
+            <ShieldCheck className="w-7 h-7 text-[#1e4e8c]" />
             Quản lý Tài khoản & Phân quyền
           </h1>
           <p className="text-xs text-slate-500 mt-1">
@@ -354,7 +354,7 @@ export const UserManagement: React.FC = () => {
             className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs shadow-sm transition-all cursor-pointer"
             title="Làm mới danh sách"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-amber-500' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-[#1e4e8c]' : ''}`} />
             <span>Làm mới</span>
           </button>
 
@@ -376,7 +376,7 @@ export const UserManagement: React.FC = () => {
               });
               setIsAddModalOpen(true);
             }}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold text-xs shadow-md shadow-amber-400/20 transition-all cursor-pointer"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold text-xs shadow-md transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Thêm tài khoản mới</span>
@@ -397,11 +397,11 @@ export const UserManagement: React.FC = () => {
         </div>
 
         <div className="akkhor-card p-4 rounded-2xl flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600 shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-[#eef4fc] flex items-center justify-center text-[#1e4e8c] shrink-0">
             <Shield className="w-5 h-5" />
           </div>
           <div>
-            <div className="text-[11px] text-purple-600 font-semibold uppercase">Quản trị (Admin)</div>
+            <div className="text-[11px] text-[#1e4e8c] font-semibold uppercase">Quản trị (Admin)</div>
             <div className="text-xl font-black text-slate-900">{adminCount} / {users.length} trang</div>
           </div>
         </div>
@@ -438,7 +438,7 @@ export const UserManagement: React.FC = () => {
               placeholder="Tìm theo họ tên, username, CCCD..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-400 focus:bg-white transition-all font-medium"
+              className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all font-medium"
             />
             {searchTerm && (
               <button
@@ -622,15 +622,15 @@ export const UserManagement: React.FC = () => {
   <AvatarImage
     src={u.AvatarUrl}
     alt={u.HoVaTen}
-    className="w-10 h-10 rounded-xl object-cover shrink-0 border border-slate-200 group-hover/avatar:ring-2 group-hover/avatar:ring-amber-400 transition-all shadow-xs"
+    className="w-10 h-10 rounded-xl object-cover shrink-0 border border-slate-200 group-hover/avatar:ring-2 group-hover/avatar:ring-[#1e4e8c] transition-all"
     fallback={
       <div
         className={`w-10 h-10 rounded-xl border flex items-center justify-center text-xs font-bold shrink-0 uppercase transition-all ${
           u.MaVaiTro === 'TEACHER'
-            ? 'bg-blue-50 text-blue-700 border-blue-200'
+            ? 'bg-[#eef4fc] text-[#1e4e8c] border-[#c7daf4]'
             : u.MaVaiTro === 'STUDENT'
-            ? 'bg-amber-50 text-amber-800 border-amber-200'
-            : 'bg-purple-50 text-purple-700 border-purple-200'
+            ? 'bg-[#fef6e8] text-[#9a4d0c] border-[#f2d6a7]'
+            : 'bg-slate-100 text-slate-800 border-slate-300'
         }`}
       >
         {u.HoVaTen ? u.HoVaTen.charAt(0) : 'U'}
@@ -666,18 +666,18 @@ export const UserManagement: React.FC = () => {
                           <div
                             className={`font-bold text-slate-900 text-sm transition-colors ${
                               u.MaVaiTro === 'STUDENT' || u.MaVaiTro === 'TEACHER'
-                                ? 'group-hover/user:text-amber-600 group-hover/user:underline'
+                                ? 'group-hover/user:text-[#1e4e8c] group-hover/user:underline'
                                 : ''
                             }`}
                           >
                             {u.HoVaTen}
                           </div>
                           <div className="text-[11px] font-mono text-slate-500 flex items-center gap-1.5 mt-0.5">
-                            <span className="text-amber-600 font-semibold">@{u.TenDangNhap}</span>
+                            <span className="text-[#1e4e8c] font-semibold">@{u.TenDangNhap}</span>
                             <span className="text-slate-300">•</span>
                             <span>ID: #{u.MaNguoiDung}</span>
                             {u.MaVaiTro === 'STUDENT' && (
-                              <span className="text-[10px] text-amber-600 font-sans font-semibold ml-1">• Chi tiết bài học</span>
+                              <span className="text-[10px] text-[#1e4e8c] font-sans font-semibold ml-1">• Chi tiết bài học</span>
                             )}
                             {u.MaVaiTro === 'TEACHER' && (
                               <span className="text-[10px] text-blue-600 font-sans font-semibold ml-1">• Lớp & học viên</span>
@@ -733,11 +733,11 @@ export const UserManagement: React.FC = () => {
                       <div className="flex items-center justify-end gap-1.5">
                         <label
                           title="Admin: Đổi ảnh đại diện tài khoản"
-                          className="p-1.5 rounded-lg text-slate-600 hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer border border-transparent hover:border-amber-200 flex items-center justify-center relative"
+                          className="p-1.5 rounded-lg text-slate-600 hover:text-[#1e4e8c] hover:bg-[#eef4fc] transition-colors cursor-pointer border border-transparent hover:border-[#c7daf4] flex items-center justify-center relative"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {uploadingAvatarUserId === u.MaNguoiDung ? (
-                            <Loader2 className="w-4 h-4 text-amber-500 animate-spin" />
+                            <Loader2 className="w-4 h-4 text-[#1e4e8c] animate-spin" />
                           ) : (
                             <Camera className="w-4 h-4" />
                           )}
@@ -756,7 +756,7 @@ export const UserManagement: React.FC = () => {
                         <button
                           onClick={() => openEditModal(u)}
                           title="Chỉnh sửa & Phân quyền"
-                          className="p-1.5 rounded-lg text-slate-600 hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer border border-transparent hover:border-amber-200"
+                          className="p-1.5 rounded-lg text-slate-600 hover:text-[#1e4e8c] hover:bg-[#eef4fc] transition-colors cursor-pointer border border-transparent hover:border-[#c7daf4]"
                         >
                           <Edit2 className="w-4 h-4" />
                         </button>
@@ -777,8 +777,8 @@ export const UserManagement: React.FC = () => {
                           title={u.TrangThai ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}
                           className={`p-1.5 rounded-lg transition-colors cursor-pointer border border-transparent ${
                             u.TrangThai
-                              ? 'text-slate-600 hover:text-amber-600 hover:bg-amber-50 hover:border-amber-200'
-                              : 'text-amber-600 hover:text-emerald-600 hover:bg-emerald-50 hover:border-emerald-200'
+                              ? 'text-slate-600 hover:text-[#1e4e8c] hover:bg-[#eef4fc] hover:border-[#c7daf4]'
+                              : 'text-[#1e4e8c] hover:text-emerald-600 hover:bg-emerald-50 hover:border-emerald-200'
                           }`}
                         >
                           {u.TrangThai ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
@@ -826,7 +826,7 @@ export const UserManagement: React.FC = () => {
             </button>
 
             <div className="flex items-center gap-3 mb-5">
-              <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-600 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#eef4fc] text-[#1e4e8c] flex items-center justify-center">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
@@ -872,7 +872,7 @@ export const UserManagement: React.FC = () => {
                       Cho phép Admin thay đổi ảnh đại diện của tài khoản này (JPG, PNG, WEBP tối đa 2MB).
                     </p>
                     <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold shadow-xs cursor-pointer transition-all">
-                      <Camera className="w-3.5 h-3.5 text-amber-500" />
+                      <Camera className="w-3.5 h-3.5 text-[#1e4e8c]" />
                       <span>{uploadingAvatarUserId === editingUser.MaNguoiDung ? 'Đang tải lên...' : 'Tải ảnh đại diện mới'}</span>
                       <input
                         type="file"
@@ -898,7 +898,7 @@ export const UserManagement: React.FC = () => {
                   value={formData.hoVaTen}
                   onChange={(e) => setFormData({ ...formData, hoVaTen: e.target.value })}
                   placeholder="Ví dụ: Nguyễn Văn An"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all text-xs"
                 />
               </div>
 
@@ -912,7 +912,7 @@ export const UserManagement: React.FC = () => {
                     value={formData.tenDangNhap}
                     onChange={(e) => setFormData({ ...formData, tenDangNhap: e.target.value })}
                     placeholder="nguyenvan_a"
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs font-mono"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all text-xs font-mono"
                   />
                 </div>
 
@@ -921,7 +921,7 @@ export const UserManagement: React.FC = () => {
                   <select
                     value={formData.maVaiTro}
                     onChange={(e) => setFormData({ ...formData, maVaiTro: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs cursor-pointer"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-semibold focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all text-xs cursor-pointer"
                   >
                     <option value="TEACHER">Giáo viên (TEACHER)</option>
                     <option value="ADMIN">Quản trị viên (ADMIN)</option>
@@ -941,7 +941,7 @@ export const UserManagement: React.FC = () => {
                   value={formData.matKhau}
                   onChange={(e) => setFormData({ ...formData, matKhau: e.target.value })}
                   placeholder={editingUser ? 'Nhập mật khẩu mới nếu muốn đổi...' : 'Tối thiểu 6 ký tự'}
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all text-xs"
                 />
               </div>
 
@@ -954,7 +954,7 @@ export const UserManagement: React.FC = () => {
                     value={formData.soCCCD}
                     onChange={(e) => setFormData({ ...formData, soCCCD: e.target.value })}
                     placeholder="0010..."
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs font-mono"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all text-xs font-mono"
                   />
                 </div>
                 <div>
@@ -964,7 +964,7 @@ export const UserManagement: React.FC = () => {
                     value={formData.soDienThoai}
                     onChange={(e) => setFormData({ ...formData, soDienThoai: e.target.value })}
                     placeholder="09..."
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs font-mono"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all text-xs font-mono"
                   />
                 </div>
               </div>
@@ -977,7 +977,7 @@ export const UserManagement: React.FC = () => {
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="user@laixe.edu.vn"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all text-xs"
                 />
               </div>
 
@@ -989,7 +989,7 @@ export const UserManagement: React.FC = () => {
                     type="date"
                     value={formData.ngaySinh}
                     onChange={(e) => setFormData({ ...formData, ngaySinh: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all text-xs"
                   />
                 </div>
                 <div>
@@ -997,7 +997,7 @@ export const UserManagement: React.FC = () => {
                   <select
                     value={formData.gioiTinh}
                     onChange={(e) => setFormData({ ...formData, gioiTinh: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs cursor-pointer"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all text-xs cursor-pointer"
                   >
                     <option value="">-- Chưa chọn --</option>
                     <option value="Nam">Nam</option>
@@ -1014,7 +1014,7 @@ export const UserManagement: React.FC = () => {
                   value={formData.diaChiThuongTru}
                   onChange={(e) => setFormData({ ...formData, diaChiThuongTru: e.target.value })}
                   placeholder="Ví dụ: Tân Đông, Đồng Tháp"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-amber-400 focus:bg-white transition-all text-xs"
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 focus:outline-none focus:border-[#1e4e8c] focus:bg-white transition-all text-xs"
                 />
               </div>
 
@@ -1029,7 +1029,7 @@ export const UserManagement: React.FC = () => {
                         name="trangThai"
                         checked={formData.trangThai === true}
                         onChange={() => setFormData({ ...formData, trangThai: true })}
-                        className="text-amber-500 focus:ring-amber-400"
+                        className="text-[#1e4e8c] focus:ring-[#1e4e8c]/20"
                       />
                       <span className="text-slate-800 font-medium">Hoạt động bình thường</span>
                     </label>
@@ -1039,7 +1039,7 @@ export const UserManagement: React.FC = () => {
                         name="trangThai"
                         checked={formData.trangThai === false}
                         onChange={() => setFormData({ ...formData, trangThai: false })}
-                        className="text-amber-500 focus:ring-amber-400"
+                        className="text-[#1e4e8c] focus:ring-[#1e4e8c]/20"
                       />
                       <span className="text-slate-800 font-medium">Tạm khóa tài khoản</span>
                     </label>
@@ -1057,7 +1057,7 @@ export const UserManagement: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold shadow-md shadow-amber-400/20 cursor-pointer transition-all"
+                  className="px-5 py-2 rounded-xl bg-[#1e4e8c] hover:bg-[#163b6b] text-white font-bold shadow-md cursor-pointer transition-all"
                 >
                   {editingUser ? 'Lưu thay đổi' : 'Tạo tài khoản'}
                 </button>
@@ -1118,7 +1118,7 @@ export const UserManagement: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-md shadow-blue-600/20 cursor-pointer transition-all"
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-md cursor-pointer transition-all"
                 >
                   Xác nhận đổi mật khẩu
                 </button>
