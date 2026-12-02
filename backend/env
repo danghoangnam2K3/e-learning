@@ -1,0 +1,37 @@
+# =========================================================================================
+# DỰ ÁN: HỆ THỐNG QUẢN LÝ VÀ HỌC TRỰC TUYẾN ĐÀO TẠO LÁI XE (LMS)
+# Cấu hình kết nối DB Online AWS cho máy Local (đặt tại backend/.env)
+# LƯU Ý: KHÔNG commit file này lên GitHub!
+# =========================================================================================
+
+# --- 1. CẤU HÌNH ỨNG DỤNG (APPLICATION / SERVER) ---
+NODE_ENV=development
+PORT=3000
+API_PREFIX=api/v1
+
+# --- 2. CẤU HÌNH CƠ SỞ DỮ LIỆU MICROSOFT SQL SERVER 2025 ONLINE (AWS) ---
+DB_TYPE=mssql
+DB_HOST=sql.lhutech.click
+DB_PORT=41433
+DB_NAME=ELearning
+DB_USERNAME=ELearning
+DB_PASSWORD=Nam@2003
+DB_ENCRYPT=true
+DB_TRUST_SERVER_CERTIFICATE=true
+DB_CONNECTION_TIMEOUT=30000
+DB_REQUEST_TIMEOUT=30000
+DB_POOL_MAX=15
+DB_POOL_MIN=2
+
+# --- 3. BẢO MẬT & XÁC THỰC (JWT AUTHENTICATION) ---
+JWT_SECRET=super_secret_jwt_key_laixepro_lms_2026_dev_key_xyz123
+JWT_EXPIRES_IN=7d
+
+# --- 4. TỰ ĐỘNG HÓA & FILE UPLOAD ---
+UPLOAD_DEST=./uploads
+UPLOAD_MAX_FILE_SIZE=20971520
+
+# --- 5. BẢO MẬT MẠNG & CORS ---
+CORS_ORIGIN=*
+
+CENTER_NAME=Trung tâm đào tạo lái xe
