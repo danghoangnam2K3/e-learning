@@ -28,6 +28,7 @@ import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { QueryUserDto } from './dto/query-user.dto';
 import { ChangeStatusDto } from './dto/change-status.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -81,6 +82,22 @@ export class UsersController {
     const data = await this.usersService.updateUser(id, dto, executorId);
     return {
       message: 'Cập nhật thông tin người dùng thành công.',
+      data,
+    };
+  }
+
+  @Patch(':id/password')
+  @ApiOperation({ summary: 'Admin đổi / đặt lại mật khẩu cho tài khoản (chỉ đổi đúng mật khẩu, giữ nguyên toàn bộ thông tin khác)' })
+  @ApiParam({ name: 'id', description: 'Mã người dùng (MaNguoiDung)' })
+  @ApiResponse({ status: 200, description: 'Đổi mật khẩu thành công.' })
+  async resetPassword(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ResetPasswordDto,
+    @CurrentUser('userId') executorId: number,
+  ) {
+    const data = await this.usersService.resetPassword(id, dto.matKhauMoi, executorId);
+    return {
+      message: 'Đặt lại mật khẩu thành công.',
       data,
     };
   }

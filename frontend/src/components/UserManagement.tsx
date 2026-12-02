@@ -241,7 +241,7 @@ export const UserManagement: React.FC = () => {
     }
   };
 
-  // Quick Reset Password
+  // Quick Reset Password (chỉ đổi đúng mật khẩu, không chạm bất kỳ trường thông tin nào khác)
   const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resetPassUser) return;
@@ -251,7 +251,7 @@ export const UserManagement: React.FC = () => {
     }
 
     try {
-      await api.updateUser(resetPassUser.MaNguoiDung, { matKhau: newPassword.trim() });
+      await api.resetUserPassword(resetPassUser.MaNguoiDung, newPassword.trim());
       showAlert(`Đã cấp lại mật khẩu cho tài khoản "${resetPassUser.TenDangNhap}" thành công!`, 'success');
       setResetPassUser(null);
       setNewPassword('123456');

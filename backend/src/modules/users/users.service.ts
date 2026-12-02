@@ -118,7 +118,7 @@ export class UsersService {
   async updateUser(id: number, dto: UpdateUserDto, executorId: number) {
     // 1. Kiểm tra tồn tại
     const existing = await this.dataSource.query(
-      `SELECT MaNguoiDung, TenDangNhap FROM dbo.NguoiDung WHERE MaNguoiDung = @0 AND DaXoa = 0`,
+      `SELECT MaNguoiDung, TenDangNhap, HoVaTen, MaVaiTro FROM dbo.NguoiDung WHERE MaNguoiDung = @0 AND DaXoa = 0`,
       [id],
     );
     if (!existing || existing.length === 0) {
@@ -137,38 +137,57 @@ export class UsersService {
       }
     }
 
+    // 2b. Kiểm tra trùng CCCD nếu có truyền lên và khác rỗng
+    const hasSoCCCD = dto.soCCCD !== undefined;
+    const trimmedCCCD = hasSoCCCD && dto.soCCCD ? dto.soCCCD.trim() : '';
+    if (hasSoCCCD && trimmedCCCD.length > 0) {
+      const dupCccd = await this.dataSource.query(
+        `SELECT MaNguoiDung FROM dbo.NguoiDung WHERE SoCCCD = @0 AND MaNguoiDung <> @1 AND DaXoa = 0`,
+        [trimmedCCCD, id],
+      );
+      if (dupCccd && dupCccd.length > 0) {
+        throw new Error(`Số CCCD "${trimmedCCCD}" đã được sử dụng bởi người dùng khác.`);
+      }
+    }
+
     // 3. Hash mật khẩu nếu có truyền vào
     let matKhauHash: string | null = null;
     if (dto.matKhau && dto.matKhau.trim().length > 0) {
       matKhauHash = await bcrypt.hash(dto.matKhau.trim(), 10);
     }
 
-    // 4. Cập nhật trực tiếp (bảo toàn trường nếu không truyền)
+    // 4. Cập nhật từng phần (Partial Update): CHỈ ghi đè các trường thực sự được gửi lên; trường không gửi giữ nguyên giá trị cũ
+    const trimmedHoVaTen = dto.hoVaTen && dto.hoVaTen.trim().length > 0 ? dto.hoVaTen.trim() : null;
+    const hasSoDienThoai = dto.soDienThoai !== undefined;
+    const hasEmail = dto.email !== undefined;
     const hasNgaySinh = dto.ngaySinh !== undefined;
     const hasDiaChi = dto.diaChiThuongTru !== undefined;
     const hasGioiTinh = dto.gioiTinh !== undefined;
 
     await this.dataSource.query(
       `UPDATE dbo.NguoiDung
-       SET HoVaTen = @0,
+       SET HoVaTen = ISNULL(@0, HoVaTen),
            TenDangNhap = CASE WHEN @1 IS NOT NULL THEN @1 ELSE TenDangNhap END,
-           SoCCCD = @2,
-           SoDienThoai = @3,
-           Email = @4,
-           MaVaiTro = ISNULL(@5, MaVaiTro),
-           MatKhauHash = CASE WHEN @6 IS NOT NULL THEN @6 ELSE MatKhauHash END,
-           TrangThai = CASE WHEN @7 IS NOT NULL THEN @7 ELSE TrangThai END,
-           NgaySinh = CASE WHEN @8 = 1 THEN TRY_CAST(@9 AS DATE) ELSE NgaySinh END,
-           DiaChiThuongTru = CASE WHEN @10 = 1 THEN NULLIF(@11, N'') ELSE DiaChiThuongTru END,
-           GioiTinh = CASE WHEN @12 = 1 THEN NULLIF(@13, N'') ELSE GioiTinh END,
+           SoCCCD = CASE WHEN @2 = 1 THEN NULLIF(@3, N'') ELSE SoCCCD END,
+           SoDienThoai = CASE WHEN @4 = 1 THEN NULLIF(@5, N'') ELSE SoDienThoai END,
+           Email = CASE WHEN @6 = 1 THEN NULLIF(@7, N'') ELSE Email END,
+           MaVaiTro = ISNULL(@8, MaVaiTro),
+           MatKhauHash = CASE WHEN @9 IS NOT NULL THEN @9 ELSE MatKhauHash END,
+           TrangThai = CASE WHEN @10 IS NOT NULL THEN @10 ELSE TrangThai END,
+           NgaySinh = CASE WHEN @11 = 1 THEN TRY_CAST(@12 AS DATE) ELSE NgaySinh END,
+           DiaChiThuongTru = CASE WHEN @13 = 1 THEN NULLIF(@14, N'') ELSE DiaChiThuongTru END,
+           GioiTinh = CASE WHEN @15 = 1 THEN NULLIF(@16, N'') ELSE GioiTinh END,
            NgayCapNhat = GETDATE()
-       WHERE MaNguoiDung = @14 AND DaXoa = 0`,
+       WHERE MaNguoiDung = @17 AND DaXoa = 0`,
       [
-        dto.hoVaTen.trim(),
+        trimmedHoVaTen,
         newUsername,
-        dto.soCCCD ? dto.soCCCD.trim() : null,
-        dto.soDienThoai ? dto.soDienThoai.trim() : null,
-        dto.email ? dto.email.trim() : null,
+        hasSoCCCD ? 1 : 0,
+        hasSoCCCD ? trimmedCCCD : null,
+        hasSoDienThoai ? 1 : 0,
+        hasSoDienThoai && dto.soDienThoai ? dto.soDienThoai.trim() : '',
+        hasEmail ? 1 : 0,
+        hasEmail && dto.email ? dto.email.trim() : '',
         dto.maVaiTro || null,
         matKhauHash,
         dto.trangThai !== undefined ? (dto.trangThai ? 1 : 0) : null,
@@ -184,9 +203,48 @@ export class UsersService {
 
     return {
       maNguoiDung: id,
-      hoVaTen: dto.hoVaTen,
+      hoVaTen: trimmedHoVaTen || existing[0].HoVaTen,
       tenDangNhap: newUsername || existing[0].TenDangNhap,
-      maVaiTro: dto.maVaiTro,
+      maVaiTro: dto.maVaiTro || existing[0].MaVaiTro,
+    };
+  }
+
+  async resetPassword(id: number, newPassword: string, executorId: number) {
+    const trimmed = (newPassword || '').trim();
+    if (trimmed.length < 6) {
+      throw new BadRequestException('Mật khẩu mới phải từ 6 ký tự trở lên.');
+    }
+
+    const existing = await this.dataSource.query(
+      `SELECT MaNguoiDung, TenDangNhap FROM dbo.NguoiDung WHERE MaNguoiDung = @0 AND DaXoa = 0`,
+      [id],
+    );
+    if (!existing || existing.length === 0) {
+      throw new BadRequestException(`Người dùng ID #${id} không tồn tại hoặc đã bị xóa.`);
+    }
+
+    const matKhauHash = await bcrypt.hash(trimmed, 10);
+
+    // Chỉ cập nhật duy nhất cột MatKhauHash (tuyệt đối không chạm vào CCCD, SĐT, Email hay bất kỳ cột thông tin nào khác)
+    await this.dataSource.query(
+      `UPDATE dbo.NguoiDung
+       SET MatKhauHash = @0,
+           NgayCapNhat = GETDATE()
+       WHERE MaNguoiDung = @1 AND DaXoa = 0`,
+      [matKhauHash, id],
+    );
+
+    try {
+      await this.dataSource.query(
+        `INSERT INTO dbo.NhatKyHeThong (MaNguoiDung, HanhDong, DoiTuong, ChiTiet, NgayTao)
+         VALUES (@0, N'DOI_MAT_KHAU_ADMIN', N'NguoiDung', @1, GETDATE())`,
+        [executorId, `Admin đặt lại mật khẩu cho tài khoản ID: ${id} (@${existing[0].TenDangNhap})`],
+      );
+    } catch {}
+
+    return {
+      maNguoiDung: id,
+      tenDangNhap: existing[0].TenDangNhap,
     };
   }
 

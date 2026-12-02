@@ -193,21 +193,17 @@ export const TeacherList: React.FC = () => {
     }
   };
 
-  // Xác nhận đặt lại mật khẩu cho giáo viên
+  // Xác nhận đặt lại mật khẩu cho giáo viên (chỉ đổi đúng mật khẩu, không chạm thông tin khác)
   const handleConfirmResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!resetPassTeacher) return;
-    if (!newResetPassword.trim()) {
-      alert('Vui lòng nhập mật khẩu mới.');
+    if (!newResetPassword.trim() || newResetPassword.trim().length < 6) {
+      alert('Mật khẩu mới phải từ 6 ký tự trở lên.');
       return;
     }
     setSubmitting(true);
     try {
-      await api.updateUser(resetPassTeacher.MaNguoiDung, {
-        hoVaTen: resetPassTeacher.HoVaTen,
-        matKhau: newResetPassword.trim(),
-        maVaiTro: 'TEACHER',
-      });
+      await api.resetUserPassword(resetPassTeacher.MaNguoiDung, newResetPassword.trim());
       alert(`Đã đặt lại mật khẩu cho giáo viên "${resetPassTeacher.HoVaTen}" thành công! Mật khẩu mới: ${newResetPassword}`);
       setResetPassTeacher(null);
       setNewResetPassword('123456');

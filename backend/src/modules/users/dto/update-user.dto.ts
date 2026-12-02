@@ -10,10 +10,10 @@ import {
 } from 'class-validator';
 
 export class UpdateUserDto {
-  @ApiProperty({ example: 'Lê Thị Cẩm Vân', description: 'Họ và tên cập nhật' })
-  @IsNotEmpty({ message: 'Họ và tên không được để trống.' })
+  @ApiPropertyOptional({ example: 'Lê Thị Cẩm Vân', description: 'Họ và tên cập nhật' })
+  @IsOptional()
   @IsString({ message: 'Họ và tên phải là chuỗi.' })
-  hoVaTen: string;
+  hoVaTen?: string;
 
   @ApiPropertyOptional({ example: 'hv_lethicamvan', description: 'Tên đăng nhập mới (nếu muốn đổi)' })
   @IsOptional()
@@ -41,10 +41,10 @@ export class UpdateUserDto {
   @IsEmail({}, { message: 'Định dạng email không hợp lệ.' })
   email?: string;
 
-  @ApiProperty({ example: 'STUDENT', enum: ['ADMIN', 'TEACHER', 'STUDENT'], description: 'Mã vai trò' })
-  @IsNotEmpty({ message: 'Mã vai trò không được để trống.' })
+  @ApiPropertyOptional({ example: 'STUDENT', enum: ['ADMIN', 'TEACHER', 'STUDENT'], description: 'Mã vai trò' })
+  @IsOptional()
   @IsIn(['ADMIN', 'TEACHER', 'STUDENT'], { message: 'Vai trò chỉ được là ADMIN, TEACHER hoặc STUDENT.' })
-  maVaiTro: string;
+  maVaiTro?: string;
 
   @ApiPropertyOptional({ example: true, description: 'Trạng thái hoạt động (true: Đang học/Hoạt động, false: Tạm khóa)' })
   @IsOptional()

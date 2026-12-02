@@ -203,6 +203,13 @@ class ApiService {
     });
   }
 
+  async resetUserPassword(id: number, matKhauMoi: string) {
+    return this.request(`/users/${id}/password`, {
+      method: 'PATCH',
+      body: JSON.stringify({ matKhauMoi }),
+    });
+  }
+
   async changeUserStatus(id: number, trangThaiMoi: boolean) {
     return this.request(`/users/${id}/status`, {
       method: 'PATCH',
