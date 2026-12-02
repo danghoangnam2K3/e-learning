@@ -55,12 +55,12 @@ export const TeacherLayout: React.FC = () => {
     <div className="min-h-screen bg-[#f5f6f8] text-slate-900 flex">
       {/* 1. SIDEBAR DÀNH CHO GIÁO VIÊN */}
       <aside
-        className={`fixed top-0 left-0 bottom-0 z-40 bg-white border-r border-[#e2e5ec] flex flex-col transition-all duration-300 ${
+        className={`fixed top-0 left-0 bottom-0 z-40 bg-[#111318] border-r border-white/10 flex flex-col transition-all duration-300 ${
           isCollapsed ? 'w-20' : 'w-72'
         }`}
       >
         {/* Brand Header */}
-        <div className="h-20 flex items-center justify-between px-5 border-b border-[#e2e5ec] bg-white">
+        <div className="h-20 flex items-center justify-between px-5 border-b border-white/10 bg-[#0c0e12]">
           {!isCollapsed && (
             <div
               onClick={() => navigate('/gv/khoahoc')}
@@ -70,13 +70,13 @@ export const TeacherLayout: React.FC = () => {
                 <Car className="w-6 h-6 stroke-[2.2]" />
               </div>
               <div className="flex flex-col">
-                <span className="font-heading font-extrabold text-sm text-slate-900 tracking-tight flex items-center gap-1.5">
+                <span className="font-heading font-extrabold text-sm text-white tracking-tight flex items-center gap-1.5">
                   LMS ĐÀO TẠO
-                  <span className="px-1.5 py-0.5 rounded text-[9px] bg-[#eef4fc] text-[#1e4e8c] font-bold border border-[#c7daf4]">
+                  <span className="px-1.5 py-0.5 rounded text-[9px] bg-white/10 text-blue-300 font-bold border border-white/15">
                     GIÁO VIÊN
                   </span>
                 </span>
-                <span className="text-[10px] text-slate-500 font-semibold tracking-wider uppercase">
+                <span className="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">
                   Cổng Giảng Dạy & Giám Sát
                 </span>
               </div>
@@ -97,7 +97,7 @@ export const TeacherLayout: React.FC = () => {
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
             title={isCollapsed ? 'Mở rộng Menu' : 'Thu gọn Menu'}
-            className={`p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer ${
+            className={`p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer ${
               isCollapsed ? 'hidden' : 'block'
             }`}
           >
@@ -112,7 +112,7 @@ export const TeacherLayout: React.FC = () => {
               <button
                 onClick={() => setIsCollapsed(false)}
                 title="Mở rộng menu"
-                className="p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer"
+                className="p-2.5 rounded-xl bg-white/10 text-white hover:bg-white/20 transition-all cursor-pointer"
               >
                 <Menu className="w-5 h-5" />
               </button>
@@ -124,8 +124,8 @@ export const TeacherLayout: React.FC = () => {
             onClick={() => navigate('/gv/khoahoc')}
             className={`w-full flex items-center gap-3.5 px-3.5 py-3.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
               isCoursesActive
-                ? 'bg-[#eef4fc] text-[#1e4e8c] font-bold border border-[#c7daf4]'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent'
+                ? 'bg-[#1e4e8c] text-white font-semibold'
+                : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
             }`}
             title="Khóa học phụ trách"
           >
@@ -136,8 +136,8 @@ export const TeacherLayout: React.FC = () => {
                 <span
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     isCoursesActive
-                      ? 'bg-[#1e4e8c] text-white'
-                      : 'bg-slate-100 text-slate-600'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-white/10 text-slate-300'
                   }`}
                 >
                   Phụ trách
@@ -151,8 +151,8 @@ export const TeacherLayout: React.FC = () => {
             onClick={() => navigate('/gv/hocvien')}
             className={`w-full flex items-center gap-3.5 px-3.5 py-3.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
               isStudentsActive
-                ? 'bg-[#eef4fc] text-[#1e4e8c] font-bold border border-[#c7daf4]'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent'
+                ? 'bg-[#1e4e8c] text-white font-semibold'
+                : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
             }`}
             title="Học viên phụ trách"
           >
@@ -163,8 +163,8 @@ export const TeacherLayout: React.FC = () => {
                 <span
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                     isStudentsActive
-                      ? 'bg-[#1e4e8c] text-white'
-                      : 'bg-slate-100 text-slate-600'
+                      ? 'bg-white/20 text-white'
+                      : 'bg-white/10 text-slate-300'
                   }`}
                 >
                   Theo dõi
@@ -178,8 +178,8 @@ export const TeacherLayout: React.FC = () => {
             onClick={() => navigate('/gv/taikhoan')}
             className={`w-full flex items-center gap-3.5 px-3.5 py-3.5 rounded-xl font-medium text-sm transition-all cursor-pointer ${
               isAccountActive
-                ? 'bg-[#eef4fc] text-[#1e4e8c] font-bold border border-[#c7daf4]'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent'
+                ? 'bg-[#1e4e8c] text-white font-semibold'
+                : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
             }`}
             title="Thông tin tài khoản"
           >
@@ -194,7 +194,7 @@ export const TeacherLayout: React.FC = () => {
         </div>
 
         {/* Teacher Bottom Info Card & Logout */}
-        <div className="p-3.5 border-t border-[#e2e5ec] bg-[#f8f9fb]">
+        <div className="p-3.5 border-t border-white/10 bg-[#0c0e12]">
           <div
             className={`flex items-center ${
               isCollapsed ? 'justify-center' : 'justify-between'
@@ -205,7 +205,7 @@ export const TeacherLayout: React.FC = () => {
                 <AvatarImage
                   src={user.avatarUrl}
                   alt={user.hoVaTen}
-                  className="w-9 h-9 rounded-xl object-cover border border-[#c7daf4] shrink-0"
+                  className="w-9 h-9 rounded-xl object-cover border border-white/20 shrink-0"
                   fallback={
                     <div className="w-9 h-9 rounded-xl bg-[#1e4e8c] flex items-center justify-center text-white font-bold text-sm shrink-0">
                       {user.hoVaTen ? user.hoVaTen.charAt(0).toUpperCase() : 'G'}
@@ -213,10 +213,10 @@ export const TeacherLayout: React.FC = () => {
                   }
                 />
                 <div className="flex flex-col min-w-0">
-                  <span className="text-xs font-bold text-slate-900 truncate">
+                  <span className="text-xs font-bold text-white truncate">
                     {user.hoVaTen || user.tenDangNhap}
                   </span>
-                  <span className="text-[10px] text-[#1e4e8c] font-semibold truncate">
+                  <span className="text-[10px] text-slate-400 font-medium truncate">
                     Giáo viên đào tạo #{user.maNguoiDung}
                   </span>
                 </div>
@@ -226,7 +226,7 @@ export const TeacherLayout: React.FC = () => {
             <button
               onClick={logout}
               title="Đăng xuất"
-              className="p-2 rounded-xl text-slate-500 hover:text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-slate-400 hover:text-red-400 hover:bg-red-500/15 transition-colors cursor-pointer"
             >
               <LogOut className="w-5 h-5" />
             </button>

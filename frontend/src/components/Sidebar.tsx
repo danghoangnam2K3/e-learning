@@ -100,12 +100,12 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
 
   return (
     <aside
-      className={`fixed top-0 left-0 h-screen bg-white text-slate-700 border-r border-[#e2e5ec] z-40 transition-all duration-300 flex flex-col ${
+      className={`fixed top-0 left-0 h-screen bg-[#111318] text-slate-300 border-r border-white/10 z-40 transition-all duration-300 flex flex-col ${
         isCollapsed ? 'w-20' : 'w-72'
       }`}
     >
-      {/* 1. Header Sidebar: Logo & Nút Thu Gọn */}
-      <div className="h-20 flex items-center justify-between px-4 border-b border-[#e2e5ec] bg-white">
+      {/* 1. Header Sidebar: Logo */}
+      <div className="h-20 flex items-center justify-between px-4 border-b border-white/10 bg-[#0c0e12]">
         {!isCollapsed && (
           <div
             onClick={() => handleNav('/', 'dashboard')}
@@ -115,10 +115,10 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
               <Car className="w-6 h-6 stroke-[2.2]" />
             </div>
             <div className="truncate">
-              <h1 className="font-heading font-extrabold text-sm tracking-tight text-slate-900 uppercase leading-tight truncate">
+              <h1 className="font-heading font-extrabold text-sm tracking-tight text-white uppercase leading-tight truncate">
                 ĐÀO TẠO LÁI XE
               </h1>
-              <span className="text-[10px] text-[#1e4e8c] font-bold tracking-wider uppercase">
+              <span className="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">
                 Hệ thống Quản trị
               </span>
             </div>
@@ -135,41 +135,18 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             </div>
           </div>
         )}
-
-        <button
-          onClick={onToggleCollapse}
-          title={isCollapsed ? 'Mở rộng Menu' : 'Thu gọn Menu'}
-          className={`p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer ${
-            isCollapsed ? 'hidden' : 'block'
-          }`}
-        >
-          <Menu className="w-5 h-5" />
-        </button>
       </div>
 
       {/* 2. Danh mục Menu cuộn */}
       <div className="flex-1 overflow-y-auto py-5 px-3 space-y-1.5 scrollbar-thin">
-        {/* Nút toggle khi đang thu gọn */}
-        {isCollapsed && (
-          <div className="flex justify-center mb-4">
-            <button
-              onClick={onToggleCollapse}
-              title="Mở rộng thanh menu"
-              className="p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
-          </div>
-        )}
-
         {/* --- MENU 1: DASHBOARD --- */}
         <div>
           <button
             onClick={() => handleNav('/', 'dashboard')}
             className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-medium text-sm transition-all cursor-pointer ${
               isDashboardActive
-                ? 'bg-[#eef4fc] text-[#1e4e8c] font-bold border border-[#c7daf4]'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent'
+                ? 'bg-[#1e4e8c] text-white font-semibold'
+                : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
             }`}
             title="Dashboard Tổng quan"
           >
@@ -184,8 +161,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             onClick={() => handleNav('/hocvien', 'students')}
             className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-medium text-sm transition-all cursor-pointer ${
               isStudentsActive
-                ? 'bg-[#eef4fc] text-[#1e4e8c] font-bold border border-[#c7daf4]'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent'
+                ? 'bg-[#1e4e8c] text-white font-semibold'
+                : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
             }`}
             title="Danh sách toàn bộ học viên"
           >
@@ -200,8 +177,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             onClick={() => handleNav('/giaovien', 'teachers')}
             className={`w-full flex items-center gap-3.5 px-3.5 py-3 rounded-xl font-medium text-sm transition-all cursor-pointer ${
               isTeachersActive
-                ? 'bg-[#eef4fc] text-[#1e4e8c] font-bold border border-[#c7daf4]'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-transparent'
+                ? 'bg-[#1e4e8c] text-white font-semibold'
+                : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
             }`}
             title="Danh sách toàn bộ giáo viên"
           >
@@ -216,8 +193,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             onClick={() => toggleSubMenu('courses')}
             className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-medium text-sm transition-all cursor-pointer ${
               isCoursesGroupActive
-                ? 'bg-[#f4f7fb] text-[#1e4e8c] font-semibold'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                ? 'bg-white/[0.08] text-white font-semibold'
+                : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
             }`}
             title="Khóa học & Bài giảng"
           >
@@ -235,13 +212,13 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           </button>
 
           {!isCollapsed && openSubMenus.courses && (
-            <div className="pl-6 pr-1 py-1 space-y-1 bg-[#f8f9fb] rounded-xl border border-[#eef0f5]">
+            <div className="pl-6 pr-1 py-1 space-y-1 bg-white/[0.03] rounded-xl border border-white/[0.06]">
               <button
                 onClick={() => handleNav('/khoahoc', 'courses', 'course-list')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   isCourseListActive
-                    ? 'text-[#1e4e8c] font-bold bg-[#eef4fc]'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'text-white font-semibold bg-[#1e4e8c]'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
                 <List className="w-3.5 h-3.5" />
@@ -251,8 +228,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
                 onClick={() => handleNav('/baigiang', 'courses', 'lessons')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   isLessonsActive
-                    ? 'text-[#1e4e8c] font-bold bg-[#eef4fc]'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'text-white font-semibold bg-[#1e4e8c]'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
                 <Video className="w-3.5 h-3.5" />
@@ -268,13 +245,13 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             onClick={() => toggleSubMenu('automation')}
             className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-medium text-sm transition-all cursor-pointer ${
               isAutomationGroupActive
-                ? 'bg-[#f4f7fb] text-[#1e4e8c] font-semibold'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                ? 'bg-white/[0.08] text-white font-semibold'
+                : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
             }`}
             title="Tự động hóa dữ liệu XML / Excel"
           >
             <div className="flex items-center gap-3.5">
-              <Zap className="w-5 h-5 shrink-0 text-[#1e4e8c]" />
+              <Zap className="w-5 h-5 shrink-0 text-blue-400" />
               {!isCollapsed && <span>Tự động hóa</span>}
             </div>
             {!isCollapsed && (
@@ -287,13 +264,13 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           </button>
 
           {!isCollapsed && openSubMenus.automation && (
-            <div className="pl-6 pr-1 py-1 space-y-1 bg-[#f8f9fb] rounded-xl border border-[#eef0f5]">
+            <div className="pl-6 pr-1 py-1 space-y-1 bg-white/[0.03] rounded-xl border border-white/[0.06]">
               <button
                 onClick={() => handleNav('/tudonghoa/baocao1', 'automation', 'report1')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   isReport1Active
-                    ? 'text-[#1e4e8c] font-bold bg-[#eef4fc]'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'text-white font-semibold bg-[#1e4e8c]'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -303,8 +280,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
                 onClick={() => handleNav('/tudonghoa/phancong', 'automation', 'assign')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   isAssignActive
-                    ? 'text-[#1e4e8c] font-bold bg-[#eef4fc]'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'text-white font-semibold bg-[#1e4e8c]'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
@@ -320,8 +297,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             onClick={() => toggleSubMenu('reports')}
             className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-medium text-sm transition-all cursor-pointer ${
               isReportsGroupActive
-                ? 'bg-[#f4f7fb] text-[#1e4e8c] font-semibold'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                ? 'bg-white/[0.08] text-white font-semibold'
+                : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
             }`}
             title="Báo cáo & Thống kê"
           >
@@ -339,13 +316,13 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           </button>
 
           {!isCollapsed && openSubMenus.reports && (
-            <div className="pl-6 pr-1 py-1 space-y-1 bg-[#f8f9fb] rounded-xl border border-[#eef0f5]">
+            <div className="pl-6 pr-1 py-1 space-y-1 bg-white/[0.03] rounded-xl border border-white/[0.06]">
               <button
                 onClick={() => handleNav('/baocao/khoahoc', 'reports', 'course-report')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   isCourseReportActive
-                    ? 'text-[#1e4e8c] font-bold bg-[#eef4fc]'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'text-white font-semibold bg-[#1e4e8c]'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
                 <List className="w-3.5 h-3.5" />
@@ -355,8 +332,8 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
                 onClick={() => handleNav('/baocao/hocvien', 'reports', 'student-report')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   isStudentReportActive
-                    ? 'text-[#1e4e8c] font-bold bg-[#eef4fc]'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'text-white font-semibold bg-[#1e4e8c]'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
                 <GraduationCap className="w-3.5 h-3.5" />
@@ -367,13 +344,13 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
         </div>
 
         {/* --- MENU 7: TÀI KHOẢN (Accordion) --- */}
-        <div className="space-y-1 pt-3 border-t border-[#e2e5ec]">
+        <div className="space-y-1 pt-3 border-t border-white/10">
           <button
             onClick={() => toggleSubMenu('account')}
             className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl font-medium text-sm transition-all cursor-pointer ${
               isAccountGroupActive || openSubMenus.account
-                ? 'bg-[#f4f7fb] text-[#1e4e8c] font-semibold'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                ? 'bg-white/[0.08] text-white font-semibold'
+                : 'text-slate-300 hover:bg-white/[0.06] hover:text-white'
             }`}
             title="Tài khoản cá nhân & Quản trị"
           >
@@ -391,13 +368,13 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           </button>
 
           {!isCollapsed && openSubMenus.account && (
-            <div className="pl-6 pr-1 py-1 space-y-1 bg-[#f8f9fb] rounded-xl border border-[#eef0f5]">
+            <div className="pl-6 pr-1 py-1 space-y-1 bg-white/[0.03] rounded-xl border border-white/[0.06]">
               <button
                 onClick={() => handleNav('/taikhoan/quanly', 'users', 'user-list')}
                 className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                   isAccountManagementActive
-                    ? 'text-[#1e4e8c] font-bold bg-[#eef4fc]'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    ? 'text-white font-semibold bg-[#1e4e8c]'
+                    : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
                 }`}
               >
                 <ShieldCheck className="w-3.5 h-3.5" />
@@ -405,14 +382,14 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
               </button>
               <button
                 onClick={onOpenAccountInfo}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 <Info className="w-3.5 h-3.5" />
                 <span>Thông tin tài khoản</span>
               </button>
               <button
                 onClick={onOpenChangePassword}
-                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.06] transition-colors cursor-pointer"
               >
                 <KeyRound className="w-3.5 h-3.5" />
                 <span>Đổi mật khẩu</span>
@@ -423,10 +400,10 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
       </div>
 
       {/* 3. Footer Sidebar: Nút Đăng xuất */}
-      <div className="p-3 border-t border-[#e2e5ec] bg-[#f8f9fb]">
+      <div className="p-3 border-t border-white/10 bg-[#0c0e12]">
         <button
           onClick={onLogout}
-          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-red-700 hover:bg-red-50 transition-colors cursor-pointer"
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold text-red-400 hover:bg-red-500/15 hover:text-red-300 transition-colors cursor-pointer"
           title="Đăng xuất khỏi hệ thống"
         >
           <LogOut className="w-4 h-4 shrink-0" />
