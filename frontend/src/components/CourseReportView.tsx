@@ -627,7 +627,7 @@ export const CourseReportView: React.FC = () => {
                   const newClassId = Number(e.target.value);
                   if (newClassId > 0) handleSelectClass(newClassId);
                 }}
-                className="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#1e4e8c]"
+                className="w-full sm:w-auto max-w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#1e4e8c]"
               >
                 {reports.map((r) => (
                   <option key={r.MaLopHoc} value={r.MaLopHoc}>
@@ -640,7 +640,7 @@ export const CourseReportView: React.FC = () => {
 
           {/* Bảng 14 Cột Chuẩn Mẫu Báo cáo khóa học.xlsx */}
           <div className="akkhor-card overflow-hidden">
-            <div className="p-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+            <div className="p-3.5 sm:p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-[#1e4e8c]" />
                 <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -656,10 +656,10 @@ export const CourseReportView: React.FC = () => {
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold uppercase tracking-wider text-[10px]">
-                    <th className="py-3 px-2 text-center w-12 sticky left-0 bg-slate-100 z-10 border-r border-slate-200">
+                    <th className="py-3 px-2 text-center w-12 md:sticky md:left-0 bg-slate-100 md:z-10 border-r border-slate-200">
                       STT
                     </th>
-                    <th className="py-3 px-3 min-w-[170px] sticky left-12 bg-slate-100 z-10 border-r border-slate-200">
+                    <th className="py-3 px-3 min-w-[160px] md:sticky md:left-12 bg-slate-100 md:z-10 border-r border-slate-200">
                       Họ và tên
                     </th>
                     <th className="py-3 px-2.5 min-w-[95px] text-center border-r border-slate-200">
@@ -730,12 +730,12 @@ export const CourseReportView: React.FC = () => {
                           className="hover:bg-[#f8f9fb] transition-colors group"
                         >
                           {/* STT */}
-                          <td className="py-3 px-2 text-center font-bold text-slate-600 sticky left-0 bg-white group-hover:bg-[#eef4fc]/60 z-10 border-r border-slate-100">
+                          <td className="py-3 px-2 text-center font-bold text-slate-600 md:sticky md:left-0 bg-white group-hover:bg-[#eef4fc]/60 md:z-10 border-r border-slate-100">
                             {item.stt}
                           </td>
 
                           {/* Họ và tên */}
-                          <td className="py-3 px-3 sticky left-12 bg-white group-hover:bg-[#eef4fc]/60 z-10 border-r border-slate-100">
+                          <td className="py-3 px-3 md:sticky md:left-12 bg-white group-hover:bg-[#eef4fc]/60 md:z-10 border-r border-slate-100">
                             <div className="font-bold text-slate-800 text-[13px]">
                               {item.hoVaTen}
                             </div>

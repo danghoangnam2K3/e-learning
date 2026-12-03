@@ -13,6 +13,8 @@ interface AuthContextType {
   updateUser: (updated: Partial<AuthUser>) => void;
   isSidebarCollapsed: boolean;
   setIsSidebarCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
+  isMobileMenuOpen: boolean;
+  setIsMobileMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
   isChangePassModalOpen: boolean;
   setIsChangePassModalOpen: React.Dispatch<React.SetStateAction<boolean>>;
   isAccountInfoModalOpen: boolean;
@@ -28,6 +30,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [loginError, setLoginError] = useState<string | null>(null);
 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isChangePassModalOpen, setIsChangePassModalOpen] = useState(false);
   const [isAccountInfoModalOpen, setIsAccountInfoModalOpen] = useState(false);
 
@@ -92,6 +95,8 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         updateUser,
         isSidebarCollapsed,
         setIsSidebarCollapsed,
+        isMobileMenuOpen,
+        setIsMobileMenuOpen,
         isChangePassModalOpen,
         setIsChangePassModalOpen,
         isAccountInfoModalOpen,

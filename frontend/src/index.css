@@ -18,6 +18,11 @@
 }
 
 @layer base {
+  html, body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
     font-family: 'Plus Jakarta Sans', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
     background-color: var(--color-bg-canvas);

@@ -268,17 +268,17 @@ export const StudentStudyWorkspacePage: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* 1. Header Toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <button
             onClick={() => navigate(`/hoc/khoahoc/${classId}`)}
-            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors"
+            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors shrink-0 cursor-pointer"
             title="Quay lại chi tiết khóa học"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
-          <div>
-            <span className="text-[10px] font-bold text-[#1e4e8c] uppercase tracking-wider block">
+          <div className="min-w-0">
+            <span className="text-[10px] font-bold text-[#1e4e8c] uppercase tracking-wider block truncate">
               {curriculum.thongTinKhoaHoc.tenKhoaHoc} • {curriculum.thongTinLop.tenLopHoc}
             </span>
             <h2 className="text-sm sm:text-base font-heading font-black text-slate-900 truncate">
@@ -288,7 +288,7 @@ export const StudentStudyWorkspacePage: React.FC = () => {
         </div>
 
         {/* Sync & Heartbeat Indicator */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between sm:justify-end gap-2 sm:gap-3 shrink-0">
           {heartbeatNotice && (
             <span className="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 animate-fadeIn">
               {heartbeatNotice}
@@ -298,7 +298,7 @@ export const StudentStudyWorkspacePage: React.FC = () => {
           <button
             onClick={handleManualSync}
             disabled={isHeartbeatSyncing}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-all disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition-all disabled:opacity-50 cursor-pointer ml-auto sm:ml-0"
             title="Đồng bộ thủ công"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isHeartbeatSyncing ? 'animate-spin' : ''}`} />
@@ -307,10 +307,10 @@ export const StudentStudyWorkspacePage: React.FC = () => {
         </div>
       </div>
 
-      {/* 2. Main Study Grid: Left Syllabus Sidebar + Center Video Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* --- CỘT BÊN TRÁI: DANH MỤC CÂY BÀI HỌC CỦA KHÓA HỌC (4 COLUMNS) --- */}
-        <div className="lg:col-span-4 bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col h-[750px]">
+      {/* 2. Main Study Grid: Mobile shows Video first, Desktop shows Left Syllabus + Right Video */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+        {/* --- CỘT BÊN TRÁI (DESKTOP) / DƯỚI (MOBILE): ĐỀ CƯƠNG KHÓA HỌC --- */}
+        <div className="order-2 lg:order-1 lg:col-span-4 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col max-h-[420px] lg:max-h-none lg:h-[750px]">
           <div className="p-4 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <List className="w-4 h-4 text-[#1e4e8c]" />
@@ -387,10 +387,10 @@ export const StudentStudyWorkspacePage: React.FC = () => {
           </div>
         </div>
 
-        {/* --- KHU VỰC CHÍNH GIỮA: LESSON WORKSPACE & VIDEO PLAYER (8 COLUMNS) --- */}
-        <div className="lg:col-span-8 space-y-5">
+        {/* --- KHU VỰC CHÍNH: LESSON WORKSPACE & VIDEO PLAYER (HIỂN THỊ TRÊN CÙNG Ở MOBILE) --- */}
+        <div className="order-1 lg:order-2 lg:col-span-8 space-y-4 sm:space-y-5">
           {/* Video Player Box */}
-          <div className="bg-[#0b101c] rounded-3xl overflow-hidden shadow-2xl border border-slate-800 flex flex-col">
+          <div className="bg-[#0b101c] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border border-slate-800 flex flex-col">
             {/* Player Container */}
             <div className="relative aspect-video w-full bg-slate-950 flex items-center justify-center group overflow-hidden">
               {currentLesson.duongDanVideo && currentLesson.duongDanVideo.trim().length > 0 ? (
@@ -401,6 +401,7 @@ export const StudentStudyWorkspacePage: React.FC = () => {
                         ref={videoElRef}
                         src={currentEmbedUrl}
                         controls
+                        playsInline
                         className="w-full h-full object-contain"
                         onPlay={() => setIsPlaying(true)}
                         onPause={() => setIsPlaying(false)}
@@ -436,32 +437,32 @@ export const StudentStudyWorkspacePage: React.FC = () => {
                 })()
               ) : (
                 /* Rich HTML5 Graphic Simulated Player */
-                <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-[#0f172a] relative">
-                  <div className="relative z-10 space-y-4 max-w-md">
-                    <div className="w-20 h-20 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mx-auto text-blue-300">
+                <div className="w-full h-full flex flex-col items-center justify-center p-4 sm:p-8 text-center bg-[#0f172a] relative">
+                  <div className="relative z-10 space-y-2.5 sm:space-y-4 max-w-md">
+                    <div className="w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-white/10 border border-white/20 flex items-center justify-center mx-auto text-blue-300">
                       {isPlaying ? (
-                        <Video className="w-10 h-10 animate-pulse text-blue-300" />
+                        <Video className="w-6 h-6 sm:w-10 sm:h-10 animate-pulse text-blue-300" />
                       ) : (
-                        <Play className="w-10 h-10 translate-x-0.5 text-blue-300" />
+                        <Play className="w-6 h-6 sm:w-10 sm:h-10 translate-x-0.5 text-blue-300" />
                       )}
                     </div>
 
                     <div>
-                      <span className="text-[11px] font-bold text-blue-300 uppercase tracking-widest block mb-1">
+                      <span className="text-[10px] sm:text-[11px] font-bold text-blue-300 uppercase tracking-widest block mb-1">
                         Video Bài Giảng Lý Thuyết Sát Hạch
                       </span>
-                      <h3 className="text-lg font-heading font-black text-white leading-snug">
+                      <h3 className="text-sm sm:text-lg font-heading font-black text-white leading-snug line-clamp-2">
                         {currentLesson.tenBaiGiang}
                       </h3>
-                      <p className="text-xs text-slate-400 mt-1">
+                      <p className="text-[11px] sm:text-xs text-slate-400 mt-1 hidden sm:block">
                         Hệ thống đang tích lũy thời gian học trực tuyến theo chuẩn đào tạo
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-center gap-3 pt-2">
+                    <div className="flex items-center justify-center gap-3 pt-1 sm:pt-2">
                       <button
                         onClick={() => setIsPlaying(!isPlaying)}
-                        className="px-6 py-2.5 rounded-full bg-[#1e4e8c] text-white font-bold text-xs hover:bg-[#163b6b] transition-all flex items-center gap-2 cursor-pointer"
+                        className="px-4 py-2 sm:px-6 sm:py-2.5 rounded-full bg-[#1e4e8c] text-white font-bold text-xs hover:bg-[#163b6b] transition-all flex items-center gap-2 cursor-pointer"
                       >
                         {isPlaying ? (
                           <>
@@ -481,9 +482,9 @@ export const StudentStudyWorkspacePage: React.FC = () => {
               )}
 
               {/* Status Badge in Top-Right */}
-              <div className="absolute top-4 right-4 z-20">
+              <div className="absolute top-2.5 right-2.5 sm:top-4 sm:right-4 z-20">
                 <span
-                  className={`px-3 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1.5 shadow-sm ${
+                  className={`px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs font-bold inline-flex items-center gap-1.5 shadow-sm ${
                     isCompleted
                       ? 'bg-emerald-600 text-white'
                       : isPlaying
@@ -508,7 +509,7 @@ export const StudentStudyWorkspacePage: React.FC = () => {
             </div>
 
             {/* Video Player Controls & Chapter Progress Info */}
-            <div className="p-5 bg-[#111827] border-t border-slate-800 text-slate-200 space-y-3">
+            <div className="p-3.5 sm:p-5 bg-[#111827] border-t border-slate-800 text-slate-200 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 flex-wrap">
                   <Clock className="w-4 h-4 text-blue-300" />
@@ -569,7 +570,7 @@ export const StudentStudyWorkspacePage: React.FC = () => {
           </div>
 
           {/* Lesson Navigation Buttons */}
-          <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-2 sm:gap-4">
             <button
               onClick={() => {
                 if (prevLesson) {
@@ -577,13 +578,13 @@ export const StudentStudyWorkspacePage: React.FC = () => {
                 }
               }}
               disabled={!prevLesson}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-sm"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-all disabled:opacity-40 disabled:cursor-not-allowed shadow-sm cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>Bài trước</span>
             </button>
 
-            <span className="text-xs font-bold text-slate-500">
+            <span className="text-xs font-bold text-slate-500 text-center">
               Bài {currentLesson.soThuTu} / {allLessons.length}
             </span>
 
@@ -594,7 +595,7 @@ export const StudentStudyWorkspacePage: React.FC = () => {
                 }
               }}
               disabled={!nextLesson}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#1e4e8c] text-white text-xs font-bold hover:bg-[#163b6b] transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl bg-[#1e4e8c] text-white text-xs font-bold hover:bg-[#163b6b] transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               <span>Bài tiếp theo</span>
               <ChevronRight className="w-4 h-4" />
@@ -602,13 +603,13 @@ export const StudentStudyWorkspacePage: React.FC = () => {
           </div>
 
           {/* Lesson Details Card & Downloadable Material */}
-          <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
                 <span className="text-xs font-bold text-slate-400">
                   {currentLesson.monHoc || 'Môn học cơ bản'} • Bài số {currentLesson.soThuTu}
                 </span>
-                <h1 className="text-xl font-heading font-black text-slate-900 mt-0.5">
+                <h1 className="text-lg sm:text-xl font-heading font-black text-slate-900 mt-0.5">
                   {currentLesson.tenBaiGiang}
                 </h1>
               </div>

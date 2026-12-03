@@ -58,24 +58,24 @@ export const MainLayout: React.FC = () => {
       {/* 1. SIDEBAR CỐ ĐỊNH BÊN TRÁI */}
       <Sidebar />
 
-      {/* 2. KHU VỰC NỘI DUNG CHÍNH (ĐẨY LÙI THEO ĐỘ RỘNG SIDEBAR) */}
+      {/* 2. KHU VỰC NỘI DUNG CHÍNH (ĐẨY LÙI THEO ĐỘ RỘNG SIDEBAR TRÊN DESKTOP) */}
       <div
-        className={`flex-1 flex flex-col transition-all duration-300 min-h-screen ${
-          isSidebarCollapsed ? 'ml-20' : 'ml-72'
+        className={`flex-1 flex flex-col transition-all duration-300 min-h-screen min-w-0 ml-0 ${
+          isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-72'
         }`}
       >
         {/* HEADER TOP BAR RIÊNG */}
         <Header />
 
         {/* CONTAINER CHÍNH CHỨA CÁC TRANG CON TƯƠNG ỨNG VỚI MENU */}
-        <main className="flex-1 p-6 space-y-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-3.5 sm:p-6 space-y-4 sm:space-y-6 max-w-7xl w-full mx-auto">
           <Suspense fallback={<PageLoadingFallback />}>
             <Outlet />
           </Suspense>
         </main>
 
         {/* FOOTER BẢN QUYỀN */}
-        <footer className="py-4 px-6 border-t border-[#e2e5ec] bg-white text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <footer className="py-3.5 px-4 sm:py-4 sm:px-6 border-t border-[#e2e5ec] bg-white text-xs text-slate-500 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
             © 2026 Hệ thống Quản trị &amp; E-Learning Trung tâm Đào tạo Lái xe.
           </div>

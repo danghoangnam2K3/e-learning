@@ -206,7 +206,7 @@ export const StudentProgressReportView: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* CỘT TRÁI: DANH SÁCH CHỌN HỌC VIÊN (4 CỘT) */}
-        <div className="lg:col-span-4 akkhor-card p-5 space-y-4 print:hidden">
+        <div className="lg:col-span-4 akkhor-card p-4 sm:p-5 space-y-4 print:hidden">
           <div className="space-y-1">
             <h3 className="font-heading font-bold text-sm text-slate-800">
               Chọn Học Viên Để Xem Báo Cáo
@@ -225,7 +225,7 @@ export const StudentProgressReportView: React.FC = () => {
             />
           </div>
 
-          <div className="max-h-[540px] overflow-y-auto space-y-1.5 pr-1 divide-y divide-slate-100">
+          <div className="max-h-[260px] lg:max-h-[540px] overflow-y-auto space-y-1.5 pr-1 divide-y divide-slate-100">
             {loadingStudents ? (
               <div className="py-8 text-center text-xs text-slate-400">Đang tìm kiếm học viên...</div>
             ) : students.length === 0 ? (
@@ -299,7 +299,7 @@ export const StudentProgressReportView: React.FC = () => {
         {/* CỘT PHẢI: NỘI DUNG VĂN BẢN BÁO CÁO (8 CỘT) */}
         <div className="lg:col-span-8 space-y-5 print:col-span-12">
           {/* KHUNG TÀI LIỆU BÁO CÁO (Chuẩn theo báo cáo chi tiết học viên.docx) */}
-          <div className="akkhor-card p-6 sm:p-8 space-y-6 border border-slate-200 shadow-sm bg-white">
+          <div className="akkhor-card p-4 sm:p-6 lg:p-8 space-y-6 border border-slate-200 shadow-sm bg-white">
             {/* TIÊU ĐỀ VĂN BẢN BÁO CÁO */}
             <div className="text-center space-y-1 border-b border-slate-100 pb-5">
               <h1 className="text-lg sm:text-xl font-heading font-black text-slate-900 uppercase tracking-tight">

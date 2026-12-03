@@ -109,7 +109,7 @@ export const StudentCourseDetailPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. Top Navigation & Breadcrumb */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
         <button
           onClick={() => navigate('/hoc/khoahoc')}
           className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#1e4e8c] transition-colors cursor-pointer group"
@@ -117,12 +117,12 @@ export const StudentCourseDetailPage: React.FC = () => {
           <div className="p-2 rounded-xl bg-white border border-slate-200 group-hover:border-[#c7daf4] group-hover:bg-amber-50 transition-colors">
             <ArrowLeft className="w-4 h-4" />
           </div>
-          <span>Quay lại danh sách khóa học</span>
+          <span>Quay lại khóa học</span>
         </button>
 
         <button
           onClick={loadCurriculum}
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors"
+          className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition-colors cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Đồng bộ tiến độ</span>
@@ -130,7 +130,7 @@ export const StudentCourseDetailPage: React.FC = () => {
       </div>
 
       {/* 2. Course Hero Banner */}
-      <div className="bg-[#1e4e8c] rounded-3xl p-6 sm:p-8 text-white border border-[#163b6b] relative overflow-hidden">
+      <div className="bg-[#1e4e8c] rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 text-white border border-[#163b6b] relative overflow-hidden">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2">
@@ -169,7 +169,7 @@ export const StudentCourseDetailPage: React.FC = () => {
           </div>
 
           {/* Quick Progress Dial / Card */}
-          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/15 min-w-[280px] space-y-4">
+          <div className="bg-white/10 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/15 w-full lg:w-auto lg:min-w-[280px] space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-300">Tiến độ hoàn thành</span>
               <span className="text-xl font-heading font-extrabold text-white">

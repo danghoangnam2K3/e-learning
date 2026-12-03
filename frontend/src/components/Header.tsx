@@ -30,7 +30,15 @@ export const Header: React.FC<HeaderProps> = (props) => {
 
   const user = props.user || auth.user;
   const isSidebarCollapsed = props.isSidebarCollapsed ?? auth.isSidebarCollapsed;
-  const onToggleSidebar = props.onToggleSidebar || (() => auth.setIsSidebarCollapsed(!auth.isSidebarCollapsed));
+  const onToggleSidebar =
+    props.onToggleSidebar ||
+    (() => {
+      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+        auth.setIsMobileMenuOpen((prev) => !prev);
+      } else {
+        auth.setIsSidebarCollapsed((prev) => !prev);
+      }
+    });
   const onOpenChangePassword = props.onOpenChangePassword || (() => auth.setIsChangePassModalOpen(true));
   const onOpenAccountInfo = props.onOpenAccountInfo || (() => auth.setIsAccountInfoModalOpen(true));
   const onLogout = props.onLogout || auth.logout;
@@ -53,16 +61,27 @@ export const Header: React.FC<HeaderProps> = (props) => {
   }, []);
 
   return (
-    <header className="h-20 bg-white border-b border-[#e2e5ec] px-6 flex items-center justify-between sticky top-0 z-30">
+    <header className="h-16 sm:h-20 bg-white border-b border-[#e2e5ec] px-3.5 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-30">
       {/* 1. Left: Hamburger Toggle & Global Search Bar */}
-      <div className="flex items-center gap-4 flex-1 max-w-xl">
+      <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 max-w-xl">
         <button
           onClick={onToggleSidebar}
           title={isSidebarCollapsed ? 'Mở rộng Sidebar' : 'Thu gọn Sidebar'}
-          className="p-2.5 rounded-xl bg-[#f5f6f8] hover:bg-slate-200/70 text-slate-700 border border-[#e2e5ec] transition-colors cursor-pointer shrink-0"
+          aria-label="Mở hoặc đóng thanh điều hướng"
+          className="p-2 sm:p-2.5 rounded-xl bg-[#f5f6f8] hover:bg-slate-200/70 text-slate-700 border border-[#e2e5ec] transition-colors cursor-pointer shrink-0"
         >
           <Menu className="w-5 h-5" />
         </button>
+
+        {/* Compact Title on Mobile */}
+        <div className="sm:hidden min-w-0">
+          <div className="font-heading font-extrabold text-sm text-slate-900 truncate">
+            ĐÀO TẠO LÁI XE
+          </div>
+          <div className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider truncate">
+            Quản trị hệ thống
+          </div>
+        </div>
 
         {/* Global Search Input */}
         <div className="relative w-full max-w-md hidden sm:block">

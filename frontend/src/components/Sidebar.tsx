@@ -21,6 +21,7 @@ import {
   Info,
   LogOut,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -40,10 +41,22 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
   const auth = useAuth();
 
   const isCollapsed = props.isCollapsed ?? auth.isSidebarCollapsed;
+  const isMobileMenuOpen = auth.isMobileMenuOpen;
+  const closeMobileMenu = () => auth.setIsMobileMenuOpen(false);
+  const effectiveCollapsed = isCollapsed && !isMobileMenuOpen;
   const onToggleCollapse = props.onToggleCollapse || (() => auth.setIsSidebarCollapsed(!auth.isSidebarCollapsed));
-  const onLogout = props.onLogout || auth.logout;
-  const onOpenChangePassword = props.onOpenChangePassword || (() => auth.setIsChangePassModalOpen(true));
-  const onOpenAccountInfo = props.onOpenAccountInfo || (() => auth.setIsAccountInfoModalOpen(true));
+  const onLogout = () => {
+    closeMobileMenu();
+    (props.onLogout || auth.logout)();
+  };
+  const onOpenChangePassword = () => {
+    closeMobileMenu();
+    (props.onOpenChangePassword || (() => auth.setIsChangePassModalOpen(true)))();
+  };
+  const onOpenAccountInfo = () => {
+    closeMobileMenu();
+    (props.onOpenAccountInfo || (() => auth.setIsAccountInfoModalOpen(true)))();
+  };
 
   const pathname = location.pathname;
 
@@ -79,10 +92,11 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
     if (isAutomationGroupActive) setOpenSubMenus((prev) => ({ ...prev, automation: true }));
     if (isReportsGroupActive) setOpenSubMenus((prev) => ({ ...prev, reports: true }));
     if (isAccountGroupActive) setOpenSubMenus((prev) => ({ ...prev, account: true }));
+    auth.setIsMobileMenuOpen(false);
   }, [pathname]);
 
   const toggleSubMenu = (menuKey: string) => {
-    if (isCollapsed) {
+    if (effectiveCollapsed) {
       onToggleCollapse();
     }
     setOpenSubMenus((prev) => ({
@@ -95,47 +109,67 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
     if (props.onSelectMenu && legacyTab) {
       props.onSelectMenu(legacyTab, legacySubTab);
     }
+    closeMobileMenu();
     navigate(path);
   };
 
   return (
-    <aside
-      className={`fixed top-0 left-0 h-screen bg-[#111318] text-slate-300 border-r border-white/10 z-40 transition-all duration-300 flex flex-col ${
-        isCollapsed ? 'w-20' : 'w-72'
-      }`}
-    >
-      {/* 1. Header Sidebar: Logo */}
-      <div className="h-20 flex items-center justify-between px-4 border-b border-white/10 bg-[#0c0e12]">
-        {!isCollapsed && (
-          <div
-            onClick={() => handleNav('/', 'dashboard')}
-            className="flex items-center gap-3 overflow-hidden cursor-pointer"
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#1e4e8c] flex items-center justify-center text-white shrink-0">
-              <Car className="w-6 h-6 stroke-[2.2]" />
-            </div>
-            <div className="truncate">
-              <h1 className="font-heading font-extrabold text-sm tracking-tight text-white uppercase leading-tight truncate">
-                ĐÀO TẠO LÁI XE
-              </h1>
-              <span className="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">
-                Hệ thống Quản trị
-              </span>
-            </div>
-          </div>
-        )}
+    <>
+      {/* Backdrop tối cho Mobile Drawer */}
+      {isMobileMenuOpen && (
+        <div
+          onClick={closeMobileMenu}
+          className="fixed inset-0 bg-slate-950/60 backdrop-blur-[1px] z-40 lg:hidden"
+          aria-hidden="true"
+        />
+      )}
 
-        {isCollapsed && (
-          <div
-            onClick={() => handleNav('/', 'dashboard')}
-            className="w-full flex justify-center cursor-pointer"
-          >
-            <div className="w-10 h-10 rounded-xl bg-[#1e4e8c] flex items-center justify-center text-white">
-              <Car className="w-6 h-6 stroke-[2.2]" />
+      <aside
+        className={`fixed top-0 left-0 h-screen bg-[#111318] text-slate-300 border-r border-white/10 z-50 lg:z-40 transition-all duration-300 flex flex-col w-72 ${
+          isCollapsed ? 'lg:w-20' : 'lg:w-72'
+        } ${isMobileMenuOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'} lg:translate-x-0`}
+      >
+        {/* 1. Header Sidebar: Logo */}
+        <div className="h-16 sm:h-20 flex items-center justify-between px-4 border-b border-white/10 bg-[#0c0e12]">
+          {!effectiveCollapsed && (
+            <div
+              onClick={() => handleNav('/', 'dashboard')}
+              className="flex items-center gap-3 overflow-hidden cursor-pointer"
+            >
+              <div className="w-10 h-10 rounded-xl bg-[#1e4e8c] flex items-center justify-center text-white shrink-0">
+                <Car className="w-6 h-6 stroke-[2.2]" />
+              </div>
+              <div className="truncate">
+                <h1 className="font-heading font-extrabold text-sm tracking-tight text-white uppercase leading-tight truncate">
+                  ĐÀO TẠO LÁI XE
+                </h1>
+                <span className="text-[10px] text-slate-400 font-semibold tracking-wider uppercase">
+                  Hệ thống Quản trị
+                </span>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+
+          {effectiveCollapsed && (
+            <div
+              onClick={() => handleNav('/', 'dashboard')}
+              className="w-full flex justify-center cursor-pointer"
+            >
+              <div className="w-10 h-10 rounded-xl bg-[#1e4e8c] flex items-center justify-center text-white">
+                <Car className="w-6 h-6 stroke-[2.2]" />
+              </div>
+            </div>
+          )}
+
+          {/* Nút đóng Drawer trên Mobile */}
+          <button
+            onClick={closeMobileMenu}
+            aria-label="Đóng menu"
+            className="lg:hidden p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
 
       {/* 2. Danh mục Menu cuộn */}
       <div className="flex-1 overflow-y-auto py-5 px-3 space-y-1.5 scrollbar-thin">
@@ -151,7 +185,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             title="Dashboard Tổng quan"
           >
             <LayoutDashboard className="w-5 h-5 shrink-0" />
-            {!isCollapsed && <span>Dashboard</span>}
+            {!effectiveCollapsed && <span>Dashboard</span>}
           </button>
         </div>
 
@@ -167,7 +201,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             title="Danh sách toàn bộ học viên"
           >
             <GraduationCap className="w-5 h-5 shrink-0" />
-            {!isCollapsed && <span>Học viên</span>}
+            {!effectiveCollapsed && <span>Học viên</span>}
           </button>
         </div>
 
@@ -183,7 +217,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             title="Danh sách toàn bộ giáo viên"
           >
             <UserCheck className="w-5 h-5 shrink-0" />
-            {!isCollapsed && <span>Giáo viên</span>}
+            {!effectiveCollapsed && <span>Giáo viên</span>}
           </button>
         </div>
 
@@ -200,9 +234,9 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           >
             <div className="flex items-center gap-3.5">
               <BookOpen className="w-5 h-5 shrink-0" />
-              {!isCollapsed && <span>Khóa học</span>}
+              {!effectiveCollapsed && <span>Khóa học</span>}
             </div>
-            {!isCollapsed && (
+            {!effectiveCollapsed && (
               <ChevronDown
                 className={`w-4 h-4 transition-transform duration-200 ${
                   openSubMenus.courses ? 'rotate-180' : ''
@@ -211,7 +245,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             )}
           </button>
 
-          {!isCollapsed && openSubMenus.courses && (
+          {!effectiveCollapsed && openSubMenus.courses && (
             <div className="pl-6 pr-1 py-1 space-y-1 bg-white/[0.03] rounded-xl border border-white/[0.06]">
               <button
                 onClick={() => handleNav('/khoahoc', 'courses', 'course-list')}
@@ -252,9 +286,9 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           >
             <div className="flex items-center gap-3.5">
               <Zap className="w-5 h-5 shrink-0 text-blue-400" />
-              {!isCollapsed && <span>Tự động hóa</span>}
+              {!effectiveCollapsed && <span>Tự động hóa</span>}
             </div>
-            {!isCollapsed && (
+            {!effectiveCollapsed && (
               <ChevronDown
                 className={`w-4 h-4 transition-transform duration-200 ${
                   openSubMenus.automation ? 'rotate-180' : ''
@@ -263,7 +297,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             )}
           </button>
 
-          {!isCollapsed && openSubMenus.automation && (
+          {!effectiveCollapsed && openSubMenus.automation && (
             <div className="pl-6 pr-1 py-1 space-y-1 bg-white/[0.03] rounded-xl border border-white/[0.06]">
               <button
                 onClick={() => handleNav('/tudonghoa/baocao1', 'automation', 'report1')}
@@ -304,9 +338,9 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           >
             <div className="flex items-center gap-3.5">
               <FileBarChart className="w-5 h-5 shrink-0" />
-              {!isCollapsed && <span>Báo cáo</span>}
+              {!effectiveCollapsed && <span>Báo cáo</span>}
             </div>
-            {!isCollapsed && (
+            {!effectiveCollapsed && (
               <ChevronDown
                 className={`w-4 h-4 transition-transform duration-200 ${
                   openSubMenus.reports ? 'rotate-180' : ''
@@ -315,7 +349,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             )}
           </button>
 
-          {!isCollapsed && openSubMenus.reports && (
+          {!effectiveCollapsed && openSubMenus.reports && (
             <div className="pl-6 pr-1 py-1 space-y-1 bg-white/[0.03] rounded-xl border border-white/[0.06]">
               <button
                 onClick={() => handleNav('/baocao/khoahoc', 'reports', 'course-report')}
@@ -356,9 +390,9 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           >
             <div className="flex items-center gap-3.5">
               <User className="w-5 h-5 shrink-0" />
-              {!isCollapsed && <span>Tài khoản</span>}
+              {!effectiveCollapsed && <span>Tài khoản</span>}
             </div>
-            {!isCollapsed && (
+            {!effectiveCollapsed && (
               <ChevronDown
                 className={`w-4 h-4 transition-transform duration-200 ${
                   openSubMenus.account ? 'rotate-180' : ''
@@ -367,7 +401,7 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
             )}
           </button>
 
-          {!isCollapsed && openSubMenus.account && (
+          {!effectiveCollapsed && openSubMenus.account && (
             <div className="pl-6 pr-1 py-1 space-y-1 bg-white/[0.03] rounded-xl border border-white/[0.06]">
               <button
                 onClick={() => handleNav('/taikhoan/quanly', 'users', 'user-list')}
@@ -407,9 +441,10 @@ export const Sidebar: React.FC<SidebarProps> = (props) => {
           title="Đăng xuất khỏi hệ thống"
         >
           <LogOut className="w-4 h-4 shrink-0" />
-          {!isCollapsed && <span>Đăng xuất</span>}
+          {!effectiveCollapsed && <span>Đăng xuất</span>}
         </button>
       </div>
     </aside>
+    </>
   );
 };
