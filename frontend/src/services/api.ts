@@ -137,6 +137,7 @@ class ApiService {
       soHoSo: raw.soHoSo || raw.SoHoSo || null,
       avatarUrl: raw.avatarUrl || raw.AvatarUrl || undefined,
       trangThai: raw.trangThai !== undefined ? raw.trangThai : raw.TrangThai,
+      batBuocDoiMatKhau: Boolean(raw.batBuocDoiMatKhau ?? raw.BatBuocDoiMatKhau),
     };
   }
 

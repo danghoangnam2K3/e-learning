@@ -74,8 +74,17 @@ export class UsersService {
   }
 
   async createUser(dto: CreateUserDto, executorId: number) {
-    // Hash mật khẩu an toàn với Bcrypt
-    const matKhauHash = bcrypt.hashSync(dto.matKhau, 10);
+    // Với học viên, nếu không nhập mật khẩu riêng thì mặc định lấy số CCCD (fallback về tên đăng nhập)
+    const rawPassword =
+      dto.matKhau && dto.matKhau.trim().length > 0
+        ? dto.matKhau.trim()
+        : dto.maVaiTro === 'STUDENT' && dto.soCCCD && dto.soCCCD.trim().length > 0
+          ? dto.soCCCD.trim()
+          : dto.tenDangNhap.trim();
+    if (rawPassword.length < 6) {
+      throw new BadRequestException('Mật khẩu khởi tạo phải từ 6 ký tự trở lên.');
+    }
+    const matKhauHash = bcrypt.hashSync(rawPassword, 10);
 
     const result = await this.dataSource.query(
       `EXEC dbo.sp_ThemNguoiDung 
@@ -225,10 +234,11 @@ export class UsersService {
 
     const matKhauHash = await bcrypt.hash(trimmed, 10);
 
-    // Chỉ cập nhật duy nhất cột MatKhauHash (tuyệt đối không chạm vào CCCD, SĐT, Email hay bất kỳ cột thông tin nào khác)
+    // Chỉ cập nhật MatKhauHash (và yêu cầu đổi mật khẩu lần đầu nếu đặt lại mật khẩu cho Học viên)
     await this.dataSource.query(
       `UPDATE dbo.NguoiDung
        SET MatKhauHash = @0,
+           BatBuocDoiMatKhau = CASE WHEN MaVaiTro = N'STUDENT' THEN 1 ELSE BatBuocDoiMatKhau END,
            NgayCapNhat = GETDATE()
        WHERE MaNguoiDung = @1 AND DaXoa = 0`,
       [matKhauHash, id],

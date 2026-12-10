@@ -335,10 +335,17 @@ export const StudentLayout: React.FC = () => {
         </footer>
       </div>
 
-      {/* MODAL ĐỔI MẬT KHẨU */}
+      {/* MODAL ĐỔI MẬT KHẨU (Tự động bật bắt buộc khi lần đầu đăng nhập bằng mật khẩu mặc định CCCD) */}
       <ChangePasswordModal
-        isOpen={isChangePassOpen}
-        onClose={() => setIsChangePassOpen(false)}
+        isOpen={isChangePassOpen || Boolean(user.batBuocDoiMatKhau)}
+        onClose={() => {
+          if (!user.batBuocDoiMatKhau) {
+            setIsChangePassOpen(false);
+          }
+        }}
+        forced={Boolean(user.batBuocDoiMatKhau)}
+        userCCCD={user.soCCCD}
+        onLogout={logout}
       />
     </div>
   );

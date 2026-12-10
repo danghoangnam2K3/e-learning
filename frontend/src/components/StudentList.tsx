@@ -50,7 +50,7 @@ export const StudentList: React.FC = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [formData, setFormData] = useState({
     tenDangNhap: '',
-    matKhau: '123456',
+    matKhau: '',
     hoVaTen: '',
     soCCCD: '',
     soDienThoai: '',
@@ -143,6 +143,7 @@ export const StudentList: React.FC = () => {
     try {
       await api.createUser({
         ...formData,
+        matKhau: formData.matKhau.trim() || formData.soCCCD.trim() || formData.tenDangNhap.trim(),
         ngaySinh: formData.ngaySinh || undefined,
         gioiTinh: formData.gioiTinh || undefined,
         diaChiThuongTru: formData.diaChiThuongTru || undefined,
@@ -151,7 +152,7 @@ export const StudentList: React.FC = () => {
       setIsAddModalOpen(false);
       setFormData({
         tenDangNhap: '',
-        matKhau: '123456',
+        matKhau: '',
         hoVaTen: '',
         soCCCD: '',
         soDienThoai: '',
@@ -476,7 +477,7 @@ export const StudentList: React.FC = () => {
                         <button
                           onClick={() => {
                             setResetPassStudent(student);
-                            setNewResetPassword('123456');
+                            setNewResetPassword(student.SoCCCD || student.TenDangNhap || '123456');
                           }}
                           className="p-1.5 rounded-lg text-slate-500 hover:text-[#1e4e8c] hover:bg-[#eef4fc] transition-colors cursor-pointer"
                           title="Reset / Đổi mật khẩu đăng nhập"
@@ -576,11 +577,11 @@ export const StudentList: React.FC = () => {
                 </div>
                 <div>
                   <label className="block font-bold text-slate-700 mb-1 uppercase tracking-wider">
-                    Mật khẩu khởi tạo <span className="text-rose-500">*</span>
+                    Mật khẩu khởi tạo (Mặc định là số CCCD)
                   </label>
                   <input
                     type="text"
-                    required
+                    placeholder="Để trống sẽ tự lấy số CCCD"
                     value={formData.matKhau}
                     onChange={(e) => setFormData({ ...formData, matKhau: e.target.value })}
                     className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
@@ -910,11 +911,11 @@ export const StudentList: React.FC = () => {
                   required
                   value={newResetPassword}
                   onChange={(e) => setNewResetPassword(e.target.value)}
-                  placeholder="123456"
+                  placeholder={resetPassStudent.SoCCCD || 'Nhập số CCCD hoặc mật khẩu tạm'}
                   className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl font-mono text-sm font-bold text-slate-800 focus:outline-none focus:border-[#1e4e8c] focus:bg-white"
                 />
                 <span className="text-[10px] text-slate-400 mt-1 block">
-                  Gợi ý: Mặc định là <code>123456</code>. Học viên có thể tự đổi lại sau khi đăng nhập.
+                  Gợi ý: Nên đặt bằng số CCCD của học viên (<code>{resetPassStudent.SoCCCD || resetPassStudent.TenDangNhap}</code>). Học viên sẽ được yêu cầu đổi mật khẩu mới ở lần đăng nhập kế tiếp.
                 </span>
               </div>
 

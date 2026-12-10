@@ -80,6 +80,7 @@ export class AuthService {
         soHoSo: user.SoHoSo || null,
         avatarUrl: avatarUrl || null,
         trangThai: user.TrangThai,
+        batBuocDoiMatKhau: Boolean(user.BatBuocDoiMatKhau),
       },
     };
   }
@@ -88,7 +89,8 @@ export class AuthService {
     const result = await this.dataSource.query(
       `SELECT u.MaNguoiDung, u.TenDangNhap, u.HoVaTen, u.SoCCCD, u.SoDienThoai, u.Email,
               CONVERT(VARCHAR(10), u.NgaySinh, 23) AS NgaySinh, u.DiaChiThuongTru, u.GioiTinh, u.MaDangKy, u.SoHoSo,
-              u.AvatarUrl, u.MaVaiTro, r.TenVaiTro, u.TrangThai, u.NgayTao
+              u.AvatarUrl, u.MaVaiTro, r.TenVaiTro, u.TrangThai,
+              ISNULL(u.BatBuocDoiMatKhau, 0) AS BatBuocDoiMatKhau, u.NgayTao
        FROM dbo.NguoiDung u
        INNER JOIN dbo.VaiTro r ON u.MaVaiTro = r.MaVaiTro
        WHERE u.MaNguoiDung = @0 AND u.DaXoa = 0`,

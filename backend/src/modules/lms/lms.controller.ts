@@ -113,10 +113,10 @@ export class LmsController {
     @CurrentUser('userId') userId: number,
     @Body() dto: ChangePasswordDto,
   ) {
-    await this.lmsService.changePassword(userId, dto);
+    const data = await this.lmsService.changePassword(userId, dto);
     return {
       message: 'Đổi mật khẩu thành công.',
-      data: null,
+      data,
     };
   }
 }

@@ -16,6 +16,7 @@ export interface AuthUser {
   soHoSo?: string | null;
   trangThai?: boolean;
   avatarUrl?: string;
+  batBuocDoiMatKhau?: boolean;
 }
 
 export interface UserItem {

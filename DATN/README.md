@@ -53,6 +53,7 @@
 | **M8** | [`M8-bang-ca-kiem-thu.md`](M8-bang-ca-kiem-thu.md) | 30 ca kiểm thử chi tiết (chức năng, ETL, LMS, RBAC 403, Responsive `390×844`) |
 | **M8** | [`M8-do-hieu-nang.md`](M8-do-hieu-nang.md) | Đo hiệu năng API & đánh giá định lượng (Confusion Matrix, F1, MAE/MAPE, SUS) |
 | **M9** | [`M9-bao-cao-bao-ve.md`](M9-bao-cao-bao-ve.md) | Ánh xạ cấu trúc cuốn báo cáo, slide 15 phút, checklist nộp & 15 câu hỏi phản biện |
+| **Q&A** | [`Bo_110_Cau_Hoi_Phan_Bien_Hoi_Dong.md`](Bo_110_Cau_Hoi_Phan_Bien_Hoi_Dong.md) | Ngân hàng 122 câu hỏi phản biện Hội đồng chia 11 nhóm (gồm công nghệ & triển khai `lhutech.click`) |
 
 ### D. Thư mục tài nguyên đính kèm
 - `anh-giao-dien/` — 28 ảnh chụp thực tế màn hình sản phẩm (18 màn hình Desktop + 10 màn hình kiểm chứng Mobile `390×844`).

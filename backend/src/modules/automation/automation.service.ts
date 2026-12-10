@@ -252,8 +252,6 @@ export class AutomationService {
       rawNguoiLxs = [rawNguoiLxs];
     }
 
-    const defaultPasswordHash = bcrypt.hashSync('HocVien@123', 10);
-
     const khoaHocInfo = {
       MaKhoaHocCode: rawKhoaHoc.MA_KHOA_HOC || rawKhoaHoc.SO_DANG_KY_KHOA_HOC || `KH_${Date.now()}`,
       TenKhoaHoc: rawKhoaHoc.TEN_KHOA_HOC || 'Khóa đào tạo lái xe mới',
@@ -308,6 +306,9 @@ export class AutomationService {
         const photoBase64 = s.HO_SO?.ANH_CHAN_DUNG || s.ANH_CHAN_DUNG;
         const avatarUrl = await this.saveStudentPhoto(photoBase64, cccd);
 
+        // Mật khẩu mặc định của từng học viên là chính số CCCD (yêu cầu đổi mật khẩu ở lần đăng nhập đầu)
+        const studentPasswordHash = await bcrypt.hash(cccd, 10);
+
         return {
           HoVaTen: hoTen,
           SoCCCD: cccd,
@@ -319,7 +320,7 @@ export class AutomationService {
           MaDangKy: maDangKy,
           SoHoSo: soHoSo,
           TenDangNhap: cccd,
-          MatKhauHash: defaultPasswordHash,
+          MatKhauHash: studentPasswordHash,
           TenGiaoVien: gv,
           MaGiaoVien: maGiaoVien,
           AvatarUrl: avatarUrl,
@@ -400,16 +401,26 @@ export class AutomationService {
     students: StudentRecordDto[],
     executorId: number,
   ) {
-    const defaultPasswordHash = bcrypt.hashSync('HocVien@123', 10);
+    const formattedData = await Promise.all(
+      students.map(async (s) => {
+        const soCCCD = s.SoCCCD ? String(s.SoCCCD).trim() : null;
+        const tenDangNhap = s.TenDangNhap
+          ? String(s.TenDangNhap).trim()
+          : (soCCCD || `hv_${Date.now()}`);
+        // Mật khẩu mặc định của học viên là chính số CCCD (fallback về tên đăng nhập nếu thiếu CCCD)
+        const initialPassword = soCCCD || tenDangNhap;
+        const studentPasswordHash = await bcrypt.hash(initialPassword, 10);
 
-    const formattedData = students.map((s) => ({
-      HoVaTen: s.HoVaTen ? String(s.HoVaTen).trim() : 'Học viên',
-      SoCCCD: s.SoCCCD ? String(s.SoCCCD).trim() : null,
-      SoDienThoai: s.SoDienThoai ? String(s.SoDienThoai).trim() : null,
-      Email: s.Email ? String(s.Email).trim() : null,
-      TenDangNhap: s.TenDangNhap ? String(s.TenDangNhap).trim() : (s.SoCCCD ? String(s.SoCCCD).trim() : `hv_${Date.now()}`),
-      MatKhauHash: defaultPasswordHash,
-    }));
+        return {
+          HoVaTen: s.HoVaTen ? String(s.HoVaTen).trim() : 'Học viên',
+          SoCCCD: soCCCD,
+          SoDienThoai: s.SoDienThoai ? String(s.SoDienThoai).trim() : null,
+          Email: s.Email ? String(s.Email).trim() : null,
+          TenDangNhap: tenDangNhap,
+          MatKhauHash: studentPasswordHash,
+        };
+      }),
+    );
 
     const jsonString = JSON.stringify(formattedData);
 

@@ -371,7 +371,7 @@ export const AutomationReport1: React.FC<AutomationReport1Props> = ({
                 <div>
                   <strong className="text-slate-800">3. Cấp tài khoản học viên & Gán lộ trình:</strong>
                   <p className="text-[11px] text-slate-500 mt-0.5">
-                    Tạo tài khoản học viên (tên đăng nhập là số CCCD/CMT), ghi danh vào khóa học và tự động gán tiến độ học tập cho toàn bộ bài giảng của khung đó.
+                    Tạo tài khoản học viên (tên đăng nhập và mật khẩu mặc định ban đầu là <strong>số CCCD/CMT</strong>; hệ thống yêu cầu đổi mật khẩu ở lần đăng nhập đầu tiên), ghi danh vào khóa học và tự động gán lộ trình bài giảng.
                   </p>
                 </div>
               </div>

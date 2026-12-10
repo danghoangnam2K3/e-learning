@@ -103,10 +103,12 @@ export class LmsService {
     };
   }
 
-  // 3. Đổi mật khẩu cá nhân an toàn
+  // 3. Đổi mật khẩu cá nhân an toàn (gỡ cờ BatBuocDoiMatKhau sau khi đổi thành công)
   async changePassword(userId: number, dto: ChangePasswordDto) {
     const users = await this.dataSource.query(
-      `SELECT MaNguoiDung, MatKhauHash FROM dbo.NguoiDung WHERE MaNguoiDung = @0 AND DaXoa = 0`,
+      `SELECT MaNguoiDung, TenDangNhap, SoCCCD, MatKhauHash, ISNULL(BatBuocDoiMatKhau, 0) AS BatBuocDoiMatKhau
+       FROM dbo.NguoiDung
+       WHERE MaNguoiDung = @0 AND DaXoa = 0`,
       [userId],
     );
 
@@ -115,18 +117,38 @@ export class LmsService {
       throw new UnauthorizedException('Tài khoản không tồn tại.');
     }
 
-    const isMatch = bcrypt.compareSync(dto.matKhauCu, user.MatKhauHash);
+    const oldPass = (dto.matKhauCu || '').trim();
+    const newPass = (dto.matKhauMoi || '').trim();
+
+    const isMatch = bcrypt.compareSync(oldPass, user.MatKhauHash);
     if (!isMatch) {
       throw new BadRequestException('Mật khẩu hiện tại không chính xác.');
     }
 
-    const newHash = bcrypt.hashSync(dto.matKhauMoi, 10);
+    if (newPass.length < 6) {
+      throw new BadRequestException('Mật khẩu mới phải có tối thiểu 6 ký tự.');
+    }
+
+    if (newPass === oldPass) {
+      throw new BadRequestException('Mật khẩu mới phải khác mật khẩu hiện tại.');
+    }
+
+    const userCccd = user.SoCCCD ? String(user.SoCCCD).trim() : '';
+    if (userCccd && newPass === userCccd) {
+      throw new BadRequestException('Mật khẩu mới không được trùng với số CCCD.');
+    }
+
+    const newHash = bcrypt.hashSync(newPass, 10);
     await this.dataSource.query(
-      `UPDATE dbo.NguoiDung SET MatKhauHash = @0, NgayCapNhat = GETDATE() WHERE MaNguoiDung = @1`,
+      `UPDATE dbo.NguoiDung
+       SET MatKhauHash = @0,
+           BatBuocDoiMatKhau = 0,
+           NgayCapNhat = GETDATE()
+       WHERE MaNguoiDung = @1`,
       [newHash, userId],
     );
 
-    return { success: true };
+    return { success: true, batBuocDoiMatKhau: false };
   }
 
   // 4. Lấy danh sách khóa học của học viên (My Courses)

@@ -14,11 +14,10 @@ export class CreateUserDto {
   @IsString({ message: 'Tên đăng nhập phải là chuỗi.' })
   tenDangNhap: string;
 
-  @ApiProperty({ example: 'MatKhau@123', description: 'Mật khẩu tài khoản' })
-  @IsNotEmpty({ message: 'Mật khẩu không được để trống.' })
+  @ApiProperty({ example: '079098000101', required: false, description: 'Mật khẩu tài khoản (học viên để trống sẽ mặc định lấy số CCCD)' })
+  @IsOptional()
   @IsString({ message: 'Mật khẩu phải là chuỗi.' })
-  @MinLength(6, { message: 'Mật khẩu phải từ 6 ký tự trở lên.' })
-  matKhau: string;
+  matKhau?: string;
 
   @ApiProperty({ example: 'Lê Thị Cẩm', description: 'Họ và tên đầy đủ' })
   @IsNotEmpty({ message: 'Họ và tên không được để trống.' })

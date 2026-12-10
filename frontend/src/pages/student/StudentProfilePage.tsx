@@ -121,6 +121,7 @@ export const StudentProfilePage: React.FC = () => {
     try {
       setPwLoading(true);
       await api.changePassword(currentPassword, newPassword);
+      updateUser({ batBuocDoiMatKhau: false });
       setPwSuccess('Đổi mật khẩu thành công! Hãy lưu lại mật khẩu mới để đăng nhập cho các lần học tiếp theo.');
       setCurrentPassword('');
       setNewPassword('');
